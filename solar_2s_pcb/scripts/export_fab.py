@@ -42,7 +42,9 @@ def export_gerbers():
 if not BOM_ONLY:
     export_gerbers()
 
-# ---------------- BOM (grouped by value + footprint + MPN) ----------------
+# ---------------- BOM (one line per LCSC part; else per value + footprint + MPN) ----------------
+# Grouping by LCSC number keeps JLCPCB from flagging "multiple lines matched to the same part"
+# when the same part is written with different value text (e.g. "100nF" vs "100nF 50V").
 def digikey_note(p):
     """Explain the DigiKey column: blank when DigiKey sells the exact MPN."""
     if not p["digikey"]:
@@ -55,21 +57,27 @@ groups = {}
 for p in PARTS:
     if p["ref"].startswith("H"):        # mounting holes aren't parts
         continue
-    key = (p["value"], p["footprint"].split(":")[1], p["mpn"], p["lcsc"])
-    groups.setdefault(key, {"refs": [], "desc": p["desc"], "dk": p["digikey"],
-                            "dk_note": digikey_note(p)})["refs"].append(p["ref"])
+    fp = p["footprint"].split(":")[1]
+    key = ("lcsc", p["lcsc"]) if p["lcsc"] else (p["value"], fp, p["mpn"])
+    g = groups.setdefault(key, {"refs": [], "val": p["value"], "fp": fp, "mpn": p["mpn"],
+                                "lcsc": p["lcsc"], "desc": p["desc"], "dk": p["digikey"],
+                                "dk_note": digikey_note(p)})
+    g["refs"].append(p["ref"])
+    if len(p["value"]) > len(g["val"]):  # keep the most specific value text
+        g["val"] = p["value"]
 def refkey(r):
     m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
-rows = sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1]["refs"], key=refkey)[0]))
+rows = sorted(groups.values(), key=lambda g: refkey(sorted(g["refs"], key=refkey)[0]))
 with open(os.path.join(FAB, "BOM.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     # JLCPCB BOM format: Comment / Designator / Footprint / LCSC Part #  (extra columns are ignored)
     # The DigiKey columns are for hand-building from a DigiKey order.
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part",
                 "DigiKey Part #", "DigiKey Note", "Description"])
-    for (val, fp, mpn, lcsc), g in rows:
+    for g in rows:
         refs = sorted(g["refs"], key=refkey)
-        w.writerow([val, ",".join(refs), fp, lcsc, len(refs), mpn, g["dk"], g["dk_note"], g["desc"]])
+        w.writerow([g["val"], ",".join(refs), g["fp"], g["lcsc"], len(refs), g["mpn"],
+                    g["dk"], g["dk_note"], g["desc"]])
 print("BOM lines:", len(rows))
 if BOM_ONLY:
     sys.exit(0)
