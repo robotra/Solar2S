@@ -3,27 +3,27 @@
   "schema_version": "1.4.0",
   "inputs": {
     "source_files": [
-      "/home/claude/kh_run/out/schematic.json",
-      "/home/claude/kh_run/out/pcb.json"
+      "schematic.json",
+      "pcb.json"
     ],
     "source_hashes": {
-      "/home/claude/kh_run/out/schematic.json": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
-      "/home/claude/kh_run/out/pcb.json": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73"
+      "schematic.json": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
+      "pcb.json": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b"
     },
-    "run_id": "20261129T175542Z-37ab02",
+    "run_id": "20261129T221021Z-1ca692",
     "config_hash": null,
     "upstream_artifacts": {
       "schematic": {
-        "path": "/home/claude/kh_run/out/schematic.json",
-        "sha256": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
+        "path": "schematic.json",
+        "sha256": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       },
       "pcb": {
-        "path": "/home/claude/kh_run/out/pcb.json",
-        "sha256": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73",
+        "path": "pcb.json",
+        "sha256": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       }
     }
   },
@@ -36,7 +36,7 @@
   "summary": {
     "total_findings": 0,
     "components_assessed": 0,
-    "components_skipped": 5,
+    "components_skipped": 6,
     "active": 0,
     "suppressed": 0,
     "by_severity": {
@@ -50,7 +50,7 @@
     "components_analyzed": 0,
     "components_above_85c": 0,
     "components_above_tjmax": 0,
-    "ambient_c": 40.0
+    "ambient_c": 25.0
   },
   "findings": [],
   "assessments": [],
@@ -80,6 +80,11 @@
       "ref": "R10",
       "value": "10m 1%",
       "reason": "no_operating_current"
+    },
+    {
+      "ref": "R22",
+      "value": "10m 1%",
+      "reason": "no_operating_current"
     }
   ],
   "trust_summary": {
@@ -103,6 +108,6 @@
   },
   "capability_mode_ref": {
     "source": "analysis/capability_mode.json",
-    "run_id": "20261129T175542Z-37ab02"
+    "run_id": "20261129T221021Z-1ca692"
   }
 }

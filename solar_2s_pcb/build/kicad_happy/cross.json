@@ -3,27 +3,27 @@
   "schema_version": "1.4.0",
   "inputs": {
     "source_files": [
-      "/home/claude/kh_run/out/schematic.json",
-      "/home/claude/kh_run/out/pcb.json"
+      "schematic.json",
+      "pcb.json"
     ],
     "source_hashes": {
-      "/home/claude/kh_run/out/schematic.json": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
-      "/home/claude/kh_run/out/pcb.json": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73"
+      "schematic.json": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
+      "pcb.json": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b"
     },
-    "run_id": "20261129T175542Z-37ab02",
+    "run_id": "20261129T221021Z-1ca692",
     "config_hash": null,
     "upstream_artifacts": {
       "schematic": {
-        "path": "/home/claude/kh_run/out/schematic.json",
-        "sha256": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
+        "path": "schematic.json",
+        "sha256": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       },
       "pcb": {
-        "path": "/home/claude/kh_run/out/pcb.json",
-        "sha256": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73",
+        "path": "pcb.json",
+        "sha256": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       }
     }
   },
@@ -33,7 +33,7 @@
     "experimental_fields": []
   },
   "diagnostics": [],
-  "elapsed_s": 0.021,
+  "elapsed_s": 0.022,
   "summary": {
     "total_findings": 3,
     "by_severity": {
@@ -81,15 +81,14 @@
       "finding_id": "cross_analysis:EG-001:j1",
       "stages": [
         "pre_fab"
-      ],
-      "in_active_stage": true
+      ]
     },
     {
       "detector": "check_decoupling_adequacy",
       "rule_id": "DA-001",
       "category": "power_integrity",
-      "summary": "Rail +3V3: 1 caps for 2 ICs",
-      "description": "Power rail +3V3 has 1 decoupling cap(s) for 2 IC(s). Best practice: at least one 100nF per IC.",
+      "summary": "Rail +3V3: 2 caps for 3 ICs",
+      "description": "Power rail +3V3 has 2 decoupling cap(s) for 3 IC(s). Best practice: at least one 100nF per IC.",
       "components": [],
       "nets": [
         "+3V3"
@@ -120,15 +119,14 @@
       "finding_id": "cross_analysis:DA-001:+3v3",
       "stages": [
         "pre_fab"
-      ],
-      "in_active_stage": true
+      ]
     },
     {
       "detector": "check_trace_width_power",
       "rule_id": "TW-001",
       "category": "current_capacity",
-      "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.1A (est.)",
-      "description": "Power net VBAT carries ~1.1A (estimated from regulator output capacitance) but narrowest trace is 0.25mm. IPC-2152 recommends >= 0.57mm.",
+      "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.5A (est.)",
+      "description": "Power net VBAT carries ~1.5A (estimated from regulator output capacitance) but narrowest trace is 0.25mm. IPC-2152 recommends >= 0.79mm.",
       "components": [],
       "nets": [
         "VBAT"
@@ -137,11 +135,11 @@
       "severity": "warning",
       "confidence": "heuristic",
       "evidence_source": "topology",
-      "recommendation": "Widen VBAT traces to >= 0.6mm or use copper pour.",
+      "recommendation": "Widen VBAT traces to >= 0.8mm or use copper pour.",
       "fix_params": {
         "type": "resistor_value_change",
-        "change": "trace width -> 0.6mm",
-        "basis": "IPC-2152: 1.1A"
+        "change": "trace width -> 0.8mm",
+        "basis": "IPC-2152: 1.5A"
       },
       "report_context": {
         "section": "Current Capacity",
@@ -152,8 +150,7 @@
       "finding_id": "cross_analysis:TW-001:vbat",
       "stages": [
         "layout"
-      ],
-      "in_active_stage": false
+      ]
     }
   ],
   "assessments": [],
@@ -162,14 +159,14 @@
       "check": "CC-001",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 5,
+      "items_examined": 6,
       "findings": 0
     },
     {
       "check": "EG-001",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 5,
+      "items_examined": 6,
       "findings": 1
     },
     {
@@ -183,28 +180,28 @@
       "check": "XV-001..003",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 69,
+      "items_examined": 75,
       "findings": 0
     },
     {
       "check": "XV-004",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 34,
+      "items_examined": 68,
       "findings": 0
     },
     {
       "check": "NR-001",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 335,
+      "items_examined": 496,
       "findings": 0
     },
     {
       "check": "RP-002",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 335,
+      "items_examined": 496,
       "findings": 0
     },
     {
@@ -218,14 +215,14 @@
       "check": "PS-002",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 35,
+      "items_examined": 36,
       "findings": 0
     },
     {
       "check": "VS-002",
       "ran": true,
       "reason_skipped": null,
-      "items_examined": 292,
+      "items_examined": 309,
       "findings": 0
     },
     {
@@ -255,11 +252,6 @@
     },
     "provenance_coverage_pct": 0.0
   },
-  "stage_filter": {
-    "active_stage": "pre_fab",
-    "included_count": 2,
-    "excluded_count": 1
-  },
   "audience_summary": {
     "designer": {
       "total_findings": 3,
@@ -278,8 +270,8 @@
           "detector": "check_trace_width_power",
           "rule_id": "TW-001",
           "category": "current_capacity",
-          "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.1A (est.)",
-          "description": "Power net VBAT carries ~1.1A (estimated from regulator output capacitance) but narrowest trace is 0.25mm. IPC-2152 recommends >= 0.57mm.",
+          "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.5A (est.)",
+          "description": "Power net VBAT carries ~1.5A (estimated from regulator output capacitance) but narrowest trace is 0.25mm. IPC-2152 recommends >= 0.79mm.",
           "components": [],
           "nets": [
             "VBAT"
@@ -288,11 +280,11 @@
           "severity": "warning",
           "confidence": "heuristic",
           "evidence_source": "topology",
-          "recommendation": "Widen VBAT traces to >= 0.6mm or use copper pour.",
+          "recommendation": "Widen VBAT traces to >= 0.8mm or use copper pour.",
           "fix_params": {
             "type": "resistor_value_change",
-            "change": "trace width -> 0.6mm",
-            "basis": "IPC-2152: 1.1A"
+            "change": "trace width -> 0.8mm",
+            "basis": "IPC-2152: 1.5A"
           },
           "report_context": {
             "section": "Current Capacity",
@@ -303,8 +295,7 @@
           "finding_id": "cross_analysis:TW-001:vbat",
           "stages": [
             "layout"
-          ],
-          "in_active_stage": false
+          ]
         }
       ]
     },
@@ -317,8 +308,8 @@
         {
           "rule_id": "TW-001",
           "severity": "warning",
-          "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.1A (est.)",
-          "recommendation": "Widen VBAT traces to >= 0.6mm or use copper pour.",
+          "summary": "Power net VBAT: trace 0.25mm too narrow for ~1.5A (est.)",
+          "recommendation": "Widen VBAT traces to >= 0.8mm or use copper pour.",
           "category": "current_capacity"
         }
       ]
@@ -338,6 +329,6 @@
   },
   "capability_mode_ref": {
     "source": "analysis/capability_mode.json",
-    "run_id": "20261129T175542Z-37ab02"
+    "run_id": "20261129T221021Z-1ca692"
   }
 }

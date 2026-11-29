@@ -3,27 +3,27 @@
   "schema_version": "1.4.0",
   "inputs": {
     "source_files": [
-      "/home/claude/kh_run/out/schematic.json",
-      "/home/claude/kh_run/out/pcb.json"
+      "schematic.json",
+      "pcb.json"
     ],
     "source_hashes": {
-      "/home/claude/kh_run/out/schematic.json": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
-      "/home/claude/kh_run/out/pcb.json": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73"
+      "schematic.json": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
+      "pcb.json": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b"
     },
-    "run_id": "20261129T175542Z-37ab02",
+    "run_id": "20261129T221021Z-1ca692",
     "config_hash": null,
     "upstream_artifacts": {
       "schematic": {
-        "path": "/home/claude/kh_run/out/schematic.json",
-        "sha256": "efb2473e3beb55d016d9ac00e07a74eb760483df32f3474195cc7104ad05ad48",
+        "path": "schematic.json",
+        "sha256": "332e98a491ae697fc9a0a4b3413ab47a3bf2ef0324b5be50984c24dae5068b9a",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       },
       "pcb": {
-        "path": "/home/claude/kh_run/out/pcb.json",
-        "sha256": "15dca604cf9f651c4211132829bd699bc08f9cbc3e85508c529854c765fa2f73",
+        "path": "pcb.json",
+        "sha256": "3b135ee3e3be717eb3ac635d5abddeddad3023f0e5ad94769044cfe11e8c624b",
         "schema_version": "1.4.0",
-        "run_id": "20261129T175542Z-37ab02"
+        "run_id": "20261129T221021Z-1ca692"
       }
     }
   },
@@ -34,14 +34,14 @@
   },
   "diagnostics": [],
   "summary": {
-    "total_findings": 15,
-    "categories_checked": 5,
-    "active": 15,
+    "total_findings": 25,
+    "categories_checked": 6,
+    "active": 25,
     "suppressed": 0,
     "by_severity": {
       "error": 1,
-      "warning": 5,
-      "info": 9
+      "warning": 12,
+      "info": 12
     },
     "emc_risk_score": 82.0
   },
@@ -52,10 +52,10 @@
       "rule_id": "GP-001",
       "category": "ground_plane",
       "summary": "Signal has partial reference plane gap",
-      "description": "Net SDA has 94% reference plane coverage over 62.6mm of routing. Return current must detour around the gap, creating a loop antenna.",
+      "description": "Net CHRG_N has 90% reference plane coverage over 15.7mm of routing. Return current must detour around the gap, creating a loop antenna.",
       "components": [],
       "nets": [
-        "SDA"
+        "CHRG_N"
       ],
       "pins": [],
       "severity": "warning",
@@ -67,9 +67,9 @@
         "impact": "",
         "standard_ref": ""
       },
-      "signal_net": "SDA",
-      "coverage_pct": 94.5,
-      "trace_mm": 62.6,
+      "signal_net": "CHRG_N",
+      "coverage_pct": 89.5,
+      "trace_mm": 15.7,
       "is_high_speed_or_clock": false,
       "schema_era": "v3.0",
       "suppressed": false,
@@ -77,23 +77,23 @@
       "stages": [
         "layout"
       ],
-      "finding_id": "emc:GP-001:sda"
+      "finding_id": "emc:GP-001:chrg_n"
     },
     {
       "detector": "emc_io_filtering",
       "rule_id": "IO-001",
       "category": "io_filtering",
-      "summary": "No EMC filtering near J3",
-      "description": "Connector J3 (5V_OUT) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
+      "summary": "No EMC filtering near J4",
+      "description": "Connector J4 (HOST) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
       "components": [
-        "J3"
+        "J4"
       ],
       "nets": [],
       "pins": [],
       "severity": "info",
       "confidence": "heuristic",
       "evidence_source": "heuristic_rule",
-      "recommendation": "J3 appears to be a power-only connector (all pins are power/ground rails). A board-level ferrite bead would saturate at typical power-supply currents. If radiated EMI is a concern on the cable, add a system-level common-mode choke or use shielded cable with chassis termination.",
+      "recommendation": "Add a ferrite bead (e.g., BLM18AG601SN1D, 600\u03a9@100MHz) on signal lines near J4. Add ESD/TVS protection for external interfaces.",
       "fix_params": {
         "type": "add_component",
         "components": [
@@ -114,44 +114,7 @@
       "stages": [
         "pre_fab"
       ],
-      "finding_id": "emc:IO-001:j3"
-    },
-    {
-      "detector": "emc_io_filtering",
-      "rule_id": "IO-001",
-      "category": "io_filtering",
-      "summary": "No EMC filtering near J5",
-      "description": "Connector J5 (QWIIC) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
-      "components": [
-        "J5"
-      ],
-      "nets": [],
-      "pins": [],
-      "severity": "info",
-      "confidence": "heuristic",
-      "evidence_source": "heuristic_rule",
-      "recommendation": "Add a ferrite bead (e.g., BLM18AG601SN1D, 600\u03a9@100MHz) on signal lines near J5. Add ESD/TVS protection for external interfaces.",
-      "fix_params": {
-        "type": "add_component",
-        "components": [
-          {
-            "type": "ferrite_bead"
-          }
-        ],
-        "basis": "EMI filter on external I/O"
-      },
-      "report_context": {
-        "section": "Io Filtering",
-        "impact": "",
-        "standard_ref": ""
-      },
-      "schema_era": "v3.0",
-      "suppressed": false,
-      "suppression_reason": "",
-      "stages": [
-        "pre_fab"
-      ],
-      "finding_id": "emc:IO-001:j5"
+      "finding_id": "emc:IO-001:j4"
     },
     {
       "detector": "emc_io_filtering",
@@ -194,6 +157,117 @@
       "detector": "emc_io_filtering",
       "rule_id": "IO-001",
       "category": "io_filtering",
+      "summary": "No EMC filtering near J5",
+      "description": "Connector J5 (QWIIC) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
+      "components": [
+        "J5"
+      ],
+      "nets": [],
+      "pins": [],
+      "severity": "info",
+      "confidence": "heuristic",
+      "evidence_source": "heuristic_rule",
+      "recommendation": "Add a ferrite bead (e.g., BLM18AG601SN1D, 600\u03a9@100MHz) on signal lines near J5. Add ESD/TVS protection for external interfaces.",
+      "fix_params": {
+        "type": "add_component",
+        "components": [
+          {
+            "type": "ferrite_bead"
+          }
+        ],
+        "basis": "EMI filter on external I/O"
+      },
+      "report_context": {
+        "section": "Io Filtering",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "pre_fab"
+      ],
+      "finding_id": "emc:IO-001:j5"
+    },
+    {
+      "detector": "emc_io_filtering",
+      "rule_id": "IO-001",
+      "category": "io_filtering",
+      "summary": "No EMC filtering near J6",
+      "description": "Connector J6 (QWIIC) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
+      "components": [
+        "J6"
+      ],
+      "nets": [],
+      "pins": [],
+      "severity": "info",
+      "confidence": "heuristic",
+      "evidence_source": "heuristic_rule",
+      "recommendation": "Add a ferrite bead (e.g., BLM18AG601SN1D, 600\u03a9@100MHz) on signal lines near J6. Add ESD/TVS protection for external interfaces.",
+      "fix_params": {
+        "type": "add_component",
+        "components": [
+          {
+            "type": "ferrite_bead"
+          }
+        ],
+        "basis": "EMI filter on external I/O"
+      },
+      "report_context": {
+        "section": "Io Filtering",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "pre_fab"
+      ],
+      "finding_id": "emc:IO-001:j6"
+    },
+    {
+      "detector": "emc_io_filtering",
+      "rule_id": "IO-001",
+      "category": "io_filtering",
+      "summary": "No EMC filtering near J3",
+      "description": "Connector J3 (5V_OUT) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
+      "components": [
+        "J3"
+      ],
+      "nets": [],
+      "pins": [],
+      "severity": "info",
+      "confidence": "heuristic",
+      "evidence_source": "heuristic_rule",
+      "recommendation": "J3 appears to be a power-only connector (all pins are power/ground rails). A board-level ferrite bead would saturate at typical power-supply currents. If radiated EMI is a concern on the cable, add a system-level common-mode choke or use shielded cable with chassis termination.",
+      "fix_params": {
+        "type": "add_component",
+        "components": [
+          {
+            "type": "ferrite_bead"
+          }
+        ],
+        "basis": "EMI filter on external I/O"
+      },
+      "report_context": {
+        "section": "Io Filtering",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "pre_fab"
+      ],
+      "finding_id": "emc:IO-001:j3"
+    },
+    {
+      "detector": "emc_io_filtering",
+      "rule_id": "IO-001",
+      "category": "io_filtering",
       "summary": "No EMC filtering near J2",
       "description": "Connector J2 (BATTERY_2S) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
       "components": [
@@ -226,43 +300,6 @@
         "pre_fab"
       ],
       "finding_id": "emc:IO-001:j2"
-    },
-    {
-      "detector": "emc_io_filtering",
-      "rule_id": "IO-001",
-      "category": "io_filtering",
-      "summary": "No EMC filtering near J4",
-      "description": "Connector J4 (HOST) has no ferrite bead, CM choke, or ESD protection within 25mm. Unfiltered I/O cables are the dominant source of radiated emissions \u2014 common-mode current as low as 5 \u00b5A can exceed FCC Class B.",
-      "components": [
-        "J4"
-      ],
-      "nets": [],
-      "pins": [],
-      "severity": "info",
-      "confidence": "heuristic",
-      "evidence_source": "heuristic_rule",
-      "recommendation": "Add a ferrite bead (e.g., BLM18AG601SN1D, 600\u03a9@100MHz) on signal lines near J4. Add ESD/TVS protection for external interfaces.",
-      "fix_params": {
-        "type": "add_component",
-        "components": [
-          {
-            "type": "ferrite_bead"
-          }
-        ],
-        "basis": "EMI filter on external I/O"
-      },
-      "report_context": {
-        "section": "Io Filtering",
-        "impact": "",
-        "standard_ref": ""
-      },
-      "schema_era": "v3.0",
-      "suppressed": false,
-      "suppression_reason": "",
-      "stages": [
-        "pre_fab"
-      ],
-      "finding_id": "emc:IO-001:j4"
     },
     {
       "detector": "emc_io_filtering",
@@ -323,7 +360,7 @@
       "rule_id": "RP-001",
       "category": "return_path",
       "summary": "Missing stitching via at layer transition: SCL",
-      "description": "Net SCL has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "description": "Net SCL has 10 layer transition(s) across B.Cu, F.Cu. 10 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
       "components": [],
       "nets": [
         "SCL"
@@ -351,7 +388,7 @@
       "rule_id": "RP-001",
       "category": "return_path",
       "summary": "Missing stitching via at layer transition: ALRT_N",
-      "description": "Net ALRT_N has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "description": "Net ALRT_N has 5 layer transition(s) across B.Cu, F.Cu. 5 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
       "components": [],
       "nets": [
         "ALRT_N"
@@ -378,11 +415,39 @@
       "detector": "emc_return_path",
       "rule_id": "RP-001",
       "category": "return_path",
-      "summary": "Missing stitching via at layer transition: CHG_MPPT",
-      "description": "Net CHG_MPPT has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "summary": "Missing stitching via at layer transition: VSOLAR",
+      "description": "Net VSOLAR has 4 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
       "components": [],
       "nets": [
-        "CHG_MPPT"
+        "VSOLAR"
+      ],
+      "pins": [],
+      "severity": "info",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:vsolar"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: SDA",
+      "description": "Net SDA has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "SDA"
       ],
       "pins": [],
       "severity": "warning",
@@ -400,7 +465,231 @@
       "stages": [
         "layout"
       ],
-      "finding_id": "emc:RP-001:chg_mppt"
+      "finding_id": "emc:RP-001:sda"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: CHRG_N",
+      "description": "Net CHRG_N has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "CHRG_N"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:chrg_n"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: CHG_FB",
+      "description": "Net CHG_FB has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "CHG_FB"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:chg_fb"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: CHG_CSP",
+      "description": "Net CHG_CSP has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "CHG_CSP"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:chg_csp"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: BATN",
+      "description": "Net BATN has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "BATN"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:batn"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: CHG_VG",
+      "description": "Net CHG_VG has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "CHG_VG"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:chg_vg"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: DONE_N",
+      "description": "Net DONE_N has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "DONE_N"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:done_n"
+    },
+    {
+      "detector": "emc_return_path",
+      "rule_id": "RP-001",
+      "category": "return_path",
+      "summary": "Missing stitching via at layer transition: CHG_COM2",
+      "description": "Net CHG_COM2 has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+      "components": [],
+      "nets": [
+        "CHG_COM2"
+      ],
+      "pins": [],
+      "severity": "warning",
+      "confidence": "deterministic",
+      "evidence_source": "topology",
+      "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+      "report_context": {
+        "section": "Return Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "layout"
+      ],
+      "finding_id": "emc:RP-001:chg_com2"
+    },
+    {
+      "detector": "emc_esd_path",
+      "rule_id": "ES-002",
+      "category": "esd_path",
+      "summary": "Single ground via near ESD device D6",
+      "description": "D6 (diode) has 1 ground via within 3mm. Multiple parallel vias reduce ground inductance. Two vias halve the inductance (~0.5nH \u2192 ~0.25nH).",
+      "components": [
+        "D6"
+      ],
+      "nets": [],
+      "pins": [],
+      "severity": "info",
+      "confidence": "heuristic",
+      "evidence_source": "heuristic_rule",
+      "recommendation": "Add a second ground via near D6 for lower inductance.",
+      "report_context": {
+        "section": "Esd Path",
+        "impact": "",
+        "standard_ref": ""
+      },
+      "schema_era": "v3.0",
+      "suppressed": false,
+      "suppression_reason": "",
+      "stages": [
+        "pre_fab"
+      ],
+      "finding_id": "emc:ES-002:d6"
     },
     {
       "detector": "emc_switching_emc",
@@ -518,6 +807,15 @@
   "assessments": [],
   "per_net_scores": [
     {
+      "net": "CHRG_N",
+      "score": 95.5,
+      "finding_count": 2,
+      "rules": [
+        "GP-001",
+        "RP-001"
+      ]
+    },
+    {
       "net": "SCL",
       "score": 97.0,
       "finding_count": 1,
@@ -534,7 +832,7 @@
       ]
     },
     {
-      "net": "CHG_MPPT",
+      "net": "SDA",
       "score": 97.0,
       "finding_count": 1,
       "rules": [
@@ -542,11 +840,59 @@
       ]
     },
     {
-      "net": "SDA",
-      "score": 98.5,
+      "net": "CHG_FB",
+      "score": 97.0,
       "finding_count": 1,
       "rules": [
-        "GP-001"
+        "RP-001"
+      ]
+    },
+    {
+      "net": "CHG_CSP",
+      "score": 97.0,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
+      ]
+    },
+    {
+      "net": "BATN",
+      "score": 97.0,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
+      ]
+    },
+    {
+      "net": "CHG_VG",
+      "score": 97.0,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
+      ]
+    },
+    {
+      "net": "DONE_N",
+      "score": 97.0,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
+      ]
+    },
+    {
+      "net": "CHG_COM2",
+      "score": 97.0,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
+      ]
+    },
+    {
+      "net": "VSOLAR",
+      "score": 100,
+      "finding_count": 1,
+      "rules": [
+        "RP-001"
       ]
     }
   ],
@@ -595,17 +941,8 @@
     ],
     "interface_risks": [
       {
-        "connector": "J3",
-        "value": "5V_OUT",
-        "protocol": "unknown",
-        "risk_score": 5,
-        "reasons": [
-          "No EMC filtering detected"
-        ]
-      },
-      {
-        "connector": "J5",
-        "value": "QWIIC",
+        "connector": "J4",
+        "value": "HOST",
         "protocol": "unknown",
         "risk_score": 5,
         "reasons": [
@@ -622,8 +959,8 @@
         ]
       },
       {
-        "connector": "J2",
-        "value": "BATTERY_2S",
+        "connector": "J5",
+        "value": "QWIIC",
         "protocol": "unknown",
         "risk_score": 5,
         "reasons": [
@@ -631,8 +968,26 @@
         ]
       },
       {
-        "connector": "J4",
-        "value": "HOST",
+        "connector": "J6",
+        "value": "QWIIC",
+        "protocol": "unknown",
+        "risk_score": 5,
+        "reasons": [
+          "No EMC filtering detected"
+        ]
+      },
+      {
+        "connector": "J3",
+        "value": "5V_OUT",
+        "protocol": "unknown",
+        "risk_score": 5,
+        "reasons": [
+          "No EMC filtering detected"
+        ]
+      },
+      {
+        "connector": "J2",
+        "value": "BATTERY_2S",
         "protocol": "unknown",
         "risk_score": 5,
         "reasons": [
@@ -642,13 +997,6 @@
     ],
     "probe_points": [
       {
-        "x": 148.0,
-        "y": 112.5,
-        "type": "inductor",
-        "ref": "L1",
-        "reason": "Switching inductor \u2014 highest dI/dt source"
-      },
-      {
         "x": 183.0,
         "y": 133.5,
         "type": "inductor",
@@ -656,17 +1004,17 @@
         "reason": "Switching inductor \u2014 highest dI/dt source"
       },
       {
-        "x": 194.5,
-        "y": 152.0,
-        "type": "unfiltered_connector",
-        "ref": "J3",
-        "reason": "Unfiltered I/O \u2014 cable radiation risk"
+        "x": 148.0,
+        "y": 112.5,
+        "type": "inductor",
+        "ref": "L1",
+        "reason": "Switching inductor \u2014 highest dI/dt source"
       },
       {
-        "x": 184.0,
-        "y": 164.6,
+        "x": 157.0,
+        "y": 166.0,
         "type": "unfiltered_connector",
-        "ref": "J5",
+        "ref": "J4",
         "reason": "Unfiltered I/O \u2014 cable radiation risk"
       },
       {
@@ -677,17 +1025,31 @@
         "reason": "Unfiltered I/O \u2014 cable radiation risk"
       },
       {
+        "x": 184.0,
+        "y": 164.6,
+        "type": "unfiltered_connector",
+        "ref": "J5",
+        "reason": "Unfiltered I/O \u2014 cable radiation risk"
+      },
+      {
+        "x": 175.8,
+        "y": 164.6,
+        "type": "unfiltered_connector",
+        "ref": "J6",
+        "reason": "Unfiltered I/O \u2014 cable radiation risk"
+      },
+      {
+        "x": 194.5,
+        "y": 152.0,
+        "type": "unfiltered_connector",
+        "ref": "J3",
+        "reason": "Unfiltered I/O \u2014 cable radiation risk"
+      },
+      {
         "x": 105.5,
         "y": 148.2,
         "type": "unfiltered_connector",
         "ref": "J2",
-        "reason": "Unfiltered I/O \u2014 cable radiation risk"
-      },
-      {
-        "x": 157.0,
-        "y": 166.0,
-        "type": "unfiltered_connector",
-        "ref": "J4",
         "reason": "Unfiltered I/O \u2014 cable radiation risk"
       }
     ]
@@ -738,12 +1100,12 @@
       "suppressed_count": 0
     },
     "io_filtering": {
-      "count": 6,
+      "count": 7,
       "max_severity": "error",
       "severities": {
         "error": 1,
         "warning": 0,
-        "info": 5
+        "info": 6
       },
       "suppressed_count": 0
     },
@@ -758,12 +1120,22 @@
       "suppressed_count": 0
     },
     "return_path": {
-      "count": 3,
+      "count": 11,
       "max_severity": "warning",
       "severities": {
         "error": 0,
-        "warning": 3,
-        "info": 0
+        "warning": 10,
+        "info": 1
+      },
+      "suppressed_count": 0
+    },
+    "esd_path": {
+      "count": 1,
+      "max_severity": "info",
+      "severities": {
+        "error": 0,
+        "warning": 0,
+        "info": 1
       },
       "suppressed_count": 0
     },
@@ -782,26 +1154,27 @@
     "board_width_mm": 100.0,
     "board_height_mm": 70.0,
     "layer_count": 2,
-    "footprint_count": 69,
-    "via_count": 292,
+    "footprint_count": 75,
+    "via_count": 309,
     "has_stackup": false,
-    "total_components": 66,
-    "total_nets": 41
+    "total_components": 72,
+    "total_nets": 43
   },
-  "elapsed_s": 0.009,
+  "elapsed_s": 0.014,
   "audience_summary": {
     "designer": {
-      "total_findings": 15,
+      "total_findings": 25,
       "by_severity": {
         "error": 1,
-        "warning": 5,
-        "info": 9
+        "warning": 12,
+        "info": 12
       },
       "by_category": {
         "ground_plane": 1,
-        "io_filtering": 6,
+        "io_filtering": 7,
         "emission_estimate": 2,
-        "return_path": 3,
+        "return_path": 11,
+        "esd_path": 1,
         "switching_emc": 3
       },
       "top_issues": [
@@ -847,10 +1220,10 @@
           "rule_id": "GP-001",
           "category": "ground_plane",
           "summary": "Signal has partial reference plane gap",
-          "description": "Net SDA has 94% reference plane coverage over 62.6mm of routing. Return current must detour around the gap, creating a loop antenna.",
+          "description": "Net CHRG_N has 90% reference plane coverage over 15.7mm of routing. Return current must detour around the gap, creating a loop antenna.",
           "components": [],
           "nets": [
-            "SDA"
+            "CHRG_N"
           ],
           "pins": [],
           "severity": "warning",
@@ -862,9 +1235,9 @@
             "impact": "",
             "standard_ref": ""
           },
-          "signal_net": "SDA",
-          "coverage_pct": 94.5,
-          "trace_mm": 62.6,
+          "signal_net": "CHRG_N",
+          "coverage_pct": 89.5,
+          "trace_mm": 15.7,
           "is_high_speed_or_clock": false,
           "schema_era": "v3.0",
           "suppressed": false,
@@ -872,14 +1245,14 @@
           "stages": [
             "layout"
           ],
-          "finding_id": "emc:GP-001:sda"
+          "finding_id": "emc:GP-001:chrg_n"
         },
         {
           "detector": "emc_return_path",
           "rule_id": "RP-001",
           "category": "return_path",
           "summary": "Missing stitching via at layer transition: SCL",
-          "description": "Net SCL has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "description": "Net SCL has 10 layer transition(s) across B.Cu, F.Cu. 10 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
           "components": [],
           "nets": [
             "SCL"
@@ -907,7 +1280,7 @@
           "rule_id": "RP-001",
           "category": "return_path",
           "summary": "Missing stitching via at layer transition: ALRT_N",
-          "description": "Net ALRT_N has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "description": "Net ALRT_N has 5 layer transition(s) across B.Cu, F.Cu. 5 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
           "components": [],
           "nets": [
             "ALRT_N"
@@ -934,11 +1307,11 @@
           "detector": "emc_return_path",
           "rule_id": "RP-001",
           "category": "return_path",
-          "summary": "Missing stitching via at layer transition: CHG_MPPT",
-          "description": "Net CHG_MPPT has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "summary": "Missing stitching via at layer transition: SDA",
+          "description": "Net SDA has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
           "components": [],
           "nets": [
-            "CHG_MPPT"
+            "SDA"
           ],
           "pins": [],
           "severity": "warning",
@@ -956,25 +1329,25 @@
           "stages": [
             "layout"
           ],
-          "finding_id": "emc:RP-001:chg_mppt"
+          "finding_id": "emc:RP-001:sda"
         },
         {
-          "detector": "emc_switching_emc",
-          "rule_id": "SW-001",
-          "category": "switching_emc",
-          "summary": "U4 harmonics in 30-88 MHz band",
-          "description": "U4 (LMR33620ADDA) switching at 0.5 MHz has 117 harmonics in the 30-88 MHz band (harmonics 60-176). Envelope rolloff at 32 MHz (-40 dB/decade above).",
-          "components": [
-            "U4"
+          "detector": "emc_return_path",
+          "rule_id": "RP-001",
+          "category": "return_path",
+          "summary": "Missing stitching via at layer transition: CHRG_N",
+          "description": "Net CHRG_N has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "components": [],
+          "nets": [
+            "CHRG_N"
           ],
-          "nets": [],
           "pins": [],
           "severity": "warning",
-          "confidence": "heuristic",
-          "evidence_source": "heuristic_rule",
-          "recommendation": "Minimize switching loop area for U4. Place input cap as close as possible. Consider spread-spectrum modulation if available.",
+          "confidence": "deterministic",
+          "evidence_source": "topology",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
           "report_context": {
-            "section": "Switching Emc",
+            "section": "Return Path",
             "impact": "",
             "standard_ref": ""
           },
@@ -984,16 +1357,128 @@
           "stages": [
             "layout"
           ],
-          "finding_id": "emc:SW-001:u4"
+          "finding_id": "emc:RP-001:chrg_n"
+        },
+        {
+          "detector": "emc_return_path",
+          "rule_id": "RP-001",
+          "category": "return_path",
+          "summary": "Missing stitching via at layer transition: CHG_FB",
+          "description": "Net CHG_FB has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "components": [],
+          "nets": [
+            "CHG_FB"
+          ],
+          "pins": [],
+          "severity": "warning",
+          "confidence": "deterministic",
+          "evidence_source": "topology",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "report_context": {
+            "section": "Return Path",
+            "impact": "",
+            "standard_ref": ""
+          },
+          "schema_era": "v3.0",
+          "suppressed": false,
+          "suppression_reason": "",
+          "stages": [
+            "layout"
+          ],
+          "finding_id": "emc:RP-001:chg_fb"
+        },
+        {
+          "detector": "emc_return_path",
+          "rule_id": "RP-001",
+          "category": "return_path",
+          "summary": "Missing stitching via at layer transition: CHG_CSP",
+          "description": "Net CHG_CSP has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "components": [],
+          "nets": [
+            "CHG_CSP"
+          ],
+          "pins": [],
+          "severity": "warning",
+          "confidence": "deterministic",
+          "evidence_source": "topology",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "report_context": {
+            "section": "Return Path",
+            "impact": "",
+            "standard_ref": ""
+          },
+          "schema_era": "v3.0",
+          "suppressed": false,
+          "suppression_reason": "",
+          "stages": [
+            "layout"
+          ],
+          "finding_id": "emc:RP-001:chg_csp"
+        },
+        {
+          "detector": "emc_return_path",
+          "rule_id": "RP-001",
+          "category": "return_path",
+          "summary": "Missing stitching via at layer transition: BATN",
+          "description": "Net BATN has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "components": [],
+          "nets": [
+            "BATN"
+          ],
+          "pins": [],
+          "severity": "warning",
+          "confidence": "deterministic",
+          "evidence_source": "topology",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "report_context": {
+            "section": "Return Path",
+            "impact": "",
+            "standard_ref": ""
+          },
+          "schema_era": "v3.0",
+          "suppressed": false,
+          "suppression_reason": "",
+          "stages": [
+            "layout"
+          ],
+          "finding_id": "emc:RP-001:batn"
+        },
+        {
+          "detector": "emc_return_path",
+          "rule_id": "RP-001",
+          "category": "return_path",
+          "summary": "Missing stitching via at layer transition: CHG_VG",
+          "description": "Net CHG_VG has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(s) have no ground stitching via within 1.0mm. The return current must find an alternate path, creating a loop antenna.",
+          "components": [],
+          "nets": [
+            "CHG_VG"
+          ],
+          "pins": [],
+          "severity": "warning",
+          "confidence": "deterministic",
+          "evidence_source": "topology",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "report_context": {
+            "section": "Return Path",
+            "impact": "",
+            "standard_ref": ""
+          },
+          "schema_era": "v3.0",
+          "suppressed": false,
+          "suppression_reason": "",
+          "stages": [
+            "layout"
+          ],
+          "finding_id": "emc:RP-001:chg_vg"
         }
       ]
     },
     "reviewer": {
-      "total_findings": 6,
+      "total_findings": 13,
       "by_category": {
         "ground_plane": 1,
         "io_filtering": 1,
-        "return_path": 3,
+        "return_path": 10,
         "switching_emc": 1
       },
       "top_issues": [
@@ -1028,7 +1513,56 @@
         {
           "rule_id": "RP-001",
           "severity": "warning",
-          "summary": "Missing stitching via at layer transition: CHG_MPPT",
+          "summary": "Missing stitching via at layer transition: SDA",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: CHRG_N",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: CHG_FB",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: CHG_CSP",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: BATN",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: CHG_VG",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: DONE_N",
+          "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
+          "category": "return_path"
+        },
+        {
+          "rule_id": "RP-001",
+          "severity": "warning",
+          "summary": "Missing stitching via at layer transition: CHG_COM2",
           "recommendation": "Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.",
           "category": "return_path"
         },
@@ -1044,28 +1578,28 @@
     "manager": {
       "risk_level": "moderate",
       "blocker_count": 1,
-      "warning_count": 5,
+      "warning_count": 12,
       "stage_readiness": {
         "schematic": "pass",
         "layout": "needs_review",
         "pre_fab": "needs_work",
         "bring_up": "pass"
       },
-      "one_liner": "1 error, 5 warnings across 4 categories. Pre-fab stage has blockers."
+      "one_liner": "1 error, 12 warnings across 4 categories. Pre-fab stage has blockers."
     }
   },
   "trust_summary": {
-    "total_findings": 15,
+    "total_findings": 25,
     "trust_level": "low",
     "by_confidence": {
-      "deterministic": 3,
-      "heuristic": 12,
+      "deterministic": 11,
+      "heuristic": 14,
       "datasheet_backed": 0
     },
     "by_evidence_source": {
       "datasheet": 0,
-      "topology": 3,
-      "heuristic_rule": 12,
+      "topology": 11,
+      "heuristic_rule": 14,
       "symbol_footprint": 0,
       "bom": 0,
       "geometry": 0,
@@ -1075,6 +1609,6 @@
   },
   "capability_mode_ref": {
     "source": "analysis/capability_mode.json",
-    "run_id": "20261129T175542Z-37ab02"
+    "run_id": "20261129T221021Z-1ca692"
   }
 }

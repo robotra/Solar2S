@@ -75,17 +75,18 @@ The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2
 * **Layer checks:** KiCad DRC reports 0 violations: no copper clearance, hole, courtyard, edge, silkscreen-overlap or silk-on-pad problems, and 0 unconnected pads. The only entries in `build/drc.rpt` are "library not in current configuration" notices from the headless build machine; they vanish on a normal KiCad install. Vias are tented (covered by solder mask), bottom-side text is mirrored so it reads correctly, and copper is kept 3 mm clear of each M3 hole so screws and metal standoffs can't touch ground.
 
 ## Independent review (kicad-happy v3.0.2)
-The board was also run through [kicad-happy](https://github.com/aklofas/kicad-happy)'s schematic, PCB, Gerber, cross-check, thermal and EMC analyzers (reports in `build/kicad_happy/`).
+The board is run through [kicad-happy](https://github.com/aklofas/kicad-happy)'s schematic, PCB, Gerber, cross-check, thermal and EMC analyzers (reports in `build/kicad_happy/`). The reports there are from the **current revision** (re-run 29 Nov 2026, after C25, J6, the part changes and the re-route).
 
-> **These reports are for the previous revision** (before the November 2026 datasheet-review changes: C25, J6, the R2/R3, L1, L2 and LED-resistor changes, and a re-route). They haven't been re-run on the current board. The current board's KiCad DRC is clean (`build/drc.rpt`). To refresh them, run kicad-happy's analyzers on `solar_2s.kicad_sch`, `solar_2s.kicad_pcb` and `fab/gerbers/`.
+An earlier run's findings led to these fixes, which carried over: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header.
 
-On that earlier run, its findings led to these fixes: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header. Final result: **0 PCB errors**. What's left is reviewed and accepted:
-* *0.15 mm traces* on the fuel gauge: needed for its 0.4 mm pin pitch (fine at JLCPCB, which goes down to 0.127 mm).
-* *VBAT trace 0.25 mm "too narrow"*: the tool estimates current per net. All of VBAT's amps run through the copper pour; the thin traces only feed sense pins, the 3.3 V LDO and dividers (µA–mA).
+Current result: **0 PCB errors**, and the same kinds of warnings as before. They're reviewed and accepted:
+* *0.15 mm traces* into the fuel gauge (U2) and solar monitor (U5): needed for their 0.4 mm / 0.5 mm pin pitch (fine at JLCPCB, which goes down to 0.127 mm). The tool lists these by net (SDA, SCL, ALRT_N, BATN, GAUGE_REG, VSOLAR). On VSOLAR, the 0.15 mm trace is only U5's IN+ sense line from R22; the panel current flows from J1 to R22 through a copper pour.
+* *VBAT trace 0.25 mm "too narrow for ~1.5 A"*: the tool estimates current per net. All of VBAT's amps run through the copper pour; the thin traces only feed sense pins, the 3.3 V LDO and dividers (µA–mA).
 * *No thermal vias under U2*: the fuel gauge dissipates microwatts.
 * *No test points*: J4 brings out 5 V, 3.3 V, GND and I²C; probe the rest on component pads.
-* *EMC: no filter on the solar input / layer-change stitching vias*: relevant for FCC/CE compliance testing of a product, not for a hobby build. See the README note on adding an input TVS and ferrite if you want it.
-* *Missing MPNs on generic passives*: any 1 % 0603 resistor / X7R cap of the listed value works.
+* *EMC: no filter on the solar input (reported as an "error" for J1), and missing stitching vias where small signals change layer*: relevant for FCC/CE compliance testing of a product, not for a hobby build. See the README note on adding a ferrite if you want it.
+* *Paste on 36 % of copper features*: expected; through-hole pads, vias and pour areas get no solder paste.
+* *Thermal analyzer: skipped*. It needs power-dissipation figures extracted from datasheets, which this run didn't have, so it assessed no parts. The datasheet review's hand estimates are the thermal check: about 0.5 W in D2, 0.3 W in R1 (1 W part) and 0.7 W in U4 at 2 A.
 
 ## JLCPCB parts & stock (checked 29 Nov 2026)
 Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows live LCSC stock and price for every line and flags anything short. JLCPCB's assembly stock is separate but usually close; its BOM tool has the final word.
