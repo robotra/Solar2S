@@ -59,7 +59,8 @@ with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="") as fo:
     r = csv.DictReader(fi); w = csv.writer(fo)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for row in r:
-        if row["Ref"].startswith("H"): continue
+        # Mounting holes and fiducials are board features, not placed parts
+        if row["Ref"].startswith(("H", "FID")): continue
         w.writerow([row["Ref"], row["PosX"] + "mm", row["PosY"] + "mm",
                     "Top" if row["Side"] == "top" else "Bottom", row["Rot"]])
 os.remove(pos)
