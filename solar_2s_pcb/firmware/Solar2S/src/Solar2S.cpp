@@ -224,7 +224,7 @@ bool Solar2S::configureGauge(bool force) {
   writeRegister(VEMPTY, vEmpty);
 
   // ModelCfg: Refresh (bit 15) = 1 loads the model. VChg (bit 10) only for
-  // cells charged above 4.275 V; this board floats at 4.16 V.
+  // cells charged above 4.275 V; this board floats at 4.15 V.
   writeRegister(MODELCFG, _cfg.chargeVoltPerCell > 4.275f ? 0x8400 : 0x8000);
   t0 = millis();
   uint16_t mcfg = 0x8000;

@@ -9,14 +9,14 @@
     "stock": 30180,
     "unit_price_usd": 1.24
   },
-  "Bourns SRR1210-220M (22uH, Isat 4.5 A)": {
+  "Bourns SRR1210-330M (33uH, Isat 3.7 A)": {
     "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
-    "digikey": "SRR1210-220MCT-ND",
+    "digikey": "SRR1210-330MCT-ND",
     "equivalent": false,
     "manufacturer": "Bourns Inc.",
-    "mpn": "SRR1210-220M",
+    "mpn": "SRR1210-330M",
     "package": "Cut Tape (CT)",
-    "stock": 2883,
+    "stock": 46047,
     "unit_price_usd": 1.25
   },
   "Bourns SRR1210-8R2Y (8.2uH, 7.3 A)": {
@@ -293,16 +293,6 @@
     "stock": 71282,
     "unit_price_usd": 0.1
   },
-  "UNI-ROYAL 0603WAF2003T5E": {
-    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
-    "digikey": "311-200KHRCT-ND",
-    "equivalent": true,
-    "manufacturer": "YAGEO",
-    "mpn": "RC0603FR-07200KL",
-    "package": "Cut Tape (CT)",
-    "stock": 235471,
-    "unit_price_usd": 0.1
-  },
   "UNI-ROYAL 0603WAF2201T5E": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-2.20KHRCT-ND",
@@ -331,16 +321,6 @@
     "mpn": "RC0603FR-074K7L",
     "package": "Cut Tape (CT)",
     "stock": 2113397,
-    "unit_price_usd": 0.1
-  },
-  "UNI-ROYAL 0603WAF4873T5E": {
-    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
-    "digikey": "311-487KHRCT-ND",
-    "equivalent": true,
-    "manufacturer": "YAGEO",
-    "mpn": "RC0603FR-07487KL",
-    "package": "Cut Tape (CT)",
-    "stock": 40719,
     "unit_price_usd": 0.1
   },
   "Vishay WSL2512R0100FEA": {
@@ -373,6 +353,16 @@
     "stock": 2576624,
     "unit_price_usd": 0.14
   },
+  "YAGEO RT0603BRD07100KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
+    "digikey": "YAG1235CT-ND",
+    "equivalent": false,
+    "manufacturer": "YAGEO",
+    "mpn": "RT0603BRD07100KL",
+    "package": "Cut Tape (CT)",
+    "stock": 34628,
+    "unit_price_usd": 0.1
+  },
   "YAGEO RT0603BRD07200KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
     "digikey": "YAG1578CT-ND",
@@ -382,6 +372,16 @@
     "package": "Cut Tape (CT)",
     "stock": 30000,
     "unit_price_usd": 0.1
+  },
+  "YAGEO RT0603BRD07243KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
+    "digikey": "13-RT0603BRD07243KLCT-ND",
+    "equivalent": false,
+    "manufacturer": "YAGEO",
+    "mpn": "RT0603BRD07243KL",
+    "package": "Cut Tape (CT)",
+    "stock": 5865,
+    "unit_price_usd": 0.11
   },
   "YAGEO RT0603BRD07301KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",

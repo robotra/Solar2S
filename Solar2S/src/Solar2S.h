@@ -48,7 +48,7 @@ struct Solar2SConfig {
   float    chargeTerm_mA      = 146.0f;  // CN3722 stops at 9.5 % of 1.54 A
   float    emptyVoltPerCell   = 3.00f;   // 0 % point = where the 5 V output turns off (6.0 V pack)
   float    recoveryVoltPerCell = 3.88f;  // ADI's recommended default
-  float    chargeVoltPerCell  = 4.16f;   // board's float voltage (8.32 V / 2)
+  float    chargeVoltPerCell  = 4.15f;   // board's float voltage (8.30 V / 2)
   uint8_t  i2cAddress         = max17261::I2C_ADDRESS;
   bool     backupLearnedData  = true;    // save learned battery data to ESP32 flash (NVS)
   uint32_t i2cClockHz         = 100000;  // 100 kHz is safe with the board's 4.7 kΩ pull-ups

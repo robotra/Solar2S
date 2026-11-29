@@ -362,7 +362,10 @@ class Router:
              "LED_CHG_A", "LED_DONE_A", "BUCK_EN", "BUCK_FB", "BUCK_VCC", "BUCK_BOOT", "BUCK_SW",
              "LED_PWR_A", "VBAT", "VBAT_RAW", "VSOLAR", "+5V", "CHG_SW"]
 
-    def run(self, order=None):
+    def run(self, order=None, gnd_first=()):
+        """Route everything.  gnd_first = (ref, pad) GND pads whose escape via
+        failed last attempt: they get their via BEFORE the signal nets, while
+        there is still room next to the pad.  Returns (failed_nets, failed_gnd)."""
         order = order or self.ORDER
         self.load_obstacles()
         self.fine_pitch_stubs("U2")
@@ -371,6 +374,19 @@ class Router:
         u2_7 = [g for g in self.pad_cells["GND"] if g["ref"] == "U2" and g["pad"] == "7"][0]
         r10_2 = [g for g in self.pad_cells["GND"] if g["ref"] == "R10" and g["pad"] == "2"][0]
         self.route_net("GND", [u2_7["cells"], r10_2["cells"]], "t15", 0.15)
+
+        # GND bookkeeping: THT pads and U4's exposed pad already reach the plane
+        self.gnd_anchor = set(); self.gnd_via_cells = set()
+        for g in self.pad_cells["GND"]:
+            if not g["smd"] or (g["ref"] == "U4" and g["pad"] == "9"):
+                self.gnd_anchor |= g["cells"]
+        failed_gnd = []
+        done = set()
+        for g in self.pad_cells["GND"]:                  # priority escapes (see docstring)
+            if (g["ref"], g["pad"]) in gnd_first:
+                done.add((g["ref"], g["pad"]))
+                if not self.gnd_escape(g):
+                    failed_gnd.append((g["ref"], g["pad"])); print("   !! no GND via for", g["ref"], g["pad"])
 
         failed = []
         for net in order:
@@ -381,20 +397,14 @@ class Router:
             if not self.route_net(net, groups, key, w):
                 failed.append(net)
         # GND: every SMD GND pad gets an escape via (THT pads reach the plane directly)
-        nfail = 0
-        self.gnd_anchor = set(); self.gnd_via_cells = set()
-        for g in self.pad_cells["GND"]:
-            if not g["smd"] or (g["ref"] == "U4" and g["pad"] == "9"):
-                self.gnd_anchor |= g["cells"]
         smd = [g for g in self.pad_cells["GND"] if g["smd"] and g["ref"] != "U2"
-               and not (g["ref"] == "U4" and g["pad"] == "9")]
+               and not (g["ref"] == "U4" and g["pad"] == "9") and (g["ref"], g["pad"]) not in done]
         smd.sort(key=lambda g: (g["ref"] != "U4", g["ref"] != "C17"))   # U4 PGND first, then C17
         for g in smd:
-            if True:
-                if not self.gnd_escape(g):
-                    nfail += 1; print("   !! no GND via for", g["ref"], g["pad"])
-        print("failed nets:", failed, " GND escapes failed:", nfail)
-        return failed
+            if not self.gnd_escape(g):
+                failed_gnd.append((g["ref"], g["pad"])); print("   !! no GND via for", g["ref"], g["pad"])
+        print("failed nets:", failed, " GND escapes failed:", len(failed_gnd))
+        return failed, failed_gnd
 
     def write(self):
         b = self.b
@@ -432,15 +442,19 @@ class Router:
 if __name__ == "__main__":
     # Rip-up and retry: nets that fail are moved to the front of the queue and the
     # whole board is routed again from scratch (max 6 attempts).
+    # GND pads whose escape via failed are remembered too, and get their via
+    # first on the next attempt (they used to be left unconnected).
     order = list(Router.ORDER)
+    gnd_first = set()
     for attempt in range(1, 7):
         b = pcbnew.LoadBoard(BOARD)
         r = Router(b)
         print(f"=== attempt {attempt}")
-        failed = r.run(order)
-        if not failed:
+        failed, failed_gnd = r.run(order, gnd_first)
+        if not failed and not failed_gnd:
             break
         order = failed + [n for n in order if n not in failed]
+        gnd_first |= set(failed_gnd)
     r.write()
-    if failed:
-        print("WARNING: still unrouted:", failed)
+    if failed or failed_gnd:
+        print("WARNING: still unrouted:", failed, "GND escapes:", failed_gnd)

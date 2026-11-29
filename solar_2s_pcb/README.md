@@ -7,7 +7,7 @@ A 100 × 70 mm, 2-layer KiCad board that:
 3. **Measures the solar panel** with a TI INA226 power monitor (I²C `0x40`, same bus): panel volts, amps, watts and energy per day.
 4. **Outputs a steady 5 V at up to 2 A**, and shuts off automatically at 6.0 V (3.0 V per cell) so the pack is never over-drained.
 
-**Sized for a 7.4 V 2S pack with a 2 A balance/protection board:** the 5 V output is capped at 2 A (≈ 1.9 A from the battery at its lowest) and charging at 1.54 A, so the BMS never trips in normal use. Float is 8.32 V (4.16 V/cell). Most balance boards start bleeding a cell at ~4.2 V, so they'll still pull a cell back if it drifts more than ~80 mV above the other; to balance tighter, set R2 = 493 kΩ for 8.40 V.
+**Sized for a 7.4 V 2S pack with a 2 A balance/protection board:** the 5 V output is capped at 2 A (≈ 1.9 A from the battery at its lowest) and charging at 1.54 A, so the BMS never trips in normal use. Float is 8.30 V (4.15 V/cell), and stays at or below about 8.45 V even with worst-case chip and resistor tolerances. Most balance boards start bleeding a cell at ~4.2 V, so they'll still pull a cell back if it drifts more than ~100 mV above the other. Raising the float voltage closer to 8.40 V isn't recommended: the CN3722's tolerance alone would then let a worst-case chip go over 8.40 V.
 
 ![top](renders/board_top.png)
 
@@ -18,13 +18,13 @@ A 100 × 70 mm, 2-layer KiCad board that:
 | Solar input | 7.5–28 V (12 V "nominal" panel, Vmp ≈ 17.5 V) | CN3722 limits |
 | MPPT set-point | 17.5 V at the panel | R4 / R5 |
 | Charge current | 1.54 A (0.23 A trickle below 5.5 V, ends at ~0.15 A) | R1 = 0.13 Ω |
-| Float voltage | 8.32 V (4.16 V/cell, deliberately a bit below 4.2 V for cell life) | R2 / R3 |
-| 5 V output | 5.02 V, 2 A (LMR33620), 400 kHz buck | R19 / R20 |
+| Float voltage | 8.30 V typ, ≤ 8.45 V worst case (4.15 V/cell, deliberately a bit below 4.2 V for cell life) | R2 / R3 (0.1 %) |
+| 5 V output | 5.02 V, 2 A peak / **1.8 A continuous** (LMR33620), 400 kHz buck | R19 / R20 |
 | Low-battery cutoff | off < 6.02 V, back on > 6.55 V | R17 / R18 |
 | Fuel gauge | MAX17261 ModelGauge m5 EZ, 10 mΩ low-side sense | R10, R11–R13 |
 | Solar monitor | INA226, 10 mΩ high-side shunt between J1 and D1: 250 µA / 1.25 mV resolution, 0–36 V | R22, U5 |
 | Battery fuse | 7 A very-fast | F1 |
-| Battery drain with 5 V off | ~50 µA (gauge, LDO, charger BAT pin, dividers) + INA226 ~2 µA asleep | ≈ 1 % of a 3000 mAh pack per month. The INA226 draws 0.33 mA while measuring; the library puts it to sleep before the cut-off and before deep sleep |
+| Battery drain with 5 V off | ~60 µA (gauge, LDO, charger BAT pin, dividers) + INA226 ~2 µA asleep | ≈ 1.5 % of a 3000 mAh pack per month. The INA226 draws 0.33 mA while measuring; the library puts it to sleep before the cut-off and before deep sleep |
 
 ## Important: battery requirements
 * Use a **2S pack that has its own protection BMS** (over-charge, over-discharge, short-circuit). This board does **not balance cells** or protect individual cells.
@@ -54,7 +54,7 @@ A 100 × 70 mm, 2-layer KiCad board that:
 ## Bring-up (do it in this order)
 1. **Without a battery**, power J2 from a bench supply set to **7.4 V with a 200 mA current limit**. You should see 5.0 V on J3 and the blue LED on. Lower the supply: the output should switch off at about 6.0 V and come back at about 6.55 V.
 2. Run the Arduino sketch. It should find the gauge at `0x36`, and the per-cell voltage it reports should be half the supply voltage.
-3. Connect the bench supply to J1 (solar) at 18 V with a 1 A limit, and a **discharged dummy load or real BMS-protected pack** to J2. The red CHG LED lights, and the pack voltage should settle near 8.32 V. The green FULL LED lights when current drops below ~0.19 A.
+3. Connect the bench supply to J1 (solar) at 18 V with a 1 A limit, and a **discharged dummy load or real BMS-protected pack** to J2. The red CHG LED lights, and the pack voltage should settle near 8.30 V. The green FULL LED lights when current drops below ~0.15 A (9.5 % of the 1.54 A charge current).
 4. Finally try the real panel.
 
 ## Firmware
@@ -64,12 +64,13 @@ The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2
 
 ## Things worth knowing / checking
 * **Screw-terminal orientation** (J1 solar, J3 5 V out): I placed the Phoenix MKDS terminals so the wire entry faces the board edge, based on the KiCad footprint's front marking. Confirm it in KiCad's 3D viewer before ordering.
-* **Inductors**: L1 = Bourns SRR1210-220M (22 µH, Isat 4.5 A), L2 = Bourns SRR1210-8R2Y (8.2 µH, 7.3 A), both 12 × 12 × 10 mm on the SRR1210 land pattern. Any shielded 12 × 12 mm part with the same pad layout and at least these ratings works.
+* **Inductors**: L1 = Bourns SRR1210-330M (33 µH, Isat 3.7 A), L2 = Bourns SRR1210-8R2Y (8.2 µH, Irms 7.3 A / Isat 7.5 A), both 12 × 12 × 10 mm on the SRR1210 land pattern. Any shielded 12 × 12 mm part with the same pad layout and at least these ratings works.
+* **5 V output current:** the LMR33620's minimum current limit is 1.95 A. Near the 6 V cutoff, a 2 A load leaves very little margin on a low-limit chip, so the 5 V could sag. Plan on **1.8 A continuous**; 2 A is fine for short peaks or with a fuller battery.
 * **Solar monitor limits:** the INA226 measures up to 36 V on the panel side, comfortably above any 12 V panel (≈ 22 V open-circuit). Its inputs survive 40 V; D6 clamps surges.
 * **Solar-input surge protection:** D6 (SMBJ24A, 24 V standoff, 600 W) clamps spikes picked up by long panel cables. Under a large surge its clamp voltage can exceed the CN3722's 30 V limit, so it reduces risk rather than eliminating it. Don't use panels whose open-circuit voltage can exceed 24 V (e.g. "24 V" panels). If you also want less switching noise on the cable, a ≥ 3 A power ferrite bead in series with J1 is the next step (not on this revision).
 * **Different panel?** Set R4 = 10 kΩ × (Vmp / 1.04 − 1). For example, Vmp = 15 V gives 133 kΩ.
 * **Different charge current?** R1 = 0.2 V / I. Keep it ≤ 2.5 A with the parts as listed.
-* **Load sharing**: the 5 V load runs straight off the battery node. If the load draws more than ~150 mA while the sun is out, the charger holds 8.32 V instead of terminating. That's fine for Li-ion at 4.16 V/cell.
+* **Load sharing**: the 5 V load runs straight off the battery node. If the load draws more than ~150 mA while the sun is out, the charger holds 8.30 V instead of terminating. That's fine for Li-ion at 4.15 V/cell.
 * **The J4 header's 5 V pin** uses a thin trace (fine for ~1 A, e.g. powering a microcontroller). Take the full 2 A from J3.
 * **Layer checks:** KiCad DRC reports 0 violations: no copper clearance, hole, courtyard, edge, silkscreen-overlap or silk-on-pad problems, and 0 unconnected pads. The only entries in `build/drc.rpt` are "library not in current configuration" notices from the headless build machine; they vanish on a normal KiCad install. Vias are tented (covered by solder mask), bottom-side text is mirrored so it reads correctly, and copper is kept 3 mm clear of each M3 hole so screws and metal standoffs can't touch ground.
 
@@ -83,7 +84,7 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 * *Missing MPNs on generic passives*: any 1 % 0603 resistor / X7R cap of the listed value works.
 
 ## JLCPCB parts & stock (checked 29 Nov 2026)
-`fab/BOM.csv` has an **LCSC Part #** column, so JLCPCB's BOM tool matches each line directly. Lines left blank are ordinary resistors/capacitors; the tool will offer matching parts by value and package (pick X7R/X5R with the listed voltage, and 0.1 % for R11–R13).
+`fab/BOM.csv` has an **LCSC Part #** column, so JLCPCB's BOM tool matches each line directly. Lines left blank are ordinary resistors/capacitors; the tool will offer matching parts by value and package (pick X7R/X5R with the listed voltage, and 0.1 % for R2, R3 and R11–R13).
 
 | Part | LCSC # | Stock seen | Note |
 |---|---|---|---|
@@ -98,11 +99,12 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 | 0451007.MRL fuse (F1) | C99548 | ~23,000 | |
 | WSL2512R0100FEA (R10, R22) | C844901 | ~13,500 | |
 | LR2512-21R130F4 0.13 Ω (R1) | C323808 | not shown | verify in BOM tool |
-| SRR1210-220M (L1) | C1329581 | not shown | verify; alt. any 12×12 22 µH ≥ 3 A on the same land pattern |
+| SRR1210-330M (L1) | C3224641 | ~345 | alt. any shielded 12×12 33 µH ≥ 3 A on the same land pattern |
 | SRR1210-8R2Y (L2) | C6235107 | not shown | verify |
 | GRM32ER71H106KA12L (C1, C2, C15, C16) | C77102 | ~19,700 | |
 | CL31A106KBHNNNE (C5, C6) | C13585 | ~2.4 M | |
-| CL32A226KAJNNNE (C20–C22) | C52306 | ~250,000 | |
+| CL32A226KAJNNNE (C20–C22, C25) | C52306 | ~37,000 | |
+| RT0603BRD07243KL / RT0603BRD07100KL 0.1 % (R2, R3) | C861248 / C122538 | ~58,000 / ~947,000 | float-voltage divider |
 | B2B-XH-A (J2) | C158012 | ~456,000 | |
 | SM04B-SRSS-TB (J5) | C160404 | ~40,000 | |
 | Phoenix 1729128 (J1, J3) | C7509570 | ~5,100 | through-hole screw terminal (genuine Phoenix; C91153 is a second listing of the same part) |
@@ -137,11 +139,11 @@ PDFs for every part are saved in [`docs/datasheets/`](docs/datasheets/README.md)
 |---|---|---|---|
 | CN3722 (U1) | Solar MPPT charger | [mirror PDF](https://www.mikrocontroller.net/attachment/563792/CN3722-CONSONANCE.pdf), [LCSC C77905](https://www.lcsc.com/product-detail/C77905.html) | ✅ pinout, FB 2.416 V, MPPT 1.04 V, 200 mV sense, compensation values |
 | MAX17261METD+ (U2) | Fuel gauge | [Analog Devices](https://wcm-cce.cldnet.analog.com/media/en/technical-documentation/data-sheets/MAX17261.pdf) | ✅ pinout, CELLX divider, register formats |
-| LMR33620ADDA (U4) | 5 V / 2 A buck | [TI LMR33620](https://www.ti.com/product/LMR33620) | ✅ via the LMR33630 datasheet (same family: identical pinout, EN and FB thresholds); 2 A variant's own PDF not opened |
+| LMR33620ADDA (U4) | 5 V / 2 A buck | [TI LMR33620](https://www.ti.com/product/LMR33620) | ✅ against its own datasheet: pinout, 400 kHz "A" version, FB 1.0 V, EN thresholds, inductor and capacitor values, land pattern |
 | INA226 (U5) | Solar power monitor | [TI datasheet](https://www.ti.com/lit/gpn/ina226) | ✅ pinout, register map, LSBs, address 0x40 with A0 = A1 = GND |
-| MCP1703A-3302 (U3) | 3.3 V LDO | [Microchip](http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf) | ⚠️ pinout from KiCad's library symbol, PDF not opened |
-| AO4407A (Q1) | Charger P-FET | [JLCPCB C2841482](https://jlcpcb.com/partdetail/3024118-AO4407A/C2841482) | ⚠️ standard SO-8 P-FET pinout (S 1-3, G 4, D 5-8), -30 V / 12 A; PDF not opened |
-| SS54 (D1, D2) | Schottky 40 V 5 A | any vendor | ⚠️ generic |
+| MCP1703A-3302 (U3) | 3.3 V LDO | [Microchip](http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf) | ✅ SOT-23A pinout (1 GND, 2 VOUT, 3 VIN), 16 V max input, capacitor values |
+| AO4407A (Q1) | Charger P-FET | [JLCPCB C2841482](https://jlcpcb.com/partdetail/3024118-AO4407A/C2841482) | ✅ UMW datasheet: S 1-3, G 4, D 5-8, −30 V, ±25 V gate |
+| SS54 (D1, D2) | Schottky 40 V 5 A | [LCSC C5204950](https://www.lcsc.com/product-detail/C5204950.html) | ✅ SMC (DO-214AB) package, 40 V / 5 A, polarity |
 | 0451007.MRL (F1) | 7 A fuse | Littelfuse NANO2 451 | ✅ rating and size (2410) |
 
 ## Changing the design

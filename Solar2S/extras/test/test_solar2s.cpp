@@ -109,7 +109,7 @@ int main() {
     CHECK(s->wrote(0x18, 6000));            // DesignCap: 3000 mAh / 0.5 mAh
     CHECK(s->wrote(0x1E, 934));             // IChgTerm: 146 mA / 0.15625 mA
     CHECK(s->wrote(0x3A, (300 << 7) | 97)); // VEmpty: 3.00 V empty, 3.88 V recovery = 0x9661
-    CHECK(s->wrote(0xDB, 0x8000));          // ModelCfg: refresh, VChg=0 (4.16 V float)
+    CHECK(s->wrote(0xDB, 0x8000));          // ModelCfg: refresh, VChg=0 (4.15 V float)
     CHECK(s->wrote(0x60, 0x0090) && s->wrote(0xBA, 0x0000));   // left hibernate
     CHECK(s->reg[0xBA] == 0x870C);          // ...and restored HibCFG afterwards
     CHECK(s->indexOfWrite(0x18) < s->indexOfWrite(0xDB));      // capacity before model load
