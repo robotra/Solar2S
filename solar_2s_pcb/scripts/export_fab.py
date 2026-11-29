@@ -42,7 +42,7 @@ for p in PARTS:
 def refkey(r):
     m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
 rows = sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1]["refs"], key=refkey)[0]))
-with open(os.path.join(FAB, "BOM.csv"), "w", newline="") as f:
+with open(os.path.join(FAB, "BOM.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     # JLCPCB BOM format: Comment / Designator / Footprint / LCSC Part #  (extra columns are ignored)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part", "Description"])
@@ -55,7 +55,7 @@ print("BOM lines:", len(rows))
 pos = os.path.join(FAB, "positions_kicad.csv")
 run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
     "-o", pos, PCB)
-with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="") as fo:
+with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="", encoding="utf-8") as fo:
     r = csv.DictReader(fi); w = csv.writer(fo)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for row in r:

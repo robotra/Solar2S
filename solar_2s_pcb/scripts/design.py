@@ -127,10 +127,10 @@ part("U5", "INA226", "Sensor_Energy:INA226", "Package_SO:VSSOP-10_3x3mm_P0.5mm",
       "8": VSOL_S,                  # VBUS: panel voltage
       "9": VSOL_S, "10": VSOL},     # IN- / IN+ across R22
      "INA226AIDGSR", "Solar panel voltage/current/power monitor, I2C 0x40", lcsc="C49851")
-C("C24", "100nF", V3, GND, "CL10B104KB8NNNC", desc="INA226 supply bypass")
+C("C24", "100nF", V3, GND, "YAGEO CC0603KRX7R9BB104", desc="INA226 supply bypass", lcsc="C14663")
 C("C1", "10uF 50V", VCC_CHG, GND, "GRM32ER71H106KA12L", C1210, "Charger input bulk", lcsc="C77102")
 C("C2", "10uF 50V", VCC_CHG, GND, "GRM32ER71H106KA12L", C1210, "Charger input bulk", lcsc="C77102")
-C("C3", "100nF 50V", VCC_CHG, GND, "CL10B104KB8NNNC")
+C("C3", "100nF 50V", VCC_CHG, GND, "YAGEO CC0603KRX7R9BB104", lcsc="C14663")
 
 part("U1", "CN3722", "solar2s:CN3722", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
      {"1": "CHG_VG", "2": GND, "3": GND, "4": "CHRG_N", "5": "DONE_N",
@@ -138,7 +138,7 @@ part("U1", "CN3722", "solar2s:CN3722", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
       "10": "CHG_FB", "11": "CHG_COM3", "12": None, "13": "CHG_CSP",
       "14": VBAT, "15": VCC_CHG, "16": "CHG_DRV"},
      "CN3722", "MPPT solar Li-ion charge controller, TSSOP-16", lcsc="C77905")
-C("C4", "100nF 50V", "CHG_VG", VCC_CHG, "CL10B104KB8NNNC", desc="Gate-driver supply (VG to VCC)")
+C("C4", "100nF 50V", "CHG_VG", VCC_CHG, "YAGEO CC0603KRX7R9BB104", desc="Gate-driver supply (VG to VCC)", lcsc="C14663")
 
 part("Q1", "AO4407A", "solar2s:PMOS_SO8", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
      {"1": VCC_CHG, "2": VCC_CHG, "3": VCC_CHG, "4": "CHG_DRV",
@@ -153,23 +153,23 @@ R("R1", "0.13R 1W", "CHG_CSP", VBAT, "RALEC LR2512-21R130F4", R2512, "Charge-cur
 C("C5", "10uF 50V", VBAT, GND, "CL31A106KBHNNNE", C1206, "Charger output", lcsc="C13585")
 C("C6", "10uF 50V", VBAT, GND, "CL31A106KBHNNNE", C1206, "Charger output", lcsc="C13585")
 
-R("R2", "487k 1%", VBAT, "CHG_FB", desc="Float-voltage divider top (8.32 V)")
-R("R3", "200k 1%", "CHG_FB", GND, desc="Float-voltage divider bottom")
-C("C7", "3.3pF", VBAT, "CHG_FB", desc="FB feed-forward")
-R("R4", "158k 1%", VCC_CHG, "CHG_MPPT", desc="MPPT divider top (17.5 V panel Vmp)")
-R("R5", "10k 1%", "CHG_MPPT", GND, desc="MPPT divider bottom")
-C("C8", "470pF", "CHG_COM1", GND, desc="Loop compensation 1")
-R("R6", "120R", "CHG_COM2", "CHG_COM2_RC", desc="Loop compensation 2")
-C("C9", "220nF", "CHG_COM2_RC", GND, desc="Loop compensation 2")
-C("C10", "100nF", "CHG_COM3", GND, desc="Loop compensation 3")
-R("R7", "10k", "CHG_TEMP", GND, desc="TEMP pin: 10k fixed (swap for 10k NTC on the pack to enable temp. cutoff)")
+R("R2", "487k 1%", VBAT, "CHG_FB", desc="Float-voltage divider top (8.32 V)", mpn="UNI-ROYAL 0603WAF4873T5E", lcsc="C23183")
+R("R3", "200k 1%", "CHG_FB", GND, desc="Float-voltage divider bottom", mpn="UNI-ROYAL 0603WAF2003T5E", lcsc="C25811")
+C("C7", "3.3pF", VBAT, "CHG_FB", desc="FB feed-forward", mpn="FH 0603CG3R3C500NT", lcsc="C1660")
+R("R4", "158k 1%", VCC_CHG, "CHG_MPPT", desc="MPPT divider top (17.5 V panel Vmp)", mpn="UNI-ROYAL 0603WAF1583T5E", lcsc="C22883")
+R("R5", "10k 1%", "CHG_MPPT", GND, desc="MPPT divider bottom", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+C("C8", "470pF", "CHG_COM1", GND, desc="Loop compensation 1", mpn="FH 0603B471K500NT", lcsc="C1620")
+R("R6", "120R", "CHG_COM2", "CHG_COM2_RC", desc="Loop compensation 2", mpn="UNI-ROYAL 0603WAF1200T5E", lcsc="C22787")
+C("C9", "220nF", "CHG_COM2_RC", GND, desc="Loop compensation 2", mpn="CL10B224KB8NNNC", lcsc="C64705")
+C("C10", "100nF", "CHG_COM3", GND, desc="Loop compensation 3", mpn="YAGEO CC0603KRX7R9BB104", lcsc="C14663")
+R("R7", "10k", "CHG_TEMP", GND, desc="TEMP pin: 10k fixed (swap for 10k NTC on the pack to enable temp. cutoff)", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
 
-R("R8", "4.7k", VCC_CHG, "LED_CHG_A", desc="CHARGING LED resistor")
+R("R8", "4.7k", VCC_CHG, "LED_CHG_A", desc="CHARGING LED resistor", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
 part("D3", "RED", "Device:LED", LED0603, {"1": "CHRG_N", "2": "LED_CHG_A"},
-     "Red 0603 LED", "Lit while charging")
-R("R9", "4.7k", VCC_CHG, "LED_DONE_A", desc="DONE LED resistor")
+     "KENTO KT-0603R", "Lit while charging", lcsc="C2286")
+R("R9", "4.7k", VCC_CHG, "LED_DONE_A", desc="DONE LED resistor", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
 part("D4", "GREEN", "Device:LED", LED0603, {"1": "DONE_N", "2": "LED_DONE_A"},
-     "Green 0603 LED", "Lit when charge complete")
+     "Gui guang GL0603UG01", "Lit when charge complete", lcsc="C51933293")
 
 # ===========================================================================
 # 3. BATTERY PATH + FUEL GAUGE (MAX17261, low-side sensing)
@@ -192,20 +192,20 @@ part("U2", "MAX17261", "Battery_Management:MAX17261xxTD",
       "12": ALRT, "13": SDA, "14": SCL,
       "15": BATN},        # exposed pad = GND
      "MAX17261METD+", "ModelGauge m5 EZ multi-cell fuel gauge, I2C addr 0x36", lcsc="C7457893")
-R("R11", "499k 0.1%", VBAT, "GAUGE_DIV", desc="CELLX divider top part A")
-R("R12", "301k 0.1%", "GAUGE_DIV", "GAUGE_CELLX", desc="CELLX divider top part B (total 800k)")
-R("R13", "200k 0.1%", "GAUGE_CELLX", BATN, desc="CELLX divider bottom")
-C("C11", "470nF", "GAUGE_REG", BATN, desc="Gauge internal 1.8 V regulator bypass")
-C("C12", "1uF", V3, BATN, desc="Gauge BATT-pin bypass")
-R("R14", "4.7k", SDA, V3, desc="I2C pull-up")
-R("R15", "4.7k", SCL, V3, desc="I2C pull-up")
-R("R16", "10k", ALRT, V3, desc="ALERT pull-up")
+R("R11", "499k 0.1%", VBAT, "GAUGE_DIV", desc="CELLX divider top part A", mpn="YAGEO RT0603BRD07499KL", lcsc="C515607")
+R("R12", "301k 0.1%", "GAUGE_DIV", "GAUGE_CELLX", desc="CELLX divider top part B (total 800k)", mpn="YAGEO RT0603BRD07301KL", lcsc="C861309")
+R("R13", "200k 0.1%", "GAUGE_CELLX", BATN, desc="CELLX divider bottom", mpn="YAGEO RT0603BRD07200KL", lcsc="C728585")
+C("C11", "470nF", "GAUGE_REG", BATN, desc="Gauge internal 1.8 V regulator bypass", mpn="CL10B474KA8NNNC", lcsc="C1623")
+C("C12", "1uF", V3, BATN, desc="Gauge BATT-pin bypass", mpn="CL10A105KB8NNNC", lcsc="C15849")
+R("R14", "4.7k", SDA, V3, desc="I2C pull-up", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
+R("R15", "4.7k", SCL, V3, desc="I2C pull-up", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
+R("R16", "10k", ALRT, V3, desc="ALERT pull-up", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
 
 # 3.3 V LDO (MCP1703A: 16 V max input, 2 µA quiescent)
 part("U3", "MCP1703A-3302", "Regulator_Linear:MCP1703Ax-330xxTT", "Package_TO_SOT_SMD:SOT-23",
      {"1": GND, "2": V3, "3": VBAT}, "MCP1703AT-3302E/CB", "3.3 V LDO for gauge and I2C", lcsc="C144183")
-C("C13", "1uF 25V", VBAT, GND, "CL10A105KA8NNNC", desc="LDO input")
-C("C14", "1uF", V3, GND, "CL10A105KA8NNNC", desc="LDO output")
+C("C13", "1uF 25V", VBAT, GND, "CL10A105KB8NNNC", desc="LDO input", lcsc="C15849")
+C("C14", "1uF", V3, GND, "CL10A105KB8NNNC", desc="LDO output", lcsc="C15849")
 
 # ===========================================================================
 # 4. 5 V / 2 A BUCK (LMR33620A, 400 kHz) - 2 A part keeps battery draw < 2 A for the BMS
@@ -217,21 +217,21 @@ part("U4", "LMR33620ADDA", "Regulator_Switching:LMR33620ADDA",
      "LMR33620ADDAR", "36 V 2 A synchronous buck, 98 % max duty", lcsc="C2071694")
 C("C15", "10uF 50V", VBAT, GND, "GRM32ER71H106KA12L", C1210, "Buck input", lcsc="C77102")
 C("C16", "10uF 50V", VBAT, GND, "GRM32ER71H106KA12L", C1210, "Buck input", lcsc="C77102")
-C("C17", "220nF 50V", VBAT, GND, "CL10B224KB8NNNC", desc="Buck input HF bypass (place at pin 2)")
-R("R17", "432k 1%", VBAT, "BUCK_EN", desc="Low-battery cutoff divider top")
-R("R18", "100k 1%", "BUCK_EN", GND, desc="Low-battery cutoff divider bottom (ON 6.55 V / OFF 6.02 V)")
-C("C18", "100nF", "BUCK_BOOT", "BUCK_SW", desc="Bootstrap")
-C("C19", "1uF 16V", "BUCK_VCC", GND, desc="Internal LDO bypass")
+C("C17", "220nF 50V", VBAT, GND, "CL10B224KB8NNNC", desc="Buck input HF bypass (place at pin 2)", lcsc="C64705")
+R("R17", "432k 1%", VBAT, "BUCK_EN", desc="Low-battery cutoff divider top", mpn="FOJAN FRC0603F4323TS", lcsc="C2933222")
+R("R18", "100k 1%", "BUCK_EN", GND, desc="Low-battery cutoff divider bottom (ON 6.55 V / OFF 6.02 V)", mpn="UNI-ROYAL 0603WAF1003T5E", lcsc="C25803")
+C("C18", "100nF", "BUCK_BOOT", "BUCK_SW", desc="Bootstrap", mpn="YAGEO CC0603KRX7R9BB104", lcsc="C14663")
+C("C19", "1uF 16V", "BUCK_VCC", GND, desc="Internal LDO bypass", mpn="CL10A105KB8NNNC", lcsc="C15849")
 part("L2", "8.2uH", "Device:L", "Inductor_SMD:L_Bourns_SRR1210A",
      {"1": "BUCK_SW", "2": V5}, "Bourns SRR1210-8R2Y (8.2uH, 7.3 A)", "Buck inductor", lcsc="C6235107")
-R("R19", "100k 1%", V5, "BUCK_FB", desc="Vout divider top")
-R("R20", "24.9k 1%", "BUCK_FB", GND, desc="Vout divider bottom (5.02 V)")
+R("R19", "100k 1%", V5, "BUCK_FB", desc="Vout divider top", mpn="UNI-ROYAL 0603WAF1003T5E", lcsc="C25803")
+R("R20", "24.9k 1%", "BUCK_FB", GND, desc="Vout divider bottom (5.02 V)", mpn="UNI-ROYAL 0603WAF2492T5E", lcsc="C25962")
 C("C20", "22uF 25V", V5, GND, "Samsung CL32A226KAJNNNE", C1210, "Buck output", lcsc="C52306")
 C("C21", "22uF 25V", V5, GND, "Samsung CL32A226KAJNNNE", C1210, "Buck output", lcsc="C52306")
 C("C22", "22uF 25V", V5, GND, "Samsung CL32A226KAJNNNE", C1210, "Buck output", lcsc="C52306")
-C("C23", "100nF", V5, GND, desc="Output HF bypass")
-R("R21", "2.2k", V5, "LED_PWR_A", desc="5V-on LED resistor")
-part("D5", "BLUE", "Device:LED", LED0603, {"1": GND, "2": "LED_PWR_A"}, "Blue 0603 LED", "5 V output on")
+C("C23", "100nF", V5, GND, desc="Output HF bypass", mpn="YAGEO CC0603KRX7R9BB104", lcsc="C14663")
+R("R21", "2.2k", V5, "LED_PWR_A", desc="5V-on LED resistor", mpn="UNI-ROYAL 0603WAF2201T5E", lcsc="C4190")
+part("D5", "BLUE", "Device:LED", LED0603, {"1": GND, "2": "LED_PWR_A"}, "Yongyu SZYY0603B", "5 V output on", lcsc="C434421")
 
 # Mounting holes (M3) - no nets
 for i in range(1, 5):
