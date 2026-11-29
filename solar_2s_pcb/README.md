@@ -129,6 +129,8 @@ Substitutes are listed in `EQUIVALENTS` near the top of `digikey_lookup.py`. The
 
 ## Datasheets
 
+PDFs for every part are saved in [`docs/datasheets/`](docs/datasheets/README.md): `lcsc/` holds the parts JLCPCB places and `digikey/` holds the parts on a DigiKey order. Run `python3 scripts/fetch_datasheets.py` to refresh them.
+
 | Part | Used for | Datasheet | Checked against datasheet? |
 |---|---|---|---|
 | CN3722 (U1) | Solar MPPT charger | [mirror PDF](https://www.mikrocontroller.net/attachment/563792/CN3722-CONSONANCE.pdf), [LCSC C77905](https://www.lcsc.com/product-detail/C77905.html) | ✅ pinout, FB 2.416 V, MPPT 1.04 V, 200 mV sense, compensation values |

@@ -105,6 +105,11 @@ def clean_mpn(text):
     return ""
 
 
+def fix_url(u):
+    """DigiKey sometimes gives protocol-relative links ('//mm.digikey.com/...')."""
+    return "https:" + u if u.startswith("//") else u
+
+
 def get_token(cid, secret):
     r = requests.post(f"{API}/v1/oauth2/token", timeout=30, data={
         "client_id": cid, "client_secret": secret, "grant_type": "client_credentials"})
@@ -176,6 +181,7 @@ def main():
             "package": (var.get("PackageType") or {}).get("Name", ""),
             "stock": prod.get("QuantityAvailable", 0),
             "unit_price_usd": prod.get("UnitPrice", 0),
+            "datasheet": fix_url(prod.get("DatasheetUrl", "")),   # used by fetch_datasheets.py
             "equivalent": equiv,           # True = substitute, not the exact design.py MPN
         }
         results[field] = entry

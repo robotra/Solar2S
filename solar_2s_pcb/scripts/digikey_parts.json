@@ -1,5 +1,6 @@
 {
   "2.54 mm header": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2585/z%20RzCzzzSzzN-RC%2C%20ST%2C11635-B.pdf",
     "digikey": "35-PREC006SAAN-RC-ND",
     "equivalent": true,
     "manufacturer": "Sullins Connector Solutions",
@@ -9,6 +10,7 @@
     "unit_price_usd": 0.1
   },
   "AO4407A (UMW) -30V -12A P-FET": {
+    "datasheet": "https://www.aosmd.com/products/mosfets/p-channel-mosfets-8v-60v/ao4407a",
     "digikey": "785-1022-1-ND",
     "equivalent": true,
     "manufacturer": "Alpha & Omega Semiconductor Inc.",
@@ -18,6 +20,7 @@
     "unit_price_usd": 1.24
   },
   "Bourns SRR1210-220M (22uH, Isat 4.5 A)": {
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
     "digikey": "SRR1210-220MCT-ND",
     "equivalent": false,
     "manufacturer": "Bourns Inc.",
@@ -27,6 +30,7 @@
     "unit_price_usd": 1.25
   },
   "Bourns SRR1210-8R2Y (8.2uH, 7.3 A)": {
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
     "digikey": "SRR1210-8R2YCT-ND",
     "equivalent": false,
     "manufacturer": "Bourns Inc.",
@@ -36,6 +40,7 @@
     "unit_price_usd": 1.25
   },
   "CL10A105KB8NNNC": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/658/CL10A105KB8NNNC_Spec.pdf",
     "digikey": "1276-1860-1-ND",
     "equivalent": false,
     "manufacturer": "Samsung Electro-Mechanics",
@@ -45,6 +50,7 @@
     "unit_price_usd": 0.14
   },
   "CL10B224KB8NNNC": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/339/CL10B224KB8NNNC_Spec.pdf",
     "digikey": "1276-CL10B224KB8NNNCCT-ND",
     "equivalent": false,
     "manufacturer": "Samsung Electro-Mechanics",
@@ -54,6 +60,7 @@
     "unit_price_usd": 0.14
   },
   "CL10B474KA8NNNC": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/41/CL10B474KA8NNNC_Spec.pdf",
     "digikey": "1276-2083-1-ND",
     "equivalent": false,
     "manufacturer": "Samsung Electro-Mechanics",
@@ -63,6 +70,7 @@
     "unit_price_usd": 0.15
   },
   "CL31A106KBHNNNE": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/658/CL31A106KBHNNNE_Spec.pdf",
     "digikey": "1276-2876-1-ND",
     "equivalent": false,
     "manufacturer": "Samsung Electro-Mechanics",
@@ -76,6 +84,7 @@
     "note": "not sold by DigiKey - buy from LCSC (C77905) or AliExpress"
   },
   "FH 0603B471K500NT": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/UPY-GPHC_X7R_6_3V-TO-250V",
     "digikey": "311-1078-1-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -85,6 +94,7 @@
     "unit_price_usd": 0.1
   },
   "FH 0603CG3R3C500NT": {
+    "datasheet": "https://yageogroup.com/download/specsheet/CC0603CRNPO9BN3R3",
     "digikey": "311-3855-1-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -94,6 +104,7 @@
     "unit_price_usd": 0.1
   },
   "FOJAN FRC0603F4323TS": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-432KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -103,6 +114,7 @@
     "unit_price_usd": 0.1
   },
   "GRM32ER71H106KA12L": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8942/490_Chip_Multilayer_CAT2021_MLCC.pdf",
     "digikey": "490-6544-1-ND",
     "equivalent": false,
     "manufacturer": "Murata Electronics",
@@ -112,6 +124,7 @@
     "unit_price_usd": 0.0
   },
   "Gui guang GL0603UG01": {
+    "datasheet": "https://optoelectronics.liteon.com/upload/download/DS22-2000-228/LTST-C191KGKT.PDF",
     "digikey": "160-1446-1-ND",
     "equivalent": true,
     "manufacturer": "Lite-On Inc.",
@@ -121,6 +134,7 @@
     "unit_price_usd": 0.15
   },
   "INA226AIDGSR": {
+    "datasheet": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Fina226",
     "digikey": "296-29034-1-ND",
     "equivalent": false,
     "manufacturer": "Texas Instruments",
@@ -130,6 +144,7 @@
     "unit_price_usd": 3.19
   },
   "JST B2B-XH-A(LF)(SN) (mates with XHP-2 housing)": {
+    "datasheet": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
     "digikey": "455-B2B-XH-A-ND",
     "equivalent": false,
     "manufacturer": "JST Sales America Inc.",
@@ -139,6 +154,7 @@
     "unit_price_usd": 0.1
   },
   "JST SM04B-SRSS-TB(LF)(SN)": {
+    "datasheet": "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf",
     "digikey": "455-SM04B-SRSS-TBCT-ND",
     "equivalent": false,
     "manufacturer": "JST Sales America Inc.",
@@ -148,6 +164,7 @@
     "unit_price_usd": 0.51
   },
   "KENTO KT-0603R": {
+    "datasheet": "https://optoelectronics.liteon.com/upload/download/DS22-2000-223/LTST-C191KRKT.PDF",
     "digikey": "160-1447-1-ND",
     "equivalent": true,
     "manufacturer": "Lite-On Inc.",
@@ -157,6 +174,7 @@
     "unit_price_usd": 0.15
   },
   "LMR33620ADDAR": {
+    "datasheet": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Flmr33620",
     "digikey": "296-51355-1-ND",
     "equivalent": false,
     "manufacturer": "Texas Instruments",
@@ -166,6 +184,7 @@
     "unit_price_usd": 2.89
   },
   "Littelfuse 0451007.MRL (7 A very fast, 2410)": {
+    "datasheet": "https://www.littelfuse.com/assetdocs/fuse-451-and-453-datasheet?assetguid=533CD5CC-956C-4243-867F-6AB5A62F6BA1",
     "digikey": "F2589CT-ND",
     "equivalent": false,
     "manufacturer": "Littelfuse Inc.",
@@ -175,6 +194,7 @@
     "unit_price_usd": 2.47
   },
   "MAX17261METD+": {
+    "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17261.pdf",
     "digikey": "MAX17261METD+-ND",
     "equivalent": false,
     "manufacturer": "Analog Devices Inc./Maxim Integrated",
@@ -184,6 +204,7 @@
     "unit_price_usd": 5.92
   },
   "MCP1703AT-3302E/CB": {
+    "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP1703-250-mA-16V-Low-Quiescent-Current-LDO-20002049.pdf",
     "digikey": "MCP1703AT-3302E/CBCT-ND",
     "equivalent": false,
     "manufacturer": "Microchip Technology",
@@ -193,6 +214,7 @@
     "unit_price_usd": 0.75
   },
   "Phoenix 1729128": {
+    "datasheet": "https://www.phoenixcontact.com/product/pdf/api/v1/MTcyOTEyOA?_realm=us&_locale=en-US&blocks=commercial-data%2Ctechnical-data%2Cdrawings%2Capprovals%2Cclassifications%2Cenvironmental-compliance-data%2Call-accessories",
     "digikey": "277-1247-ND",
     "equivalent": false,
     "manufacturer": "Phoenix Contact",
@@ -202,6 +224,7 @@
     "unit_price_usd": 0.95
   },
   "RALEC LR2512-21R130F4": {
+    "datasheet": "https://www.vishay.com/docs/30100/wsl.pdf",
     "digikey": "541-10140-1-ND",
     "equivalent": true,
     "manufacturer": "Vishay Dale",
@@ -211,6 +234,7 @@
     "unit_price_usd": 1.09
   },
   "SMBJ24A (24 V standoff, 600 W, unidirectional TVS; cathode to +)": {
+    "datasheet": "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e",
     "digikey": "SMBJ24ALFCT-ND",
     "equivalent": false,
     "manufacturer": "Littelfuse Inc.",
@@ -220,6 +244,7 @@
     "unit_price_usd": 0.5
   },
   "SS54 SMC (40V 5A)": {
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
     "digikey": "B540C-FDICT-ND",
     "equivalent": true,
     "manufacturer": "Diodes Incorporated",
@@ -229,6 +254,7 @@
     "unit_price_usd": 0.95
   },
   "Samsung CL32A226KAJNNNE": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/42/CL32A226KAJNNNE_Spec.pdf",
     "digikey": "1276-1101-1-ND",
     "equivalent": false,
     "manufacturer": "Samsung Electro-Mechanics",
@@ -238,6 +264,7 @@
     "unit_price_usd": 0.61
   },
   "UNI-ROYAL 0603WAF1002T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-10.0KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -247,6 +274,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF1003T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-100KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -256,6 +284,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF1200T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-120HRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -265,6 +294,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF1583T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-158KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -274,6 +304,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF2003T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-200KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -283,6 +314,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF2201T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-2.20KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -292,6 +324,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF2492T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-24.9KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -301,6 +334,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF4701T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-4.70KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -310,6 +344,7 @@
     "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF4873T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
     "digikey": "311-487KHRCT-ND",
     "equivalent": true,
     "manufacturer": "YAGEO",
@@ -319,6 +354,7 @@
     "unit_price_usd": 0.1
   },
   "Vishay WSL2512R0100FEA": {
+    "datasheet": "https://www.vishay.com/docs/30100/wsl.pdf",
     "digikey": "WSLG-.01CT-ND",
     "equivalent": false,
     "manufacturer": "Vishay Dale",
@@ -328,6 +364,7 @@
     "unit_price_usd": 0.63
   },
   "YAGEO CC0603KRX7R9BB104": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/UPY-GPHC_X7R_6_3V-TO-250V",
     "digikey": "311-1344-1-ND",
     "equivalent": false,
     "manufacturer": "YAGEO",
@@ -337,6 +374,7 @@
     "unit_price_usd": 0.14
   },
   "YAGEO RT0603BRD07200KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
     "digikey": "YAG1578CT-ND",
     "equivalent": false,
     "manufacturer": "YAGEO",
@@ -346,6 +384,7 @@
     "unit_price_usd": 0.1
   },
   "YAGEO RT0603BRD07301KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
     "digikey": "YAG1629CT-ND",
     "equivalent": false,
     "manufacturer": "YAGEO",
@@ -355,6 +394,7 @@
     "unit_price_usd": 0.1
   },
   "YAGEO RT0603BRD07499KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
     "digikey": "YAG4565CT-ND",
     "equivalent": false,
     "manufacturer": "YAGEO",
@@ -364,6 +404,7 @@
     "unit_price_usd": 0.1
   },
   "Yongyu SZYY0603B": {
+    "datasheet": "https://optoelectronics.liteon.com/upload/download/DS22-2000-230/LTST-C191TBKT.pdf",
     "digikey": "160-1647-1-ND",
     "equivalent": true,
     "manufacturer": "Lite-On Inc.",
