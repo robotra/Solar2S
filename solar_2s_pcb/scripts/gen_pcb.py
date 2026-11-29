@@ -32,6 +32,7 @@ PLACE = {
     "J3": (94.5, 52.0, 90),   # 5V out  (pin1 +5V at bottom)
     "J4": (57.0, 66.0, 90),   # host header, pin1 (+5V) on the left
     "J5": (84.0, 64.6, 0),    # Qwiic
+    "J6": (75.8, 64.6, 0),    # 2nd Qwiic, in the gap between J4 and J5
     "H1": (4, 4, 0), "H2": (96, 4, 0), "H3": (4, 66, 0), "H4": (96, 66, 0),
     # ---------------- charger power stage ----------------
     "R22": (14.0, 5.5, 0),    # solar shunt: J1 side left, diode side right
@@ -93,7 +94,7 @@ PLACE = {
     "C20": (85.0, 45.0, 180),
     "C21": (85.0, 49.0, 180),
     "C22": (85.0, 53.0, 180),
-    "C25": (85.0, 41.0, 180),  # 4th output cap (TI recommends 4 x 22 uF), between L2 and C20
+    "C25": (85.0, 41.6, 180),  # 4th output cap (TI recommends 4 x 22 uF), between L2 and C20
     "C23": (85.5, 57.5, 180),
     "R21": (76.0, 56.5, 0), "D5": (80.0, 56.5, 0),
 }

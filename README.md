@@ -14,7 +14,7 @@ Connect a "12 V" solar panel and a 7.4 V battery pack. The board charges the pac
 | Fuel gauge | MAX17261 (I²C `0x36`) | Battery %, voltage, current, mAh left, time-to-empty / time-to-full, cycle count, health |
 | Solar monitor | INA226 (I²C `0x40`) | Panel volts, amps, watts, and energy harvested per day |
 | 5 V output | LMR33620 buck | 5.0 V at up to 2 A. Turns off below 6.0 V (3.0 V/cell) and back on above 6.55 V, so the pack is never over-drained |
-| Connections | | Screw terminals for the panel and 5 V output, JST XH for the battery, a 6-pin header and a Qwiic / STEMMA QT socket for I²C |
+| Connections | | Screw terminals for the panel and 5 V output, JST XH for the battery, a 6-pin header and two Qwiic / STEMMA QT sockets for I²C (plug in a controller and daisy-chain a sensor) |
 
 The board is 100 × 70 mm with 2 layers, and is designed for **JLCPCB assembly**: every part in the BOM has an LCSC part number.
 

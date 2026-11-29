@@ -111,6 +111,10 @@ part("J5", "QWIIC", "Connector_Generic:Conn_01x04",
      "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
      {"1": GND, "2": V3, "3": SDA, "4": SCL},
      "JST SM04B-SRSS-TB(LF)(SN)", "Qwiic / STEMMA QT I2C connector (3.3 V)", lcsc="C160404")
+part("J6", "QWIIC", "Connector_Generic:Conn_01x04",
+     "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+     {"1": GND, "2": V3, "3": SDA, "4": SCL},
+     "JST SM04B-SRSS-TB(LF)(SN)", "2nd Qwiic / STEMMA QT port, in parallel with J5 (daisy-chain)", lcsc="C160404")
 
 # ===========================================================================
 # 2. SOLAR MPPT CHARGER  (CN3722)

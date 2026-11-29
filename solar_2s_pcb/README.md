@@ -3,7 +3,7 @@
 A 100 × 70 mm, 2-layer KiCad board that:
 
 1. **Takes a 12 V solar panel** (MPPT-tracked, 28 V max) and **charges a 2-cell (2S) Li-ion pack** at up to 1.5 A.
-2. **Reports state of charge** (%, mAh, voltage, current, time-to-empty/full) over **I²C** (address `0x36`), on a 2.54 mm header and a Qwiic/STEMMA QT connector.
+2. **Reports state of charge** (%, mAh, voltage, current, time-to-empty/full) over **I²C** (address `0x36`), on a 2.54 mm header and two Qwiic/STEMMA QT connectors (J5, J6; wired in parallel so you can daisy-chain sensors).
 3. **Measures the solar panel** with a TI INA226 power monitor (I²C `0x40`, same bus): panel volts, amps, watts and energy per day.
 4. **Outputs a steady 5 V at up to 2 A**, and shuts off automatically at 6.0 V (3.0 V per cell) so the pack is never over-drained.
 
@@ -108,7 +108,7 @@ Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows 
 | CL32A226KAJNNNE (C20–C22, C25) | C52306 | ~37,000 | |
 | RT0603BRD07243KL / RT0603BRD07100KL 0.1 % (R2, R3) | C861248 / C122538 | ~58,000 / ~947,000 | float-voltage divider |
 | B2B-XH-A (J2) | C158012 | ~456,000 | |
-| SM04B-SRSS-TB (J5) | C160404 | ~40,000 | |
+| SM04B-SRSS-TB (J5, J6) | C160404 | ~21,000 | |
 | Phoenix 1729128 (J1, J3) | C7509570 | ~5,100 | through-hole screw terminal (genuine Phoenix; C91153 is a second listing of the same part) |
 | XFCN PZ254V-11-06P (J4) | C492405 | ~85,800 | through-hole 1x6 2.54 mm header |
 

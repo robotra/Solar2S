@@ -21,7 +21,9 @@ It runs on any ESP32 (classic, S2, S3, C3, C6) with the Arduino core 2.x or 3.x.
 | pin 5 — SCL | GPIO 22 |
 | pin 6 — ALRT | any input GPIO (only for the alert examples) |
 
-Or plug a **Qwiic / STEMMA QT** cable into J5 (3.3 V, GND, SDA, SCL). The board already has the I²C pull-ups, so you don't need to add any.
+Or plug a **Qwiic / STEMMA QT** cable into J5 or J6 (3.3 V, GND, SDA, SCL). The two sockets are wired in parallel, so one can go to your ESP32 and the other on to a Qwiic sensor. The board already has the I²C pull-ups, so you don't need to add any.
+
+The Qwiic sockets' 3.3 V comes from the board's small regulator, which can supply about **50 mA** in total. That's plenty for sensors. If your ESP32 board has its own Qwiic socket, the cable also ties its 3.3 V regulator to this board's. That's common in Qwiic setups but isn't covered by the regulator's datasheet, so if you're wiring by hand, connect only GND, SDA and SCL from the J4 header.
 
 ## Quick start
 ```cpp
