@@ -105,8 +105,10 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 | CL32A226KAJNNNE (C20–C22) | C52306 | ~250,000 | |
 | B2B-XH-A (J2) | C158012 | ~456,000 | |
 | SM04B-SRSS-TB (J5) | C160404 | ~40,000 | |
+| Phoenix 1729128 (J1, J3) | C7509570 | ~5,100 | through-hole screw terminal (genuine Phoenix; C91153 is a second listing of the same part) |
+| XFCN PZ254V-11-06P (J4) | C492405 | ~85,800 | through-hole 1x6 2.54 mm header |
 
-Stock comes from JLCPCB's catalogue and the jlcsearch mirror, which don't always agree; JLCPCB's BOM tool shows live numbers at order time. The screw terminals (J1, J3) and pin header (J4) are through-hole: solder them yourself, or add them in JLCPCB's THT assembly option.
+Stock comes from JLCPCB's catalogue and the jlcsearch mirror, which don't always agree; JLCPCB's BOM tool shows live numbers at order time. The screw terminals (J1, J3), pin header (J4) and battery connector (J2) are through-hole. They all have LCSC numbers now, so JLCPCB can fit them if you turn on through-hole assembly when ordering (it costs extra). Otherwise leave them off the order and solder them yourself.
 
 ### DigiKey part numbers (for hand assembly)
 

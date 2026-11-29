@@ -1272,7 +1272,8 @@
     (descr "Through hole straight pin header, 1x06, 2.54mm pitch, single row")
     (tags "Through hole pin header THT 1x06 2.54mm single row")
     (property "DigiKey" "35-PREC006SAAN-RC-ND")
-    (property "MPN" "2.54 mm header")
+    (property "LCSC" "C492405")
+    (property "MPN" "XFCN PZ254V-11-06P")
     (attr through_hole)
     (fp_text reference "J4" (at 0 15.5036 90) (layer "F.SilkS")
         (effects (font (size 0.8 0.8) (thickness 0.12)))
@@ -1445,6 +1446,7 @@
     (descr "Terminal Block Phoenix MKDS-1,5-2-5.08, 2 pins, pitch 5.08mm, size 10.2x9.8mm^2, drill diamater 1.3mm, pad diameter 2.6mm, see http://www.farnell.com/datasheets/100425.pdf, script-generated using https://github.com/pointhi/kicad-footprint-generator/scripts/TerminalBlock_Phoenix")
     (tags "THT Terminal Block Phoenix MKDS-1,5-2-5.08 pitch 5.08mm size 10.2x9.8mm^2 drill 1.3mm pad 2.6mm")
     (property "DigiKey" "277-1247-ND")
+    (property "LCSC" "C7509570")
     (property "MPN" "Phoenix 1729128")
     (attr through_hole)
     (fp_text reference "J1" (at 2.545 -6.820714) (layer "F.SilkS") hide
@@ -2655,6 +2657,7 @@
     (descr "Terminal Block Phoenix MKDS-1,5-2-5.08, 2 pins, pitch 5.08mm, size 10.2x9.8mm^2, drill diamater 1.3mm, pad diameter 2.6mm, see http://www.farnell.com/datasheets/100425.pdf, script-generated using https://github.com/pointhi/kicad-footprint-generator/scripts/TerminalBlock_Phoenix")
     (tags "THT Terminal Block Phoenix MKDS-1,5-2-5.08 pitch 5.08mm size 10.2x9.8mm^2 drill 1.3mm pad 2.6mm")
     (property "DigiKey" "277-1247-ND")
+    (property "LCSC" "C7509570")
     (property "MPN" "Phoenix 1729128")
     (attr through_hole)
     (fp_text reference "J3" (at 2.545 6.210714 180) (layer "F.SilkS") hide

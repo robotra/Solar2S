@@ -81,7 +81,7 @@ EQUIVALENTS = {
     #     original Alpha & Omega part, same pinout and ratings.
     "AO4407A (UMW) -30V -12A P-FET": "AO4407A",
     # --- 1x06 2.54 mm male header (breakaway strip, cut to 6)
-    "2.54 mm header": "PREC006SAAN-RC",
+    "XFCN PZ254V-11-06P": "PREC006SAAN-RC",
 }
 
 # Parts DigiKey simply doesn't carry and that have no drop-in substitute.

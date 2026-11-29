@@ -1,14 +1,4 @@
 {
-  "2.54 mm header": {
-    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2585/z%20RzCzzzSzzN-RC%2C%20ST%2C11635-B.pdf",
-    "digikey": "35-PREC006SAAN-RC-ND",
-    "equivalent": true,
-    "manufacturer": "Sullins Connector Solutions",
-    "mpn": "PREC006SAAN-RC",
-    "package": "Bulk",
-    "stock": 17908,
-    "unit_price_usd": 0.1
-  },
   "AO4407A (UMW) -30V -12A P-FET": {
     "datasheet": "https://www.aosmd.com/products/mosfets/p-channel-mosfets-8v-60v/ao4407a",
     "digikey": "785-1022-1-ND",
@@ -362,6 +352,16 @@
     "package": "Cut Tape (CT)",
     "stock": 297994,
     "unit_price_usd": 0.63
+  },
+  "XFCN PZ254V-11-06P": {
+    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2585/z%20RzCzzzSzzN-RC%2C%20ST%2C11635-B.pdf",
+    "digikey": "35-PREC006SAAN-RC-ND",
+    "equivalent": true,
+    "manufacturer": "Sullins Connector Solutions",
+    "mpn": "PREC006SAAN-RC",
+    "package": "Bulk",
+    "stock": 17908,
+    "unit_price_usd": 0.1
   },
   "YAGEO CC0603KRX7R9BB104": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/UPY-GPHC_X7R_6_3V-TO-250V",

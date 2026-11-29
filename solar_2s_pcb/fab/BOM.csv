@@ -18,10 +18,10 @@ GREEN,D4,LED_0603_1608Metric,C51933293,1,Gui guang GL0603UG01,160-1446-1-ND,equi
 BLUE,D5,LED_0603_1608Metric,C434421,1,Yongyu SZYY0603B,160-1647-1-ND,equivalent: LTST-C191TBKT,5 V output on
 SMBJ24A,D6,D_SMB,C5343588,1,"SMBJ24A (24 V standoff, 600 W, unidirectional TVS; cathode to +)",SMBJ24ALFCT-ND,,Surge clamp across the solar input (long panel cables pick up spikes)
 7A,F1,Fuse_Littelfuse-NANO2-451_453,C99548,1,"Littelfuse 0451007.MRL (7 A very fast, 2410)",F2589CT-ND,,Battery fuse
-SOLAR_IN,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,1,Phoenix 1729128,277-1247-ND,,"Solar panel input (12 V nominal, 28 V max)"
+SOLAR_IN,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C7509570,1,Phoenix 1729128,277-1247-ND,,"Solar panel input (12 V nominal, 28 V max)"
 BATTERY_2S,J2,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,C158012,1,JST B2B-XH-A(LF)(SN) (mates with XHP-2 housing),455-B2B-XH-A-ND,,"2S Li-ion pack, JST XH 2-pin: pin 1 = +, pin 2 = - (pack must have its own protection BMS)"
-5V_OUT,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,1,Phoenix 1729128,277-1247-ND,,5 V / 2 A output
-HOST,J4,PinHeader_1x06_P2.54mm_Vertical,,1,2.54 mm header,35-PREC006SAAN-RC-ND,equivalent: PREC006SAAN-RC,"Host header: 5V, GND, 3V3, SDA, SCL, ALERT"
+5V_OUT,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C7509570,1,Phoenix 1729128,277-1247-ND,,5 V / 2 A output
+HOST,J4,PinHeader_1x06_P2.54mm_Vertical,C492405,1,XFCN PZ254V-11-06P,35-PREC006SAAN-RC-ND,equivalent: PREC006SAAN-RC,"Host header: 5V, GND, 3V3, SDA, SCL, ALERT"
 QWIIC,J5,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,C160404,1,JST SM04B-SRSS-TB(LF)(SN),455-SM04B-SRSS-TBCT-ND,,Qwiic / STEMMA QT I2C connector (3.3 V)
 22uH,L1,L_Bourns_SRR1210A,C1329581,1,"Bourns SRR1210-220M (22uH, Isat 4.5 A)",SRR1210-220MCT-ND,,Charger inductor
 8.2uH,L2,L_Bourns_SRR1210A,C6235107,1,"Bourns SRR1210-8R2Y (8.2uH, 7.3 A)",SRR1210-8R2YCT-ND,,Buck inductor

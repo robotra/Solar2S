@@ -93,16 +93,16 @@ def C(ref, val, a, b, mpn="", fp=C0603, desc="", lcsc=""):
 # 1. CONNECTORS
 # ===========================================================================
 part("J1", "SOLAR_IN", "Connector:Screw_Terminal_01x02", TB2,
-     {"1": VSOL, "2": GND}, "Phoenix 1729128", "Solar panel input (12 V nominal, 28 V max)")
+     {"1": VSOL, "2": GND}, "Phoenix 1729128", "Solar panel input (12 V nominal, 28 V max)", lcsc="C7509570")
 part("J2", "BATTERY_2S", "Connector_Generic:Conn_01x02",
      "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
      {"1": VBAT_RAW, "2": BATN}, "JST B2B-XH-A(LF)(SN) (mates with XHP-2 housing)", lcsc="C158012", desc="2S Li-ion pack, JST XH 2-pin: pin 1 = +, pin 2 = - (pack must have its own protection BMS)")
 part("J3", "5V_OUT", "Connector:Screw_Terminal_01x02", TB2,
-     {"1": V5, "2": GND}, "Phoenix 1729128", "5 V / 2 A output")
+     {"1": V5, "2": GND}, "Phoenix 1729128", "5 V / 2 A output", lcsc="C7509570")
 part("J4", "HOST", "Connector_Generic:Conn_01x06",
      "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
      {"1": V5, "2": GND, "3": V3, "4": SDA, "5": SCL, "6": ALRT},
-     "2.54 mm header", "Host header: 5V, GND, 3V3, SDA, SCL, ALERT")
+     "XFCN PZ254V-11-06P", "Host header: 5V, GND, 3V3, SDA, SCL, ALERT", lcsc="C492405")
 part("J5", "QWIIC", "Connector_Generic:Conn_01x04",
      "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
      {"1": GND, "2": V3, "3": SDA, "4": SCL},
