@@ -11,7 +11,7 @@ Formats follow JLCPCB's conventions, which most other fabs accept too.
   python3 scripts/export_fab.py --bom-only   -> just fab/BOM.csv (no KiCad needed),
                                                 e.g. after re-running digikey_lookup.py
 """
-import os, sys, csv, subprocess, zipfile, glob, re
+import os, sys, csv, subprocess, zipfile, glob, re, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import PARTS
 
@@ -83,6 +83,35 @@ if BOM_ONLY:
     sys.exit(0)
 
 # ---------------- CPL / pick-and-place ----------------
+# JLCPCB places each part using its own (EasyEDA) footprint, whose 0° orientation and origin
+# can differ from the KiCad footprint. Corrections are per LCSC part, found by comparing the
+# pad layout and silkscreen of the footprint drawing on each part's LCSC product page with the
+# KiCad footprint (checked 29 Nov 2026). Diodes/LEDs were checked by their polarity marks, not
+# pad numbers (EasyEDA sometimes numbers the anode as pad 1). Parts not listed need no change.
+# A NEW LCSC PART NEEDS CHECKING: an unlisted part is assumed to match KiCad.
+#   lcsc: (rotation added, origin offset dx, dy in KiCad footprint coords, mm)
+JLC_CORRECTIONS = {
+    "C77905":   (270, 0, 0),      # U1 CN3722, TSSOP-16 (EasyEDA pin 1 bottom-left, horizontal)
+    "C7457893": (270, 0, 0),      # U2 MAX17261, TDFN-14 (bottom-left)
+    "C144183":  (180, 0, 0),      # U3 MCP1703, SOT-23-3 "-BR" (pins 1-2 on the right)
+    "C49851":   (270, 0, 0),      # U5 INA226, MSOP-10 (bottom-left)
+    "C2841482": (270, 0, 0),      # Q1 AO4407A, SOP-8 (bottom-left)
+    "C158012":  (180, 1.25, 0),   # J2 JST XH: EasyEDA pin 1 on the right; origin mid-body, KiCad's on pin 1
+    "C7509570": (0, 2.54, 0),     # J1/J3 screw terminal: origin mid-body, KiCad's on pin 1
+    "C492405":  (270, 0, 6.35),   # J4 1x6 header: horizontal in EasyEDA; origin mid-row, KiCad's on pin 1
+}
+LCSC_OF = {p["ref"]: p["lcsc"] for p in PARTS}
+
+def jlc_place(ref, x, y, rot, side):
+    """KiCad position (mm, Y up as kicad-cli writes it) -> JLCPCB Mid X/Y and rotation"""
+    corr, dx, dy = JLC_CORRECTIONS.get(LCSC_OF.get(ref, ""), (0, 0, 0))
+    if (corr or dx or dy) and side != "top":
+        sys.exit(f"{ref}: JLC correction for a bottom-side part is not worked out")
+    a = math.radians(rot)       # KiCad rotation is counter-clockwise; footprint dy points down
+    x += dx * math.cos(a) + dy * math.sin(a)
+    y -= -dx * math.sin(a) + dy * math.cos(a)
+    return x, y, (rot + corr) % 360
+
 pos = os.path.join(FAB, "positions_kicad.csv")
 run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
     "-o", pos, PCB)
@@ -92,8 +121,10 @@ with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="", encodi
     for row in r:
         # Mounting holes and fiducials are board features, not placed parts
         if row["Ref"].startswith(("H", "FID")): continue
-        w.writerow([row["Ref"], row["PosX"] + "mm", row["PosY"] + "mm",
-                    "Top" if row["Side"] == "top" else "Bottom", row["Rot"]])
+        x, y, rot = jlc_place(row["Ref"], float(row["PosX"]), float(row["PosY"]),
+                              float(row["Rot"]), row["Side"])
+        w.writerow([row["Ref"], f"{x:.4f}mm", f"{y:.4f}mm",
+                    "Top" if row["Side"] == "top" else "Bottom", f"{rot:g}"])
 os.remove(pos)
 print("CPL written")
 
