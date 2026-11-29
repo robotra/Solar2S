@@ -235,7 +235,7 @@ def build():
     text("2S Li-ion", 12.0, 61.0, 0.9)
     text("5V 2A OUT", 88.5, 38.0, 1.0)
     text("5V GND 3V3 SDA SCL ALRT", 63.4, 62.6, 0.8, bold=False)
-    text("QWIIC", 76.8, 64.6, 0.8)
+    text("QWIIC x2", 80.0, 60.4, 0.8)   # above J6 + J5 (both ports)
     text("CHG", 9.8, 27.4, 0.8); text("FULL", 9.8, 34.1, 0.8); text("5V", 83.0, 56.5, 0.8)
     # polarity marks next to every screw-terminal pin
     for lbl, x, y in (("+", 5.5, 7.3), ("-", 5.5, 21.9), ("+", 9.4, 48.2), ("-", 9.4, 50.7),

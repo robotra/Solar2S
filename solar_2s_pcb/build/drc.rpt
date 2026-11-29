@@ -1,5 +1,5 @@
-** Drc report for /tmp/claude-0/-home-user/d2ecb4a1-af7a-5ddb-9680-e78b56c5299a/scratchpad/new/solar_2s.kicad_pcb **
-** Created on 2026-11-29 21:54:32 **
+** Drc report for /home/user/Solar2S/solar_2s_pcb/solar_2s.kicad_pcb **
+** Created on 2026-11-29 22:01:21 **
 
 ** Found 75 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.

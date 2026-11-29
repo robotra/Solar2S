@@ -4414,7 +4414,7 @@
   (gr_text "MAX17261 I2C 0x36" (at 150 168.2) (layer "B.SilkS") (tstamp d1ed18ef-da46-4f03-b788-472a48a579fd)
     (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
   )
-  (gr_text "QWIIC" (at 176.8 164.6) (layer "F.SilkS") (tstamp 012dec08-4215-4637-bdcf-305352e1e396)
+  (gr_text "QWIIC x2" (at 180 160.4) (layer "F.SilkS") (tstamp 012dec08-4215-4637-bdcf-305352e1e396)
     (effects (font (size 0.8 0.8) (thickness 0.12) bold))
   )
   (gr_text "-" (at 105.5 121.9) (layer "F.SilkS") (tstamp 48f60fe4-42ca-45ea-b1f4-5654d18b0a88)

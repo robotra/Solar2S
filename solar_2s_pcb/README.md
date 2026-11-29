@@ -39,7 +39,7 @@ A 100 × 70 mm, 2-layer KiCad board that:
 | `solar2s.kicad_sym` | Project symbols (CN3722, SO-8 P-FET) |
 | `fab/solar_2s_gerbers.zip` | **Upload this to the PCB fab** (Gerbers + drill files) |
 | `fab/BOM.csv`, `fab/CPL.csv` | Bill of materials and pick-and-place file for SMT assembly |
-| `fab/assembly_top.pdf` | Assembly drawing with **every** reference designator. A few parts in the dense area around U1 (R2–R5, R7, R15, C18) have no room for a silkscreen label, so use this when hand-soldering |
+| `fab/assembly_top.pdf` | Assembly drawing with **every** reference designator. A few parts have no room for a silkscreen label (R2–R5, R7, R14, C18, D1, D3, J1, J3), so use this when hand-soldering. J1 and J3 still have their "12V PANEL" / "5V 2A OUT" and +/− markings |
 | `build/schematic.pdf` | Printable schematic |
 | `build/drc.rpt` | KiCad design-rule-check report |
 | `firmware/Solar2S/` | ESP32 Arduino/PlatformIO library + examples (see its own README) |
@@ -75,7 +75,11 @@ The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2
 * **Layer checks:** KiCad DRC reports 0 violations: no copper clearance, hole, courtyard, edge, silkscreen-overlap or silk-on-pad problems, and 0 unconnected pads. The only entries in `build/drc.rpt` are "library not in current configuration" notices from the headless build machine; they vanish on a normal KiCad install. Vias are tented (covered by solder mask), bottom-side text is mirrored so it reads correctly, and copper is kept 3 mm clear of each M3 hole so screws and metal standoffs can't touch ground.
 
 ## Independent review (kicad-happy v3.0.2)
-The board was also run through [kicad-happy](https://github.com/aklofas/kicad-happy)'s schematic, PCB, Gerber, cross-check, thermal and EMC analyzers (reports in `build/kicad_happy/`). Its findings led to these fixes: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header. Final result: **0 PCB errors**. What's left is reviewed and accepted:
+The board was also run through [kicad-happy](https://github.com/aklofas/kicad-happy)'s schematic, PCB, Gerber, cross-check, thermal and EMC analyzers (reports in `build/kicad_happy/`).
+
+> **These reports are for the previous revision** (before the November 2026 datasheet-review changes: C25, J6, the R2/R3, L1, L2 and LED-resistor changes, and a re-route). They haven't been re-run on the current board. The current board's KiCad DRC is clean (`build/drc.rpt`). To refresh them, run kicad-happy's analyzers on `solar_2s.kicad_sch`, `solar_2s.kicad_pcb` and `fab/gerbers/`.
+
+On that earlier run, its findings led to these fixes: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header. Final result: **0 PCB errors**. What's left is reviewed and accepted:
 * *0.15 mm traces* on the fuel gauge: needed for its 0.4 mm pin pitch (fine at JLCPCB, which goes down to 0.127 mm).
 * *VBAT trace 0.25 mm "too narrow"*: the tool estimates current per net. All of VBAT's amps run through the copper pour; the thin traces only feed sense pins, the 3.3 V LDO and dividers (µA–mA).
 * *No thermal vias under U2*: the fuel gauge dissipates microwatts.
