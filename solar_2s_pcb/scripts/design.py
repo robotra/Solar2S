@@ -239,6 +239,27 @@ for i in range(1, 5):
          "", "M3 mounting hole")
 
 # ---------------------------------------------------------------------------
+# DigiKey part numbers
+# ---------------------------------------------------------------------------
+# digikey_parts.json is written by digikey_lookup.py (which talks to the
+# DigiKey API).  Keeping the answers in a file means the normal build works
+# offline and needs no API keys.  Each part gets:
+#   p["digikey"]        e.g. "296-29034-1-ND" ("" if DigiKey doesn't sell it)
+#   p["digikey_equiv"]  True when that number is a same-spec SUBSTITUTE for the
+#                       design's MPN (e.g. a YAGEO resistor for a UNI-ROYAL one)
+#   p["digikey_mpn"]    the manufacturer part number DigiKey's listing is for
+#   p["digikey_note"]   why there's no number, if there isn't one
+import json as _json, os as _os
+_DK_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "digikey_parts.json")
+_dk = _json.load(open(_DK_FILE, encoding="utf-8")) if _os.path.exists(_DK_FILE) else {}
+for _p in PARTS:
+    _e = _dk.get(_p["mpn"], {})
+    _p["digikey"] = _e.get("digikey", "")
+    _p["digikey_equiv"] = _e.get("equivalent", False)
+    _p["digikey_mpn"] = _e.get("mpn", "")
+    _p["digikey_note"] = _e.get("note", "")
+
+# ---------------------------------------------------------------------------
 # Net classes: wide copper for anything carrying amps
 # ---------------------------------------------------------------------------
 POWER_NETS = [GND, BATN, VSOL, VSOL_S, VCC_CHG, VBAT, VBAT_RAW, V5, "CHG_SW", "CHG_CSP", "BUCK_SW"]

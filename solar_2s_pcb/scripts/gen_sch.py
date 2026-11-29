@@ -160,6 +160,7 @@ def build():
             f'    (property "Datasheet" "" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
             f'    (property "MPN" "{p["mpn"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
             f'    (property "LCSC" "{p["lcsc"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
+            f'    (property "DigiKey" "{p["digikey"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
             f'    (property "Description" "{p["desc"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
             + pin_xml +
             f'    (instances (project "{PROJECT_NAME}" (path "/{ROOT_UUID}" (reference "{p["ref"]}") (unit 1))))\n'

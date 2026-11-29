@@ -188,6 +188,8 @@ def build():
             fp.SetProperty("MPN", p["mpn"])   # lets BOM / review tools match PCB parts to schematic
         if p["lcsc"]:
             fp.SetProperty("LCSC", p["lcsc"])
+        if p["digikey"]:
+            fp.SetProperty("DigiKey", p["digikey"])   # from digikey_parts.json
 
     # three fiducials (asymmetric) so pick-and-place machines can align the board
     for i, (fx, fy) in enumerate([(8.5, 37.5), (93.0, 25.0), (45.0, 66.0)], 1):

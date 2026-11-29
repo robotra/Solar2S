@@ -6,6 +6,10 @@ Formats follow JLCPCB's conventions, which most other fabs accept too.
   fab/solar_2s_gerbers.zip    -> the same, already zipped
   fab/BOM.csv                 -> grouped bill of materials
   fab/CPL.csv                 -> component placement list (for SMT assembly)
+
+  python3 scripts/export_fab.py              -> everything (needs kicad-cli)
+  python3 scripts/export_fab.py --bom-only   -> just fab/BOM.csv (no KiCad needed),
+                                                e.g. after re-running digikey_lookup.py
 """
 import os, sys, csv, subprocess, zipfile, glob, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,42 +18,61 @@ from design import PARTS
 PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PCB = os.path.join(PROJ, "solar_2s.kicad_pcb")
 FAB = os.path.join(PROJ, "fab"); GER = os.path.join(FAB, "gerbers")
-os.makedirs(GER, exist_ok=True)
-for f in glob.glob(os.path.join(GER, "*")): os.remove(f)
+BOM_ONLY = "--bom-only" in sys.argv
 
 def run(*a):
     subprocess.run(list(a), check=True, capture_output=True)
 
-layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
-run("kicad-cli", "pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask",
-    "--no-x2", "--use-drill-file-origin", "-o", GER + "/", PCB)
-run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
-    "--generate-map", "--map-format", "gerberx2", "-o", GER + "/", PCB)
+def export_gerbers():
+    os.makedirs(GER, exist_ok=True)
+    for f in glob.glob(os.path.join(GER, "*")): os.remove(f)
 
-z = os.path.join(FAB, "solar_2s_gerbers.zip")
-with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
-    for f in sorted(glob.glob(os.path.join(GER, "*"))):
-        zf.write(f, os.path.basename(f))
-print("gerbers:", sorted(os.path.basename(f) for f in glob.glob(os.path.join(GER, "*"))))
+    layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+    run("kicad-cli", "pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask",
+        "--no-x2", "--use-drill-file-origin", "-o", GER + "/", PCB)
+    run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
+        "--generate-map", "--map-format", "gerberx2", "-o", GER + "/", PCB)
+
+    z = os.path.join(FAB, "solar_2s_gerbers.zip")
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(glob.glob(os.path.join(GER, "*"))):
+            zf.write(f, os.path.basename(f))
+    print("gerbers:", sorted(os.path.basename(f) for f in glob.glob(os.path.join(GER, "*"))))
+
+if not BOM_ONLY:
+    export_gerbers()
 
 # ---------------- BOM (grouped by value + footprint + MPN) ----------------
+def digikey_note(p):
+    """Explain the DigiKey column: blank when DigiKey sells the exact MPN."""
+    if not p["digikey"]:
+        return p["digikey_note"]
+    if p["digikey_equiv"]:
+        return f"equivalent: {p['digikey_mpn']}"   # substitute part, same specs
+    return ""
+
 groups = {}
 for p in PARTS:
     if p["ref"].startswith("H"):        # mounting holes aren't parts
         continue
     key = (p["value"], p["footprint"].split(":")[1], p["mpn"], p["lcsc"])
-    groups.setdefault(key, {"refs": [], "desc": p["desc"]})["refs"].append(p["ref"])
+    groups.setdefault(key, {"refs": [], "desc": p["desc"], "dk": p["digikey"],
+                            "dk_note": digikey_note(p)})["refs"].append(p["ref"])
 def refkey(r):
     m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
 rows = sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1]["refs"], key=refkey)[0]))
 with open(os.path.join(FAB, "BOM.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     # JLCPCB BOM format: Comment / Designator / Footprint / LCSC Part #  (extra columns are ignored)
-    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part", "Description"])
+    # The DigiKey columns are for hand-building from a DigiKey order.
+    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part",
+                "DigiKey Part #", "DigiKey Note", "Description"])
     for (val, fp, mpn, lcsc), g in rows:
         refs = sorted(g["refs"], key=refkey)
-        w.writerow([val, ",".join(refs), fp, lcsc, len(refs), mpn, g["desc"]])
+        w.writerow([val, ",".join(refs), fp, lcsc, len(refs), mpn, g["dk"], g["dk_note"], g["desc"]])
 print("BOM lines:", len(rows))
+if BOM_ONLY:
+    sys.exit(0)
 
 # ---------------- CPL / pick-and-place ----------------
 pos = os.path.join(FAB, "positions_kicad.csv")

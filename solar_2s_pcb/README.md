@@ -108,6 +108,25 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 
 Stock comes from JLCPCB's catalogue and the jlcsearch mirror, which don't always agree; JLCPCB's BOM tool shows live numbers at order time. The screw terminals (J1, J3) and pin header (J4) are through-hole: solder them yourself, or add them in JLCPCB's THT assembly option.
 
+### DigiKey part numbers (for hand assembly)
+
+`fab/BOM.csv` also has **DigiKey Part #** and **DigiKey Note** columns, and the schematic/PCB symbols carry a hidden `DigiKey` field. Paste the BOM into DigiKey's BOM Manager (or the cart's "upload a list" option) to order everything for a hand-built board. All numbers are Cut Tape where DigiKey offers it, so you can buy small quantities.
+
+- **Blank note:** DigiKey sells the exact part in the "Manufacturer Part" column.
+- **`equivalent: …`:** DigiKey doesn't sell that MPN (mostly UNI-ROYAL/FH/KENTO parts picked from JLCPCB's stock), so the DigiKey number is for a part with the same value, package and equal or better ratings (for example a YAGEO RC0603 1 % resistor). JLCPCB assembly still uses the LCSC part.
+- **CN3722 (U1)** isn't sold by DigiKey and has no drop-in substitute. Buy it from LCSC (C77905).
+
+The numbers live in `scripts/digikey_parts.json`, which `scripts/digikey_lookup.py` writes using the [DigiKey API](https://developer.digikey.com). The normal build reads the JSON, so it works offline and needs no keys. To refresh it after changing parts:
+
+```sh
+export DIGIKEY_CLIENT_ID=...       # from your DigiKey developer app - never commit these
+export DIGIKEY_CLIENT_SECRET=...
+python3 scripts/digikey_lookup.py          # writes scripts/digikey_parts.json
+python3 scripts/export_fab.py --bom-only   # rewrites fab/BOM.csv (no KiCad needed)
+```
+
+Substitutes are listed in `EQUIVALENTS` near the top of `digikey_lookup.py`. The JSON also records the stock and unit price seen at lookup time. At the last lookup, C1/C2/C15/C16, C5/C6 and U4 (LMR33620ADDAR) showed **0 in stock**, so check those before ordering.
+
 ## Datasheets
 
 | Part | Used for | Datasheet | Checked against datasheet? |
