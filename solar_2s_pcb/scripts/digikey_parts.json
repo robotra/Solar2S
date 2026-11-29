@@ -9,6 +9,16 @@
     "stock": 30180,
     "unit_price_usd": 1.24
   },
+  "Bourns SRR1210-100M (10uH, Isat 6.5 A)": {
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
+    "digikey": "SRR1210-100MCT-ND",
+    "equivalent": false,
+    "manufacturer": "Bourns Inc.",
+    "mpn": "SRR1210-100M",
+    "package": "Cut Tape (CT)",
+    "stock": 4754,
+    "unit_price_usd": 1.25
+  },
   "Bourns SRR1210-330M (33uH, Isat 3.7 A)": {
     "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
     "digikey": "SRR1210-330MCT-ND",
@@ -17,16 +27,6 @@
     "mpn": "SRR1210-330M",
     "package": "Cut Tape (CT)",
     "stock": 46047,
-    "unit_price_usd": 1.25
-  },
-  "Bourns SRR1210-8R2Y (8.2uH, 7.3 A)": {
-    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1210.pdf",
-    "digikey": "SRR1210-8R2YCT-ND",
-    "equivalent": false,
-    "manufacturer": "Bourns Inc.",
-    "mpn": "SRR1210-8R2Y",
-    "package": "Cut Tape (CT)",
-    "stock": 1399,
     "unit_price_usd": 1.25
   },
   "CL10A105KB8NNNC": {
@@ -58,16 +58,6 @@
     "package": "Cut Tape (CT)",
     "stock": 66517,
     "unit_price_usd": 0.15
-  },
-  "CL31A106KBHNNNE": {
-    "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/658/CL31A106KBHNNNE_Spec.pdf",
-    "digikey": "1276-2876-1-ND",
-    "equivalent": false,
-    "manufacturer": "Samsung Electro-Mechanics",
-    "mpn": "CL31A106KBHNNNE",
-    "package": "Cut Tape (CT)",
-    "stock": 0,
-    "unit_price_usd": 0.43
   },
   "CN3722": {
     "digikey": "",
@@ -102,6 +92,16 @@
     "package": "Cut Tape (CT)",
     "stock": 0,
     "unit_price_usd": 0.1
+  },
+  "GRM31CR61H106KA12L": {
+    "datasheet": "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GRM31CR61H106KA12-01-EN_PDF_CERAMICCAPACITORSMD",
+    "digikey": "490-5961-2-ND",
+    "equivalent": false,
+    "manufacturer": "Murata Electronics",
+    "mpn": "GRM31CR61H106KA12L",
+    "package": "Tape & Reel (TR)",
+    "stock": 0,
+    "unit_price_usd": 0.0
   },
   "GRM32ER71H106KA12L": {
     "datasheet": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8942/490_Chip_Multilayer_CAT2021_MLCC.pdf",
@@ -213,16 +213,6 @@
     "stock": 30324,
     "unit_price_usd": 0.95
   },
-  "RALEC LR2512-21R130F4": {
-    "datasheet": "https://www.vishay.com/docs/30100/wsl.pdf",
-    "digikey": "541-10140-1-ND",
-    "equivalent": true,
-    "manufacturer": "Vishay Dale",
-    "mpn": "WSL2512R1300FEA",
-    "package": "Cut Tape (CT)",
-    "stock": 568,
-    "unit_price_usd": 1.09
-  },
   "SMBJ24A (24 V standoff, 600 W, unidirectional TVS; cathode to +)": {
     "datasheet": "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e",
     "digikey": "SMBJ24ALFCT-ND",
@@ -252,16 +242,6 @@
     "package": "Cut Tape (CT)",
     "stock": 18158,
     "unit_price_usd": 0.61
-  },
-  "UNI-ROYAL 0603WAF1002T5E": {
-    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
-    "digikey": "311-10.0KHRCT-ND",
-    "equivalent": true,
-    "manufacturer": "YAGEO",
-    "mpn": "RC0603FR-0710KL",
-    "package": "Cut Tape (CT)",
-    "stock": 2193767,
-    "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF1003T5E": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
@@ -323,6 +303,16 @@
     "stock": 2113397,
     "unit_price_usd": 0.1
   },
+  "UNI-ROYAL 25121WF130LT4E": {
+    "datasheet": "https://www.vishay.com/docs/30100/wsl.pdf",
+    "digikey": "541-10140-1-ND",
+    "equivalent": true,
+    "manufacturer": "Vishay Dale",
+    "mpn": "WSL2512R1300FEA",
+    "package": "Cut Tape (CT)",
+    "stock": 568,
+    "unit_price_usd": 1.09
+  },
   "Vishay WSL2512R0100FEA": {
     "datasheet": "https://www.vishay.com/docs/30100/wsl.pdf",
     "digikey": "WSLG-.01CT-ND",
@@ -352,6 +342,16 @@
     "package": "Cut Tape (CT)",
     "stock": 2576624,
     "unit_price_usd": 0.14
+  },
+  "YAGEO RC0603FR-0710KL": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+    "digikey": "311-10.0KHRCT-ND",
+    "equivalent": false,
+    "manufacturer": "YAGEO",
+    "mpn": "RC0603FR-0710KL",
+    "package": "Cut Tape (CT)",
+    "stock": 2193767,
+    "unit_price_usd": 0.1
   },
   "YAGEO RT0603BRD07100KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
