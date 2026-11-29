@@ -1,0 +1,71 @@
+"""
+export_fab.py - manufacturing outputs (Gerbers, drills, BOM, pick-and-place).
+Formats follow JLCPCB's conventions, which most other fabs accept too.
+
+  fab/gerbers/*.gbr + *.drl   -> zip them, upload to the fab
+  fab/solar_2s_gerbers.zip    -> the same, already zipped
+  fab/BOM.csv                 -> grouped bill of materials
+  fab/CPL.csv                 -> component placement list (for SMT assembly)
+"""
+import os, sys, csv, subprocess, zipfile, glob, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from design import PARTS
+
+PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PCB = os.path.join(PROJ, "solar_2s.kicad_pcb")
+FAB = os.path.join(PROJ, "fab"); GER = os.path.join(FAB, "gerbers")
+os.makedirs(GER, exist_ok=True)
+for f in glob.glob(os.path.join(GER, "*")): os.remove(f)
+
+def run(*a):
+    subprocess.run(list(a), check=True, capture_output=True)
+
+layers = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+run("kicad-cli", "pcb", "export", "gerbers", "--layers", layers, "--subtract-soldermask",
+    "--no-x2", "--use-drill-file-origin", "-o", GER + "/", PCB)
+run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
+    "--generate-map", "--map-format", "gerberx2", "-o", GER + "/", PCB)
+
+z = os.path.join(FAB, "solar_2s_gerbers.zip")
+with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+    for f in sorted(glob.glob(os.path.join(GER, "*"))):
+        zf.write(f, os.path.basename(f))
+print("gerbers:", sorted(os.path.basename(f) for f in glob.glob(os.path.join(GER, "*"))))
+
+# ---------------- BOM (grouped by value + footprint + MPN) ----------------
+groups = {}
+for p in PARTS:
+    if p["ref"].startswith("H"):        # mounting holes aren't parts
+        continue
+    key = (p["value"], p["footprint"].split(":")[1], p["mpn"], p["lcsc"])
+    groups.setdefault(key, {"refs": [], "desc": p["desc"]})["refs"].append(p["ref"])
+def refkey(r):
+    m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
+rows = sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1]["refs"], key=refkey)[0]))
+with open(os.path.join(FAB, "BOM.csv"), "w", newline="") as f:
+    w = csv.writer(f)
+    # JLCPCB BOM format: Comment / Designator / Footprint / LCSC Part #  (extra columns are ignored)
+    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part", "Description"])
+    for (val, fp, mpn, lcsc), g in rows:
+        refs = sorted(g["refs"], key=refkey)
+        w.writerow([val, ",".join(refs), fp, lcsc, len(refs), mpn, g["desc"]])
+print("BOM lines:", len(rows))
+
+# ---------------- CPL / pick-and-place ----------------
+pos = os.path.join(FAB, "positions_kicad.csv")
+run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
+    "-o", pos, PCB)
+with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="") as fo:
+    r = csv.DictReader(fi); w = csv.writer(fo)
+    w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+    for row in r:
+        if row["Ref"].startswith("H"): continue
+        w.writerow([row["Ref"], row["PosX"] + "mm", row["PosY"] + "mm",
+                    "Top" if row["Side"] == "top" else "Bottom", row["Rot"]])
+os.remove(pos)
+print("CPL written")
+
+# assembly drawing: every reference designator (incl. ones too cramped for silkscreen)
+run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Fab,F.SilkS,Edge.Cuts",
+    "-o", os.path.join(FAB, "assembly_top.pdf"), PCB)
+print("assembly drawing written")

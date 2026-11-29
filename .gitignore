@@ -1,0 +1,23 @@
+# KiCad
+*-backups/
+*.lck
+fp-info-cache
+*.kicad_prl
+_autosave-*
+\#auto_saved_files#
+
+# Python
+__pycache__/
+*.pyc
+
+# PlatformIO / build outputs
+.pio/
+*.o
+*.out
+*.exe
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

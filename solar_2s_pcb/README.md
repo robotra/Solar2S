@@ -1,0 +1,125 @@
+# Solar 2S Li-ion Charger + Fuel Gauge + 5 V / 2 A
+
+A 100 × 70 mm, 2-layer KiCad board that:
+
+1. **Takes a 12 V solar panel** (MPPT-tracked, 28 V max) and **charges a 2-cell (2S) Li-ion pack** at up to 1.5 A.
+2. **Reports state of charge** (%, mAh, voltage, current, time-to-empty/full) over **I²C** (address `0x36`), on a 2.54 mm header and a Qwiic/STEMMA QT connector.
+3. **Measures the solar panel** with a TI INA226 power monitor (I²C `0x40`, same bus): panel volts, amps, watts and energy per day.
+4. **Outputs a steady 5 V at up to 2 A**, and shuts off automatically at 6.0 V (3.0 V per cell) so the pack is never over-drained.
+
+**Sized for a 7.4 V 2S pack with a 2 A balance/protection board:** the 5 V output is capped at 2 A (≈ 1.9 A from the battery at its lowest) and charging at 1.54 A, so the BMS never trips in normal use. Float is 8.32 V (4.16 V/cell). Most balance boards start bleeding a cell at ~4.2 V, so they'll still pull a cell back if it drifts more than ~80 mV above the other; to balance tighter, set R2 = 493 kΩ for 8.40 V.
+
+![top](renders/board_top.png)
+
+## Specs at a glance
+
+| | Value | Set by |
+|---|---|---|
+| Solar input | 7.5–28 V (12 V "nominal" panel, Vmp ≈ 17.5 V) | CN3722 limits |
+| MPPT set-point | 17.5 V at the panel | R4 / R5 |
+| Charge current | 1.54 A (0.23 A trickle below 5.5 V, ends at ~0.15 A) | R1 = 0.13 Ω |
+| Float voltage | 8.32 V (4.16 V/cell, deliberately a bit below 4.2 V for cell life) | R2 / R3 |
+| 5 V output | 5.02 V, 2 A (LMR33620), 400 kHz buck | R19 / R20 |
+| Low-battery cutoff | off < 6.02 V, back on > 6.55 V | R17 / R18 |
+| Fuel gauge | MAX17261 ModelGauge m5 EZ, 10 mΩ low-side sense | R10, R11–R13 |
+| Solar monitor | INA226, 10 mΩ high-side shunt between J1 and D1: 250 µA / 1.25 mV resolution, 0–36 V | R22, U5 |
+| Battery fuse | 7 A very-fast | F1 |
+| Battery drain with 5 V off | ~50 µA (gauge, LDO, charger BAT pin, dividers) + INA226 ~2 µA asleep | ≈ 1 % of a 3000 mAh pack per month. The INA226 draws 0.33 mA while measuring; the library puts it to sleep before the cut-off and before deep sleep |
+
+## Important: battery requirements
+* Use a **2S pack that has its own protection BMS** (over-charge, over-discharge, short-circuit). This board does **not balance cells** or protect individual cells.
+* The battery plugs into **J2, a JST XH 2-pin** (B2B-XH-A; the cable needs an XHP-2 housing). **Pin 1 = +, pin 2 = −**, marked + / − on the board. JST has no polarity standard, so check your pack's lead before plugging in. XH contacts are rated 3 A, comfortably above this board's ~1.9 A maximum battery draw. Use the pack's **main power lead**, not its 3-pin balance plug.
+* Rated for standard Li-ion (NMC / LiCoO₂). **Not for LiFePO₄** without changing R2/R3 and the firmware model.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `solar_2s.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad project (made in KiCad 7; opens in 7, 8 and 9) |
+| `solar2s.kicad_sym` | Project symbols (CN3722, SO-8 P-FET) |
+| `fab/solar_2s_gerbers.zip` | **Upload this to the PCB fab** (Gerbers + drill files) |
+| `fab/BOM.csv`, `fab/CPL.csv` | Bill of materials and pick-and-place file for SMT assembly |
+| `fab/assembly_top.pdf` | Assembly drawing with **every** reference designator. A few parts in the dense area around U1 (R2–R5, R7, R15, C18) have no room for a silkscreen label, so use this when hand-soldering |
+| `build/schematic.pdf` | Printable schematic |
+| `build/drc.rpt` | KiCad design-rule-check report |
+| `firmware/Solar2S/` | ESP32 Arduino/PlatformIO library + examples (see its own README) |
+| `renders/` | Top / bottom board previews |
+| `scripts/` | The Python that generated everything (see "Changing the design") |
+
+## Ordering (JLCPCB example; other fabs are similar)
+1. Upload `fab/solar_2s_gerbers.zip`. Use 2 layers, 1.6 mm board. 1 oz copper is fine at the 2 A limits (2 oz adds headroom).
+2. For assembly, upload `fab/BOM.csv` and `fab/CPL.csv`. Check the rotation preview for the ICs, diodes and LEDs (fabs often need 90° or 180° corrections). The MPNs in the BOM are examples; any part with the same value, voltage and package works.
+3. The through-hole screw terminals, JST XH and header are easiest to solder yourself.
+
+## Bring-up (do it in this order)
+1. **Without a battery**, power J2 from a bench supply set to **7.4 V with a 200 mA current limit**. You should see 5.0 V on J3 and the blue LED on. Lower the supply: the output should switch off at about 6.0 V and come back at about 6.55 V.
+2. Run the Arduino sketch. It should find the gauge at `0x36`, and the per-cell voltage it reports should be half the supply voltage.
+3. Connect the bench supply to J1 (solar) at 18 V with a 1 A limit, and a **discharged dummy load or real BMS-protected pack** to J2. The red CHG LED lights, and the pack voltage should settle near 8.32 V. The green FULL LED lights when current drops below ~0.19 A.
+4. Finally try the real panel.
+
+## Firmware
+Install the **Solar2S** library from `firmware/Solar2S` (Arduino IDE: *Add .ZIP Library*, or copy into PlatformIO's `lib/`), open *Examples → Solar2S → BasicReadings* and set `cfg.cellCapacity_mAh` to the capacity of **one** cell. The library configures the gauge after any power loss, keeps its learned battery data in ESP32 flash, and covers alerts, deep-sleep wake and a Wi-Fi dashboard.
+
+The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2040, Pi) and is read correctly by 5 V AVR Arduinos.
+
+## Things worth knowing / checking
+* **Screw-terminal orientation** (J1 solar, J3 5 V out): I placed the Phoenix MKDS terminals so the wire entry faces the board edge, based on the KiCad footprint's front marking. Confirm it in KiCad's 3D viewer before ordering.
+* **Inductors**: L1 = Bourns SRR1210-220M (22 µH, Isat 4.5 A), L2 = Bourns SRR1210-8R2Y (8.2 µH, 7.3 A), both 12 × 12 × 10 mm on the SRR1210 land pattern. Any shielded 12 × 12 mm part with the same pad layout and at least these ratings works.
+* **Solar monitor limits:** the INA226 measures up to 36 V on the panel side, comfortably above any 12 V panel (≈ 22 V open-circuit). Its inputs survive 40 V; D6 clamps surges.
+* **Solar-input surge protection:** D6 (SMBJ24A, 24 V standoff, 600 W) clamps spikes picked up by long panel cables. Under a large surge its clamp voltage can exceed the CN3722's 30 V limit, so it reduces risk rather than eliminating it. Don't use panels whose open-circuit voltage can exceed 24 V (e.g. "24 V" panels). If you also want less switching noise on the cable, a ≥ 3 A power ferrite bead in series with J1 is the next step (not on this revision).
+* **Different panel?** Set R4 = 10 kΩ × (Vmp / 1.04 − 1). For example, Vmp = 15 V gives 133 kΩ.
+* **Different charge current?** R1 = 0.2 V / I. Keep it ≤ 2.5 A with the parts as listed.
+* **Load sharing**: the 5 V load runs straight off the battery node. If the load draws more than ~150 mA while the sun is out, the charger holds 8.32 V instead of terminating. That's fine for Li-ion at 4.16 V/cell.
+* **The J4 header's 5 V pin** uses a thin trace (fine for ~1 A, e.g. powering a microcontroller). Take the full 2 A from J3.
+* **Layer checks:** KiCad DRC reports 0 violations: no copper clearance, hole, courtyard, edge, silkscreen-overlap or silk-on-pad problems, and 0 unconnected pads. The only entries in `build/drc.rpt` are "library not in current configuration" notices from the headless build machine; they vanish on a normal KiCad install. Vias are tented (covered by solder mask), bottom-side text is mirrored so it reads correctly, and copper is kept 3 mm clear of each M3 hole so screws and metal standoffs can't touch ground.
+
+## Independent review (kicad-happy v3.0.2)
+The board was also run through [kicad-happy](https://github.com/aklofas/kicad-happy)'s schematic, PCB, Gerber, cross-check, thermal and EMC analyzers (reports in `build/kicad_happy/`). Its findings led to these fixes: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header. Final result: **0 PCB errors**. What's left is reviewed and accepted:
+* *0.15 mm traces* on the fuel gauge: needed for its 0.4 mm pin pitch (fine at JLCPCB, which goes down to 0.127 mm).
+* *VBAT trace 0.25 mm "too narrow"*: the tool estimates current per net. All of VBAT's amps run through the copper pour; the thin traces only feed sense pins, the 3.3 V LDO and dividers (µA–mA).
+* *No thermal vias under U2*: the fuel gauge dissipates microwatts.
+* *No test points*: J4 brings out 5 V, 3.3 V, GND and I²C; probe the rest on component pads.
+* *EMC: no filter on the solar input / layer-change stitching vias*: relevant for FCC/CE compliance testing of a product, not for a hobby build. See the README note on adding an input TVS and ferrite if you want it.
+* *Missing MPNs on generic passives*: any 1 % 0603 resistor / X7R cap of the listed value works.
+
+## JLCPCB parts & stock (checked 29 Nov 2026)
+`fab/BOM.csv` has an **LCSC Part #** column, so JLCPCB's BOM tool matches each line directly. Lines left blank are ordinary resistors/capacitors; the tool will offer matching parts by value and package (pick X7R/X5R with the listed voltage, and 0.1 % for R11–R13).
+
+| Part | LCSC # | Stock seen | Note |
+|---|---|---|---|
+| CN3722 (U1) | C77905 | ~6,800 | |
+| INA226AIDGSR (U5) | C49851 | not shown | solar monitor; verify in BOM tool |
+| MAX17261METD+ (U2) | C7457893 | **87** | Scarcest part: fine for a few boards, check before ordering |
+| MCP1703AT-3302E/CB (U3) | C144183 | ~4,800 | |
+| LMR33620ADDAR (U4) | C2071694 | ~2,100 | |
+| AO4407A (Q1) | C2841482 | ~3,400 | replaces AO4459 (not stocked) |
+| SS54 SMC (D1, D2) | C5204950 | ~72,000 | |
+| SMBJ24A (D6) | C5343588 | ~2,900 | one-directional (only version stocked) |
+| 0451007.MRL fuse (F1) | C99548 | ~23,000 | |
+| WSL2512R0100FEA (R10, R22) | C844901 | ~13,500 | |
+| LR2512-21R130F4 0.13 Ω (R1) | C323808 | not shown | verify in BOM tool |
+| SRR1210-220M (L1) | C1329581 | not shown | verify; alt. any 12×12 22 µH ≥ 3 A on the same land pattern |
+| SRR1210-8R2Y (L2) | C6235107 | not shown | verify |
+| GRM32ER71H106KA12L (C1, C2, C15, C16) | C77102 | ~19,700 | |
+| CL31A106KBHNNNE (C5, C6) | C13585 | ~2.4 M | |
+| CL32A226KAJNNNE (C20–C22) | C52306 | ~250,000 | |
+| B2B-XH-A (J2) | C158012 | ~456,000 | |
+| SM04B-SRSS-TB (J5) | C160404 | ~40,000 | |
+
+Stock comes from JLCPCB's catalogue and the jlcsearch mirror, which don't always agree; JLCPCB's BOM tool shows live numbers at order time. The screw terminals (J1, J3) and pin header (J4) are through-hole: solder them yourself, or add them in JLCPCB's THT assembly option.
+
+## Datasheets
+
+| Part | Used for | Datasheet | Checked against datasheet? |
+|---|---|---|---|
+| CN3722 (U1) | Solar MPPT charger | [mirror PDF](https://www.mikrocontroller.net/attachment/563792/CN3722-CONSONANCE.pdf), [LCSC C77905](https://www.lcsc.com/product-detail/C77905.html) | ✅ pinout, FB 2.416 V, MPPT 1.04 V, 200 mV sense, compensation values |
+| MAX17261METD+ (U2) | Fuel gauge | [Analog Devices](https://wcm-cce.cldnet.analog.com/media/en/technical-documentation/data-sheets/MAX17261.pdf) | ✅ pinout, CELLX divider, register formats |
+| LMR33620ADDA (U4) | 5 V / 2 A buck | [TI LMR33620](https://www.ti.com/product/LMR33620) | ✅ via the LMR33630 datasheet (same family: identical pinout, EN and FB thresholds); 2 A variant's own PDF not opened |
+| INA226 (U5) | Solar power monitor | [TI datasheet](https://www.ti.com/lit/gpn/ina226) | ✅ pinout, register map, LSBs, address 0x40 with A0 = A1 = GND |
+| MCP1703A-3302 (U3) | 3.3 V LDO | [Microchip](http://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf) | ⚠️ pinout from KiCad's library symbol, PDF not opened |
+| AO4407A (Q1) | Charger P-FET | [JLCPCB C2841482](https://jlcpcb.com/partdetail/3024118-AO4407A/C2841482) | ⚠️ standard SO-8 P-FET pinout (S 1-3, G 4, D 5-8), -30 V / 12 A; PDF not opened |
+| SS54 (D1, D2) | Schottky 40 V 5 A | any vendor | ⚠️ generic |
+| 0451007.MRL (F1) | 7 A fuse | Littelfuse NANO2 451 | ✅ rating and size (2410) |
+
+## Changing the design
+Everything is generated from **`scripts/design.py`** (parts, values and every connection, with the design equations in its header). After editing it, run `./build_all.sh` and then `python3 scripts/export_fab.py`. The scripts regenerate the schematic, check it against design.py, place and route the PCB with the included grid router, pour ground, and run DRC. You can also just edit the `.kicad_sch` / `.kicad_pcb` in KiCad by hand like any other project. If you do, stop using the scripts, or they'll overwrite your edits.

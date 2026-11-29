@@ -1,0 +1,995 @@
+{
+  "analyzer_type": "gerber",
+  "schema_version": "1.4.0",
+  "directory": "/home/claude/kh_run/fab/gerbers",
+  "generator": "Pcbnew 7.0.11+dfsg-1build4",
+  "layer_count": 2,
+  "board_dimensions": {
+    "width_mm": 100.1,
+    "height_mm": 70.1,
+    "area_mm2": 7017.0,
+    "source": "gbrjob"
+  },
+  "statistics": {
+    "gerber_files": 11,
+    "drill_files": 2,
+    "total_holes": 316,
+    "total_flashes": 1345,
+    "total_draws": 15011
+  },
+  "completeness": {
+    "found_layers": [
+      "B.Cu",
+      "B.Mask",
+      "B.Paste",
+      "B.SilkS",
+      "Edge.Cuts",
+      "F.Cu",
+      "F.Mask",
+      "F.Paste",
+      "F.SilkS"
+    ],
+    "expected_layers": [
+      "B.Cu",
+      "B.Mask",
+      "B.Paste",
+      "B.SilkS",
+      "Edge.Cuts",
+      "F.Cu",
+      "F.Mask",
+      "F.Paste",
+      "F.SilkS"
+    ],
+    "missing": [],
+    "extra": [],
+    "has_pth_drill": true,
+    "has_npth_drill": true,
+    "complete": true,
+    "source": "gbrjob"
+  },
+  "alignment": {
+    "aligned": true,
+    "issues": [],
+    "layer_extents": {
+      "B.Cu": {
+        "width": 98.999,
+        "height": 68.999
+      },
+      "B.Mask": {
+        "width": 92.0,
+        "height": 62.0
+      },
+      "B.Paste": {
+        "width": 0,
+        "height": 0
+      },
+      "B.SilkS": {
+        "width": 92.0,
+        "height": 64.564
+      },
+      "Edge.Cuts": {
+        "width": 100.0,
+        "height": 70.0
+      },
+      "F.Cu": {
+        "width": 98.999,
+        "height": 68.999
+      },
+      "F.Mask": {
+        "width": 92.0,
+        "height": 62.475
+      },
+      "F.Paste": {
+        "width": 83.175,
+        "height": 58.475
+      },
+      "F.SilkS": {
+        "width": 98.8,
+        "height": 65.53
+      },
+      "drill_NPTH": {
+        "width": 92.0,
+        "height": 62.0
+      },
+      "drill_PTH": {
+        "width": 92.0,
+        "height": 64.4
+      }
+    }
+  },
+  "drill_classification": {
+    "vias": {
+      "count": 292,
+      "tools": [
+        {
+          "diameter_mm": 0.3,
+          "count": 292
+        }
+      ]
+    },
+    "component_holes": {
+      "count": 20,
+      "tools": [
+        {
+          "diameter_mm": 0.3,
+          "count": 8
+        },
+        {
+          "diameter_mm": 1.0,
+          "count": 8
+        },
+        {
+          "diameter_mm": 1.3,
+          "count": 4
+        }
+      ]
+    },
+    "mounting_holes": {
+      "count": 4,
+      "tools": [
+        {
+          "diameter_mm": 3.2,
+          "count": 4,
+          "type": "NPTH"
+        }
+      ]
+    },
+    "classification_method": "x2_attributes"
+  },
+  "pad_summary": {
+    "smd_apertures": 164,
+    "via_apertures": 584,
+    "heatsink_apertures": 1,
+    "tht_holes": 20,
+    "smd_source": "x2_aperture_function",
+    "smd_ratio": 0.89
+  },
+  "trace_widths": {
+    "unique_widths_mm": [
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.4
+    ],
+    "min_trace_mm": 0.15,
+    "max_trace_mm": 0.4,
+    "width_count": 5,
+    "min_feature_mm": 0.1
+  },
+  "component_analysis": {
+    "total_unique": 69,
+    "front_side": 69,
+    "back_side": 0,
+    "component_refs": [
+      "C1",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C2",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "F1",
+      "FID1",
+      "FID2",
+      "FID3",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "L1",
+      "L2",
+      "Q1",
+      "R1",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R17",
+      "R18",
+      "R19",
+      "R2",
+      "R20",
+      "R21",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "U1",
+      "U2",
+      "U3",
+      "U4"
+    ],
+    "has_x2_data": true,
+    "pads_per_component": {
+      "C1": 2,
+      "C10": 2,
+      "C11": 2,
+      "C12": 2,
+      "C13": 2,
+      "C14": 2,
+      "C15": 2,
+      "C16": 2,
+      "C17": 2,
+      "C18": 2,
+      "C19": 2,
+      "C2": 2,
+      "C20": 2,
+      "C21": 2,
+      "C22": 2,
+      "C23": 2,
+      "C3": 2,
+      "C4": 2,
+      "C5": 2,
+      "C6": 2,
+      "C7": 2,
+      "C8": 2,
+      "C9": 2,
+      "D1": 2,
+      "D2": 2,
+      "D3": 2,
+      "D4": 2,
+      "D5": 2,
+      "F1": 2,
+      "FID1": 1,
+      "FID2": 1,
+      "FID3": 1,
+      "H1": 1,
+      "H2": 1,
+      "H3": 1,
+      "H4": 1,
+      "J1": 2,
+      "J2": 2,
+      "J3": 2,
+      "J4": 6,
+      "J5": 6,
+      "L1": 2,
+      "L2": 2,
+      "Q1": 8,
+      "R1": 2,
+      "R10": 2,
+      "R11": 2,
+      "R12": 2,
+      "R13": 2,
+      "R14": 2,
+      "R15": 2,
+      "R16": 2,
+      "R17": 2,
+      "R18": 2,
+      "R19": 2,
+      "R2": 2,
+      "R20": 2,
+      "R21": 2,
+      "R3": 2,
+      "R4": 2,
+      "R5": 2,
+      "R6": 2,
+      "R7": 2,
+      "R8": 2,
+      "R9": 2,
+      "U1": 16,
+      "U2": 18,
+      "U3": 3,
+      "U4": 17
+    },
+    "total_pads": 191
+  },
+  "net_analysis": {
+    "total_unique": 36,
+    "named_nets": 36,
+    "unnamed_nets": 0,
+    "power_nets": [
+      "+3V3",
+      "+5V",
+      "GND",
+      "VBAT",
+      "VCC_CHG"
+    ],
+    "signal_nets": [
+      "ALRT_N",
+      "BATN",
+      "BUCK_BOOT",
+      "BUCK_EN",
+      "BUCK_FB",
+      "BUCK_SW",
+      "BUCK_VCC",
+      "CHG_COM1",
+      "CHG_COM2",
+      "CHG_COM2_RC",
+      "CHG_COM3",
+      "CHG_CSP",
+      "CHG_DRV",
+      "CHG_FB",
+      "CHG_MPPT",
+      "CHG_SW",
+      "CHG_TEMP",
+      "CHG_VG",
+      "CHRG_N",
+      "DONE_N",
+      "GAUGE_CELLX",
+      "GAUGE_DIV",
+      "GAUGE_REG",
+      "LED_CHG_A",
+      "LED_DONE_A",
+      "LED_PWR_A",
+      "N/C",
+      "SCL",
+      "SDA",
+      "VBAT_RAW",
+      "VSOLAR"
+    ],
+    "total_pins": 175
+  },
+  "gerbers": [
+    {
+      "filename": "solar_2s-B_Cu.gbl",
+      "layer_type": "B.Cu",
+      "units": "mm",
+      "aperture_count": 13,
+      "flash_count": 313,
+      "draw_count": 1903,
+      "region_count": 1,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Copper,L2,Bot",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "by_function": {
+          "ComponentPad": 7,
+          "SMDPad": 1,
+          "ViaPad": 1,
+          "Conductor": 4
+        },
+        "by_function_flashes": {
+          "ComponentPad": 20,
+          "SMDPad": 1,
+          "ViaPad": 292,
+          "Conductor": 0
+        },
+        "conductor_widths_mm": [
+          0.15,
+          0.2,
+          0.25,
+          0.4
+        ],
+        "min_feature_mm": 0.15
+      },
+      "x2_component_count": 5,
+      "x2_net_count": 11,
+      "x2_pin_count": 13
+    },
+    {
+      "filename": "solar_2s-B_Mask.gbs",
+      "layer_type": "B.Mask",
+      "units": "mm",
+      "aperture_count": 7,
+      "flash_count": 16,
+      "draw_count": 0,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Soldermask,Bot",
+        "FilePolarity": "Negative"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.5
+      },
+      "x2_component_count": 8,
+      "x2_net_count": 0,
+      "x2_pin_count": 0
+    },
+    {
+      "filename": "solar_2s-B_Paste.gbp",
+      "layer_type": "B.Paste",
+      "units": "mm",
+      "aperture_count": 0,
+      "flash_count": 0,
+      "draw_count": 0,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Paste,Bot",
+        "FilePolarity": "Positive"
+      }
+    },
+    {
+      "filename": "solar_2s-B_Silkscreen.gbo",
+      "layer_type": "B.SilkS",
+      "units": "mm",
+      "aperture_count": 8,
+      "flash_count": 16,
+      "draw_count": 134,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Legend,Bot",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.12
+      },
+      "x2_component_count": 8,
+      "x2_net_count": 0,
+      "x2_pin_count": 0
+    },
+    {
+      "filename": "solar_2s-Edge_Cuts.gm1",
+      "layer_type": "Edge.Cuts",
+      "units": "mm",
+      "aperture_count": 1,
+      "flash_count": 0,
+      "draw_count": 8,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Profile,NP"
+      },
+      "aperture_analysis": {
+        "by_function": {
+          "Profile": 1
+        },
+        "by_function_flashes": {
+          "Profile": 0
+        },
+        "min_feature_mm": 0.1
+      }
+    },
+    {
+      "filename": "solar_2s-F_Cu.gtl",
+      "layer_type": "F.Cu",
+      "units": "mm",
+      "aperture_count": 41,
+      "flash_count": 476,
+      "draw_count": 8158,
+      "region_count": 16,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Copper,L1,Top",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "by_function": {
+          "SMDPad": 27,
+          "ComponentPad": 7,
+          "HeatsinkPad": 1,
+          "ViaPad": 1,
+          "Conductor": 5
+        },
+        "by_function_flashes": {
+          "SMDPad": 163,
+          "ComponentPad": 20,
+          "HeatsinkPad": 1,
+          "ViaPad": 292,
+          "Conductor": 0
+        },
+        "conductor_widths_mm": [
+          0.15,
+          0.2,
+          0.25,
+          0.3,
+          0.4
+        ],
+        "min_feature_mm": 0.1
+      },
+      "x2_component_count": 65,
+      "x2_net_count": 36,
+      "x2_pin_count": 175
+    },
+    {
+      "filename": "solar_2s-F_Mask.gts",
+      "layer_type": "F.Mask",
+      "units": "mm",
+      "aperture_count": 35,
+      "flash_count": 180,
+      "draw_count": 0,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Soldermask,Top",
+        "FilePolarity": "Negative"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.1
+      },
+      "x2_component_count": 69,
+      "x2_net_count": 0,
+      "x2_pin_count": 0
+    },
+    {
+      "filename": "solar_2s-F_Paste.gtp",
+      "layer_type": "F.Paste",
+      "units": "mm",
+      "aperture_count": 27,
+      "flash_count": 164,
+      "draw_count": 0,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Paste,Top",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.1
+      },
+      "x2_component_count": 58,
+      "x2_net_count": 0,
+      "x2_pin_count": 0
+    },
+    {
+      "filename": "solar_2s-F_Silkscreen.gto",
+      "layer_type": "F.SilkS",
+      "units": "mm",
+      "aperture_count": 40,
+      "flash_count": 180,
+      "draw_count": 2498,
+      "region_count": 5,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Legend,Top",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.1
+      },
+      "x2_component_count": 69,
+      "x2_net_count": 0,
+      "x2_pin_count": 0
+    },
+    {
+      "filename": "solar_2s-NPTH-drl_map.gbr",
+      "layer_type": "unknown",
+      "units": "mm",
+      "aperture_count": 3,
+      "flash_count": 0,
+      "draw_count": 451,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Drillmap",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.1
+      }
+    },
+    {
+      "filename": "solar_2s-PTH-drl_map.gbr",
+      "layer_type": "unknown",
+      "units": "mm",
+      "aperture_count": 3,
+      "flash_count": 0,
+      "draw_count": 1859,
+      "region_count": 0,
+      "x2_attributes": {
+        "GenerationSoftware": "KiCad,Pcbnew,7.0.11+dfsg-1build4",
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "ProjectId": "solar_2s,736f6c61-725f-4327-932e-6b696361645f,rev?",
+        "SameCoordinates": "Original",
+        "FileFunction": "Drillmap",
+        "FilePolarity": "Positive"
+      },
+      "aperture_analysis": {
+        "min_feature_mm": 0.1
+      }
+    }
+  ],
+  "drills": [
+    {
+      "filename": "solar_2s-NPTH.drl",
+      "type": "NPTH",
+      "units": "mm",
+      "hole_count": 4,
+      "tools": {
+        "T1": {
+          "diameter_mm": 3.2,
+          "hole_count": 4,
+          "aper_function": "NonPlated,NPTH,ComponentDrill"
+        }
+      },
+      "layer_span": [
+        1,
+        2
+      ],
+      "x2_attributes": {
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "GenerationSoftware": "Kicad,Pcbnew,7.0.11+dfsg-1build4",
+        "FileFunction": "NonPlated,1,2,NPTH"
+      }
+    },
+    {
+      "filename": "solar_2s-PTH.drl",
+      "type": "PTH",
+      "units": "mm",
+      "hole_count": 312,
+      "tools": {
+        "T1": {
+          "diameter_mm": 0.3,
+          "hole_count": 292,
+          "aper_function": "Plated,PTH,ViaDrill"
+        },
+        "T2": {
+          "diameter_mm": 0.3,
+          "hole_count": 8,
+          "aper_function": "Plated,PTH,ComponentDrill"
+        },
+        "T3": {
+          "diameter_mm": 1.0,
+          "hole_count": 8,
+          "aper_function": "Plated,PTH,ComponentDrill"
+        },
+        "T4": {
+          "diameter_mm": 1.3,
+          "hole_count": 4,
+          "aper_function": "Plated,PTH,ComponentDrill"
+        }
+      },
+      "layer_span": [
+        1,
+        2
+      ],
+      "x2_attributes": {
+        "CreationDate": "2026-11-29T12:55:33-05:00",
+        "GenerationSoftware": "Kicad,Pcbnew,7.0.11+dfsg-1build4",
+        "FileFunction": "Plated,1,2,PTH"
+      }
+    }
+  ],
+  "drill_tools": {
+    "3.2mm": {
+      "diameter_mm": 3.2,
+      "count": 4,
+      "type": "NPTH"
+    },
+    "0.3mm": {
+      "diameter_mm": 0.3,
+      "count": 300,
+      "type": "PTH"
+    },
+    "1.0mm": {
+      "diameter_mm": 1.0,
+      "count": 8,
+      "type": "PTH"
+    },
+    "1.3mm": {
+      "diameter_mm": 1.3,
+      "count": 4,
+      "type": "PTH"
+    }
+  },
+  "job_file": {
+    "generator": "Pcbnew 7.0.11+dfsg-1build4",
+    "vendor": "KiCad",
+    "creation_date": "2026-11-29T12:55:33-05:00",
+    "board_width_mm": 100.1,
+    "board_height_mm": 70.1,
+    "layer_count": 2,
+    "board_thickness_mm": 1.6,
+    "finish": "None",
+    "project_name": "solar_2s",
+    "design_rules": [
+      {
+        "layers": "Outer",
+        "PadToPad": 0.0,
+        "PadToTrack": 0.0,
+        "TrackToTrack": 0.2,
+        "MinLineWidth": 0.15,
+        "TrackToRegion": 0.3,
+        "RegionToRegion": 0.3
+      }
+    ],
+    "expected_files": [
+      {
+        "path": "solar_2s-F_Cu.gtl",
+        "function": "Copper,L1,Top",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-B_Cu.gbl",
+        "function": "Copper,L2,Bot",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-F_Paste.gtp",
+        "function": "SolderPaste,Top",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-B_Paste.gbp",
+        "function": "SolderPaste,Bot",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-F_Silkscreen.gto",
+        "function": "Legend,Top",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-B_Silkscreen.gbo",
+        "function": "Legend,Bot",
+        "polarity": "Positive"
+      },
+      {
+        "path": "solar_2s-F_Mask.gts",
+        "function": "SolderMask,Top",
+        "polarity": "Negative"
+      },
+      {
+        "path": "solar_2s-B_Mask.gbs",
+        "function": "SolderMask,Bot",
+        "polarity": "Negative"
+      },
+      {
+        "path": "solar_2s-Edge_Cuts.gm1",
+        "function": "Profile",
+        "polarity": "Positive"
+      }
+    ],
+    "stackup": [
+      {
+        "type": "Legend",
+        "name": "Top Silk Screen"
+      },
+      {
+        "type": "SolderPaste",
+        "name": "Top Solder Paste"
+      },
+      {
+        "type": "SolderMask",
+        "name": "Top Solder Mask"
+      },
+      {
+        "type": "Copper",
+        "name": "F.Cu"
+      },
+      {
+        "type": "Dielectric",
+        "name": "F.Cu/B.Cu",
+        "material": "FR4"
+      },
+      {
+        "type": "Copper",
+        "name": "B.Cu"
+      },
+      {
+        "type": "SolderMask",
+        "name": "Bottom Solder Mask"
+      },
+      {
+        "type": "SolderPaste",
+        "name": "Bottom Solder Paste"
+      },
+      {
+        "type": "Legend",
+        "name": "Bottom Silk Screen"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "detector": "analyze_gerbers",
+      "rule_id": "GR-004",
+      "category": "gerber_completeness",
+      "severity": "warning",
+      "confidence": "heuristic",
+      "evidence_source": "topology",
+      "summary": "F paste layer: 164 flashes vs 476 copper (34%)",
+      "description": "F-side paste layer has significantly fewer flashes (164) than copper layer (476). This may indicate missing solder paste apertures.",
+      "components": [],
+      "nets": [],
+      "pins": [],
+      "recommendation": "Check solder paste aperture generation \u2014 missing apertures cause assembly defects.",
+      "report_context": {
+        "section": "Gerber Completeness",
+        "impact": "Assembly solder joint quality",
+        "standard_ref": ""
+      },
+      "stages": [
+        "pre_fab"
+      ],
+      "finding_id": "gerber:GR-004:8d1ec0a4dd2f"
+    }
+  ],
+  "assessments": [],
+  "summary": {
+    "total_findings": 1,
+    "by_severity": {
+      "error": 0,
+      "warning": 1,
+      "info": 0
+    }
+  },
+  "trust_summary": {
+    "total_findings": 1,
+    "trust_level": "low",
+    "by_confidence": {
+      "deterministic": 0,
+      "heuristic": 1,
+      "datasheet_backed": 0
+    },
+    "by_evidence_source": {
+      "datasheet": 0,
+      "topology": 1,
+      "heuristic_rule": 0,
+      "symbol_footprint": 0,
+      "bom": 0,
+      "geometry": 0,
+      "api_lookup": 0
+    },
+    "provenance_coverage_pct": 0.0
+  },
+  "inputs": {
+    "source_files": [
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Cu.gbl",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Mask.gbs",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Paste.gbp",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Silkscreen.gbo",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-Edge_Cuts.gm1",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Cu.gtl",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Mask.gts",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Paste.gtp",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Silkscreen.gto",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-NPTH-drl_map.gbr",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-NPTH.drl",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-PTH-drl_map.gbr",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-PTH.drl",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-job.gbrjob"
+    ],
+    "source_hashes": {
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Cu.gbl": "463b76bff82e333ed02a0eb7be746bfb8e333a6ecc08ff8ccb397eee02d43b32",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Mask.gbs": "abbecc7a713cb3e0015f016d90bee9efacebc0bf3e7597dc911c733cf1a69f6e",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Paste.gbp": "fc4cff94294d4cd078e3b2ec5d98728215220fb13bda23d895c4bfa384ab9448",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-B_Silkscreen.gbo": "8f01c8151cbb31f110930824e7ffbb35be352f945ed19bba9dfa17b175e936dc",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-Edge_Cuts.gm1": "5c64e04f20325748afa8ecba050749a2a3bab0d943784e3f87449009f967aea2",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Cu.gtl": "cdbee644365c2948aa4e239b565da36cac43ea96e80e30880b0859e591022c34",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Mask.gts": "1c90bb15c0e7ee95da87a56c24dbdc29bdbd769d47b0b6b50495c7786bb7b065",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Paste.gtp": "cc5ad0c9e17bcb776096eaac17bd654bc4d14aa65acdb94abfee4abe55563881",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-F_Silkscreen.gto": "80174c8f04e6ff8e398a0d47b1c68fe9761bdf4ad0c5fd300b80e6bb5c90e926",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-NPTH-drl_map.gbr": "ad2acdaac3b5db035205b2a207d91cfdf21df728436172435c4f336dc631543d",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-NPTH.drl": "b0fad25004800c02e16b4b16755500dd77a4a42cd284398e9c8709f8103df32f",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-PTH-drl_map.gbr": "d9977eb8e3562418fb442bac87e30ab68c7e22a51c08f6b233903a57efcbf6aa",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-PTH.drl": "3f67f9cfa9b6e0c3309be69d18bc290315d11e7bb6d422209f746562129cbd6d",
+      "/home/claude/kh_run/fab/gerbers/solar_2s-job.gbrjob": "5d9c32804e3b6884fb01b098ee06708eb2ccd30620e450e4db6d7ef6d901256b"
+    },
+    "run_id": "20261129T175542Z-37ab02",
+    "config_hash": null,
+    "upstream_artifacts": {}
+  },
+  "compat": {
+    "minimum_consumer_version": "1.4.0",
+    "deprecated_fields": [],
+    "experimental_fields": []
+  },
+  "diagnostics": [],
+  "audience_summary": {
+    "designer": {
+      "total_findings": 1,
+      "by_severity": {
+        "error": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "by_category": {
+        "gerber_completeness": 1
+      },
+      "top_issues": [
+        {
+          "detector": "analyze_gerbers",
+          "rule_id": "GR-004",
+          "category": "gerber_completeness",
+          "severity": "warning",
+          "confidence": "heuristic",
+          "evidence_source": "topology",
+          "summary": "F paste layer: 164 flashes vs 476 copper (34%)",
+          "description": "F-side paste layer has significantly fewer flashes (164) than copper layer (476). This may indicate missing solder paste apertures.",
+          "components": [],
+          "nets": [],
+          "pins": [],
+          "recommendation": "Check solder paste aperture generation \u2014 missing apertures cause assembly defects.",
+          "report_context": {
+            "section": "Gerber Completeness",
+            "impact": "Assembly solder joint quality",
+            "standard_ref": ""
+          },
+          "stages": [
+            "pre_fab"
+          ],
+          "finding_id": "gerber:GR-004:8d1ec0a4dd2f"
+        }
+      ]
+    },
+    "reviewer": {
+      "total_findings": 1,
+      "by_category": {
+        "gerber_completeness": 1
+      },
+      "top_issues": [
+        {
+          "rule_id": "GR-004",
+          "severity": "warning",
+          "summary": "F paste layer: 164 flashes vs 476 copper (34%)",
+          "recommendation": "Check solder paste aperture generation \u2014 missing apertures cause assembly defects.",
+          "category": "gerber_completeness"
+        }
+      ]
+    },
+    "manager": {
+      "risk_level": "low",
+      "blocker_count": 0,
+      "warning_count": 1,
+      "stage_readiness": {
+        "schematic": "pass",
+        "layout": "pass",
+        "pre_fab": "needs_review",
+        "bring_up": "pass"
+      },
+      "one_liner": "1 warning across 1 category."
+    }
+  },
+  "capability_mode_ref": {
+    "source": "analysis/capability_mode.json",
+    "run_id": "20261129T175542Z-37ab02"
+  }
+}
