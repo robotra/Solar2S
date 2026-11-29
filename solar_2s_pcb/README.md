@@ -52,6 +52,8 @@ A 100 × 70 mm, 2-layer KiCad board that:
 3. The through-hole screw terminals, JST XH and header are easiest to solder yourself.
 
 ## Bring-up (do it in this order)
+The full step-by-step checklist, with expected values, pass ranges, safety notes and a results sheet, is in **[docs/TEST_PLAN.md](docs/TEST_PLAN.md)**. The short version:
+
 1. **Without a battery**, power J2 from a bench supply set to **7.4 V with a 200 mA current limit**. You should see 5.0 V on J3 and the blue LED on. Lower the supply: the output should switch off at about 6.0 V and come back at about 6.55 V.
 2. Run the Arduino sketch. It should find the gauge at `0x36`, and the per-cell voltage it reports should be half the supply voltage.
 3. Connect the bench supply to J1 (solar) at 18 V with a 1 A limit, and a **discharged dummy load or real BMS-protected pack** to J2. The red CHG LED lights, and the pack voltage should settle near 8.30 V. The green FULL LED lights when current drops below ~0.15 A (9.5 % of the 1.54 A charge current).
