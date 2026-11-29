@@ -153,25 +153,25 @@ part("D2", "SS54", "Device:D_Schottky", "Diode_SMD:D_SMC",
 part("L1", "33uH", "Device:L", "Inductor_SMD:L_Bourns_SRR1210A",
      {"1": "CHG_SW", "2": "CHG_CSP"}, "Bourns SRR1210-330M (33uH, Isat 3.7 A)",
      "Charger inductor (datasheet: 20-30 uH at 1.5-2 A; 33 uH keeps ripple ~0.5 A)", lcsc="C3224641")
-R("R1", "0.13R 1W", "CHG_CSP", VBAT, "RALEC LR2512-21R130F4", R2512, "Charge-current sense (1.54 A)", lcsc="C323808")
-C("C5", "10uF 50V", VBAT, GND, "CL31A106KBHNNNE", C1206, "Charger output", lcsc="C13585")
-C("C6", "10uF 50V", VBAT, GND, "CL31A106KBHNNNE", C1206, "Charger output", lcsc="C13585")
+R("R1", "0.13R 1W", "CHG_CSP", VBAT, "UNI-ROYAL 25121WF130LT4E", R2512, "Charge-current sense (1.54 A)", lcsc="C620836")
+C("C5", "10uF 50V", VBAT, GND, "GRM31CR61H106KA12L", C1206, "Charger output", lcsc="C77092")
+C("C6", "10uF 50V", VBAT, GND, "GRM31CR61H106KA12L", C1206, "Charger output", lcsc="C77092")
 
 R("R2", "243k 0.1%", VBAT, "CHG_FB", desc="Float-voltage divider top (8.30 V)", mpn="YAGEO RT0603BRD07243KL", lcsc="C861248")
 R("R3", "100k 0.1%", "CHG_FB", GND, desc="Float-voltage divider bottom", mpn="YAGEO RT0603BRD07100KL", lcsc="C122538")
 C("C7", "3.3pF", VBAT, "CHG_FB", desc="FB feed-forward (datasheet: 8 x R3/R2 pF = 3.3 pF)", mpn="FH 0603CG3R3C500NT", lcsc="C1660")
 R("R4", "158k 1%", VCC_CHG, "CHG_MPPT", desc="MPPT divider top (17.5 V panel Vmp)", mpn="UNI-ROYAL 0603WAF1583T5E", lcsc="C22883")
-R("R5", "10k 1%", "CHG_MPPT", GND, desc="MPPT divider bottom", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+R("R5", "10k 1%", "CHG_MPPT", GND, desc="MPPT divider bottom", mpn="YAGEO RC0603FR-0710KL", lcsc="C98220")
 C("C8", "470pF", "CHG_COM1", GND, desc="Loop compensation 1", mpn="FH 0603B471K500NT", lcsc="C1620")
 R("R6", "120R", "CHG_COM2", "CHG_COM2_RC", desc="Loop compensation 2", mpn="UNI-ROYAL 0603WAF1200T5E", lcsc="C22787")
 C("C9", "220nF", "CHG_COM2_RC", GND, desc="Loop compensation 2", mpn="CL10B224KB8NNNC", lcsc="C64705")
 C("C10", "100nF", "CHG_COM3", GND, desc="Loop compensation 3", mpn="YAGEO CC0603KRX7R9BB104", lcsc="C14663")
-R("R7", "10k", "CHG_TEMP", GND, desc="TEMP pin: 10k fixed (swap for 10k NTC on the pack to enable temp. cutoff)", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+R("R7", "10k", "CHG_TEMP", GND, desc="TEMP pin: 10k fixed (swap for 10k NTC on the pack to enable temp. cutoff)", mpn="YAGEO RC0603FR-0710KL", lcsc="C98220")
 
-R("R8", "10k", VCC_CHG, "LED_CHG_A", desc="CHARGING LED resistor (~2 mA, <= 40 mW at 22 V)", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+R("R8", "10k", VCC_CHG, "LED_CHG_A", desc="CHARGING LED resistor (~2 mA, <= 40 mW at 22 V)", mpn="YAGEO RC0603FR-0710KL", lcsc="C98220")
 part("D3", "RED", "Device:LED", LED0603, {"1": "CHRG_N", "2": "LED_CHG_A"},
      "KENTO KT-0603R", "Lit while charging", lcsc="C2286")
-R("R9", "10k", VCC_CHG, "LED_DONE_A", desc="DONE LED resistor (~2 mA, <= 40 mW at 22 V)", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+R("R9", "10k", VCC_CHG, "LED_DONE_A", desc="DONE LED resistor (~2 mA, <= 40 mW at 22 V)", mpn="YAGEO RC0603FR-0710KL", lcsc="C98220")
 part("D4", "GREEN", "Device:LED", LED0603, {"1": "DONE_N", "2": "LED_DONE_A"},
      "Gui guang GL0603UG01", "Lit when charge complete", lcsc="C51933293")
 
@@ -203,7 +203,7 @@ C("C11", "470nF", "GAUGE_REG", BATN, desc="Gauge internal 1.8 V regulator bypass
 C("C12", "1uF", V3, BATN, desc="Gauge BATT-pin bypass", mpn="CL10A105KB8NNNC", lcsc="C15849")
 R("R14", "4.7k", SDA, V3, desc="I2C pull-up", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
 R("R15", "4.7k", SCL, V3, desc="I2C pull-up", mpn="UNI-ROYAL 0603WAF4701T5E", lcsc="C23162")
-R("R16", "10k", ALRT, V3, desc="ALERT pull-up", mpn="UNI-ROYAL 0603WAF1002T5E", lcsc="C25804")
+R("R16", "10k", ALRT, V3, desc="ALERT pull-up", mpn="YAGEO RC0603FR-0710KL", lcsc="C98220")
 
 # 3.3 V LDO (MCP1703A: 16 V max input, 2 µA quiescent)
 part("U3", "MCP1703A-3302", "Regulator_Linear:MCP1703Ax-330xxTT", "Package_TO_SOT_SMD:SOT-23",
@@ -226,8 +226,9 @@ R("R17", "432k 1%", VBAT, "BUCK_EN", desc="Low-battery cutoff divider top", mpn=
 R("R18", "100k 1%", "BUCK_EN", GND, desc="Low-battery cutoff divider bottom (ON 6.55 V / OFF 6.02 V)", mpn="UNI-ROYAL 0603WAF1003T5E", lcsc="C25803")
 C("C18", "100nF", "BUCK_BOOT", "BUCK_SW", desc="Bootstrap", mpn="YAGEO CC0603KRX7R9BB104", lcsc="C14663")
 C("C19", "1uF 16V", "BUCK_VCC", GND, desc="Internal LDO bypass", mpn="CL10A105KB8NNNC", lcsc="C15849")
-part("L2", "8.2uH", "Device:L", "Inductor_SMD:L_Bourns_SRR1210A",
-     {"1": "BUCK_SW", "2": V5}, "Bourns SRR1210-8R2Y (8.2uH, 7.3 A)", "Buck inductor", lcsc="C6235107")
+part("L2", "10uH", "Device:L", "Inductor_SMD:L_Bourns_SRR1210A",
+     {"1": "BUCK_SW", "2": V5}, "Bourns SRR1210-100M (10uH, Isat 6.5 A)",
+     "Buck inductor (TI: >= 4.5 uH, Isat > 4 A current limit)", lcsc="C1329583")
 R("R19", "100k 1%", V5, "BUCK_FB", desc="Vout divider top", mpn="UNI-ROYAL 0603WAF1003T5E", lcsc="C25803")
 R("R20", "24.9k 1%", "BUCK_FB", GND, desc="Vout divider bottom (5.02 V)", mpn="UNI-ROYAL 0603WAF2492T5E", lcsc="C25962")
 C("C20", "22uF 25V", V5, GND, "Samsung CL32A226KAJNNNE", C1210, "Buck output", lcsc="C52306")

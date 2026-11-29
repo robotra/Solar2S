@@ -64,7 +64,7 @@ The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2
 
 ## Things worth knowing / checking
 * **Screw-terminal orientation** (J1 solar, J3 5 V out): I placed the Phoenix MKDS terminals so the wire entry faces the board edge, based on the KiCad footprint's front marking. Confirm it in KiCad's 3D viewer before ordering.
-* **Inductors**: L1 = Bourns SRR1210-330M (33 µH, Isat 3.7 A), L2 = Bourns SRR1210-8R2Y (8.2 µH, Irms 7.3 A / Isat 7.5 A), both 12 × 12 × 10 mm on the SRR1210 land pattern. Any shielded 12 × 12 mm part with the same pad layout and at least these ratings works.
+* **Inductors**: L1 = Bourns SRR1210-330M (33 µH, Isat 3.7 A), L2 = Bourns SRR1210-100M (10 µH, Isat 6.5 A), both 12 × 12 × 10 mm on the SRR1210 land pattern. Any shielded 12 × 12 mm part with the same pad layout and at least these ratings works.
 * **5 V output current:** the LMR33620's minimum current limit is 1.95 A. Near the 6 V cutoff, a 2 A load leaves very little margin on a low-limit chip, so the 5 V could sag. Plan on **1.8 A continuous**; 2 A is fine for short peaks or with a fuller battery.
 * **Solar monitor limits:** the INA226 measures up to 36 V on the panel side, comfortably above any 12 V panel (≈ 22 V open-circuit). Its inputs survive 40 V; D6 clamps surges.
 * **Solar-input surge protection:** D6 (SMBJ24A, 24 V standoff, 600 W) clamps spikes picked up by long panel cables. Under a large surge its clamp voltage can exceed the CN3722's 30 V limit, so it reduces risk rather than eliminating it. Don't use panels whose open-circuit voltage can exceed 24 V (e.g. "24 V" panels). If you also want less switching noise on the cable, a ≥ 3 A power ferrite bead in series with J1 is the next step (not on this revision).
@@ -84,6 +84,8 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 * *Missing MPNs on generic passives*: any 1 % 0603 resistor / X7R cap of the listed value works.
 
 ## JLCPCB parts & stock (checked 29 Nov 2026)
+Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows live LCSC stock and price for every line and flags anything short. JLCPCB's assembly stock is separate but usually close; its BOM tool has the final word.
+
 `fab/BOM.csv` has an **LCSC Part #** column, so JLCPCB's BOM tool matches each line directly. Lines left blank are ordinary resistors/capacitors; the tool will offer matching parts by value and package (pick X7R/X5R with the listed voltage, and 0.1 % for R2, R3 and R11–R13).
 
 | Part | LCSC # | Stock seen | Note |
@@ -98,11 +100,11 @@ The board was also run through [kicad-happy](https://github.com/aklofas/kicad-ha
 | SMBJ24A (D6) | C5343588 | ~2,900 | one-directional (only version stocked) |
 | 0451007.MRL fuse (F1) | C99548 | ~23,000 | |
 | WSL2512R0100FEA (R10, R22) | C844901 | ~13,500 | |
-| LR2512-21R130F4 0.13 Ω (R1) | C323808 | not shown | verify in BOM tool |
+| 25121WF130LT4E 0.13 Ω 1 W (R1) | C620836 | ~3,850 | |
 | SRR1210-330M (L1) | C3224641 | ~345 | alt. any shielded 12×12 33 µH ≥ 3 A on the same land pattern |
-| SRR1210-8R2Y (L2) | C6235107 | not shown | verify |
+| SRR1210-100M (L2) | C1329583 | ~300 | 10 µH (the 8.2 µH SRR1210-8R2Y is out of stock; TI's minimum here is 4.5 µH) |
 | GRM32ER71H106KA12L (C1, C2, C15, C16) | C77102 | ~19,700 | |
-| CL31A106KBHNNNE (C5, C6) | C13585 | ~2.4 M | |
+| GRM31CR61H106KA12L (C5, C6) | C77092 | ~40,000 | |
 | CL32A226KAJNNNE (C20–C22, C25) | C52306 | ~37,000 | |
 | RT0603BRD07243KL / RT0603BRD07100KL 0.1 % (R2, R3) | C861248 / C122538 | ~58,000 / ~947,000 | float-voltage divider |
 | B2B-XH-A (J2) | C158012 | ~456,000 | |

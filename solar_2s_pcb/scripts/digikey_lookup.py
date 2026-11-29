@@ -70,7 +70,7 @@ EQUIVALENTS = {
     "FH 0603CG3R3C500NT": "CC0603CRNPO9BN3R3",         # 3.3pF C0G
     # --- 0.13 R 1 W 2512 charge-current sense.  Vishay WSL (75 ppm/°C) rather
     #     than a cheap 600 ppm/°C part: this resistor SETS the charge current.
-    "RALEC LR2512-21R130F4": "WSL2512R1300FEA",
+    "UNI-ROYAL 25121WF130LT4E": "WSL2512R1300FEA",
     # --- 0603 indicator LEDs (Lite-On LTST-C191 series)
     "KENTO KT-0603R":       "LTST-C191KRKT",           # red
     "Gui guang GL0603UG01": "LTST-C191KGKT",           # green
