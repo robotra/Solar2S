@@ -21,3 +21,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .vscode/
+
+# Secrets (Wi-Fi credentials, API keys) - never commit
+secrets.h
+.env
+*.env
