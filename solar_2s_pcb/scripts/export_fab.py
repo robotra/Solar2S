@@ -4,14 +4,18 @@ Formats follow JLCPCB's conventions, which most other fabs accept too.
 
   fab/gerbers/*.gbr + *.drl   -> zip them, upload to the fab
   fab/solar_2s_gerbers.zip    -> the same, already zipped
-  fab/BOM.csv                 -> grouped bill of materials
-  fab/CPL.csv                 -> component placement list (for SMT assembly)
+  fab/BOM.csv                 -> grouped bill of materials (JLCPCB columns, plus DigiKey
+                                 and Seeed Fusion columns that JLCPCB ignores)
+  fab/CPL.csv                 -> JLCPCB placement list (JLC rotation corrections applied)
+  fab/seeed/solar_2s_CPL.zip  -> Seeed Fusion placement list (plain KiCad rotations), zipped
+                                 because Seeed's upload takes a .zip/.rar
 
-  python3 scripts/export_fab.py              -> everything (needs kicad-cli)
-  python3 scripts/export_fab.py --bom-only   -> just fab/BOM.csv (no KiCad needed),
-                                                e.g. after re-running digikey_lookup.py
+  python3 scripts/export_fab.py               -> everything (needs kicad-cli)
+  python3 scripts/export_fab.py --bom-only    -> just fab/BOM.csv (no KiCad needed),
+                                                 e.g. after re-running digikey_lookup.py
+  python3 scripts/export_fab.py --no-gerbers  -> BOM and both placement files only
 """
-import os, sys, csv, subprocess, zipfile, glob, re, math
+import os, sys, csv, subprocess, zipfile, glob, re, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import PARTS
 
@@ -19,6 +23,7 @@ PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PCB = os.path.join(PROJ, "solar_2s.kicad_pcb")
 FAB = os.path.join(PROJ, "fab"); GER = os.path.join(FAB, "gerbers")
 BOM_ONLY = "--bom-only" in sys.argv
+NO_GERBERS = "--no-gerbers" in sys.argv
 
 def run(*a):
     subprocess.run(list(a), check=True, capture_output=True)
@@ -39,7 +44,7 @@ def export_gerbers():
             zf.write(f, os.path.basename(f))
     print("gerbers:", sorted(os.path.basename(f) for f in glob.glob(os.path.join(GER, "*"))))
 
-if not BOM_ONLY:
+if not (BOM_ONLY or NO_GERBERS):
     export_gerbers()
 
 # ---------------- BOM (one line per LCSC part; else per value + footprint + MPN) ----------------
@@ -68,15 +73,24 @@ for p in PARTS:
 def refkey(r):
     m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
 rows = sorted(groups.values(), key=lambda g: refkey(sorted(g["refs"], key=refkey)[0]))
+# Seeed Fusion: a clean MPN for every line, and the OPL SKU where Seeed stocks the part
+SEEED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeed_opl.json"),
+                       encoding="utf-8"))
+missing = [g["lcsc"] or ",".join(g["refs"]) for g in rows if g["lcsc"] not in SEEED]
+if missing:
+    print("WARNING: no Seeed MPN in scripts/seeed_opl.json for", ", ".join(missing))
 with open(os.path.join(FAB, "BOM.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     # JLCPCB BOM format: Comment / Designator / Footprint / LCSC Part #  (extra columns are ignored)
     # The DigiKey columns are for hand-building from a DigiKey order.
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Qty", "Manufacturer Part",
+                "Seeed MPN", "Seeed OPL SKU", "Seeed Note",
                 "DigiKey Part #", "DigiKey Note", "Description"])
     for g in rows:
         refs = sorted(g["refs"], key=refkey)
+        s = SEEED.get(g["lcsc"], {})
         w.writerow([g["val"], ",".join(refs), g["fp"], g["lcsc"], len(refs), g["mpn"],
+                    s.get("mpn", ""), s.get("sku", ""), s.get("note", ""),
                     g["dk"], g["dk_note"], g["desc"]])
 print("BOM lines:", len(rows))
 if BOM_ONLY:
@@ -115,18 +129,29 @@ def jlc_place(ref, x, y, rot, side):
 pos = os.path.join(FAB, "positions_kicad.csv")
 run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
     "-o", pos, PCB)
-with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="", encoding="utf-8") as fo:
-    r = csv.DictReader(fi); w = csv.writer(fo)
+SEEED_DIR = os.path.join(FAB, "seeed"); os.makedirs(SEEED_DIR, exist_ok=True)
+seeed_csv = os.path.join(SEEED_DIR, "solar_2s_CPL.csv")
+with open(pos) as fi, open(os.path.join(FAB, "CPL.csv"), "w", newline="", encoding="utf-8") as fo, \
+     open(seeed_csv, "w", newline="", encoding="utf-8") as fs:
+    r = csv.DictReader(fi); w = csv.writer(fo); ws = csv.writer(fs)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+    ws.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for row in r:
         # Mounting holes and fiducials are board features, not placed parts
         if row["Ref"].startswith(("H", "FID")): continue
+        layer = "Top" if row["Side"] == "top" else "Bottom"
         x, y, rot = jlc_place(row["Ref"], float(row["PosX"]), float(row["PosY"]),
                               float(row["Rot"]), row["Side"])
-        w.writerow([row["Ref"], f"{x:.4f}mm", f"{y:.4f}mm",
-                    "Top" if row["Side"] == "top" else "Bottom", f"{rot:g}"])
+        w.writerow([row["Ref"], f"{x:.4f}mm", f"{y:.4f}mm", layer, f"{rot:g}"])
+        # Seeed: plain KiCad centroid data - the JLC corrections are specific to JLC's library
+        ws.writerow([row["Ref"], row["PosX"] + "mm", row["PosY"] + "mm", layer,
+                     f"{float(row['Rot']) % 360:g}"])
 os.remove(pos)
-print("CPL written")
+with zipfile.ZipFile(os.path.join(SEEED_DIR, "solar_2s_CPL.zip"), "w", zipfile.ZIP_DEFLATED) as zf:
+    zf.write(seeed_csv, os.path.basename(seeed_csv))
+print("CPL written (JLCPCB: fab/CPL.csv, Seeed: fab/seeed/solar_2s_CPL.zip)")
+if NO_GERBERS:
+    sys.exit(0)
 
 # assembly drawing: every reference designator (incl. ones too cramped for silkscreen)
 run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Fab,F.SilkS,Edge.Cuts",
