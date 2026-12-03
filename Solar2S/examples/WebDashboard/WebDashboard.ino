@@ -33,9 +33,10 @@ const rows=[['state','State'],['pack_v','Pack (V)'],['current_ma','Current (mA)'
  ['cycles','Cycles'],['health_pct','Health (%)'],['output_on','5 V output'],
  ['solar_w','Solar (W)'],['solar_v','Panel (V)'],['solar_today_wh','Solar today (Wh)'],['solar_peak_w','Solar peak today (W)'],
  ['sun_min','Sun today (min)'],['solar_yesterday_wh','Solar yesterday (Wh)'],['load_w','Load (W, est.)']];
+const liveSolar=new Set(['solar_w','solar_v','load_w']);
 async function tick(){try{const d=await (await fetch('/api')).json();
  soc.textContent=d.soc_pct.toFixed(1)+' %';fill.style.width=d.soc_pct+'%';
- t.innerHTML=rows.map(([k,l])=>`<tr><td>${l}</td><td>${d[k]}</td></tr>`).join('');}catch(e){}}
+ t.innerHTML=rows.map(([k,l])=>`<tr><td>${l}</td><td>${!d.solar_valid&&liveSolar.has(k)?'--':d[k]}</td></tr>`).join('');}catch(e){}}
 tick();setInterval(tick,2000);
 </script></body></html>)HTML";
 
@@ -50,13 +51,14 @@ void handleApi() {
            "\"remaining_mah\":%.0f,\"full_mah\":%.0f,\"time_to_empty\":\"%s\",\"time_to_full\":\"%s\","
            "\"tte_s\":%ld,\"ttf_s\":%ld,\"temp_c\":%.1f,\"cycles\":%.2f,\"health_pct\":%.0f,"
            "\"state\":\"%s\",\"output_on\":%s,\"alerts\":%u,"
-           "\"solar_present\":%s,\"solar_v\":%.2f,\"solar_ma\":%.0f,\"solar_w\":%.2f,\"solar_today_wh\":%.2f,"
+           "\"solar_present\":%s,\"solar_valid\":%s,\"solar_v\":%.2f,\"solar_ma\":%.0f,\"solar_w\":%.2f,\"solar_today_wh\":%.2f,"
            "\"solar_peak_w\":%.2f,\"sun_min\":%.0f,\"solar_yesterday_wh\":%.2f,\"solar_lifetime_wh\":%.1f,\"load_w\":%.2f}",
            r.valid ? "true" : "false", r.soc_pct, r.packVoltage_V, r.cellVoltage_V, r.avgCurrent_mA,
            r.remaining_mAh, r.fullCapacity_mAh, tte, ttf, (long)r.timeToEmpty_s, (long)r.timeToFull_s,
            r.temperature_C, r.cycles, r.health_pct, Solar2S::stateName(r.state),
            battery.outputLikelyOn() ? "true" : "false", r.alerts,
-           r.solar.present ? "true" : "false", r.solar.panelVoltage_V, r.solar.panelCurrent_mA, r.solar.panelPower_W,
+           r.solar.present ? "true" : "false", r.solar.valid ? "true" : "false",
+           r.solar.panelVoltage_V, r.solar.panelCurrent_mA, r.solar.panelPower_W,
            r.solar.todayEnergy_Wh, r.solar.todayPeakPower_W, r.solar.todaySunMinutes, r.solar.yesterdayEnergy_Wh,
            r.solar.lifetimeEnergy_Wh, r.solar.loadPower_W);
   server.send(200, "application/json", json);

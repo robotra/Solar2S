@@ -24,8 +24,11 @@ void setup() {
   Solar2SConfig cfg;
   cfg.cellCapacity_mAh = 3000;   // <-- your cell capacity
   if (!battery.begin(Wire, 21, 22, cfg)) {
-    Serial.println("Fuel gauge not found - check wiring");
-    while (true) delay(1000);
+    if (!battery.isConnected()) {
+      Serial.println("Fuel gauge not found - check wiring");
+      while (true) delay(1000);
+    }
+    Serial.println("Fuel gauge set-up incomplete - update() will retry");
   }
   if (!battery.solarPresent())
     Serial.println("No INA226 at 0x40: this board revision has no solar monitor.");
@@ -38,18 +41,21 @@ void loop() {
   if (millis() - lastPrint >= 5000 && battery.solarPresent()) {
     lastPrint = millis();
     const Solar2SSolar &s = battery.solar();
-
-    const char *why = !s.producing       ? "dark"
-                    : s.atMaxPowerPoint  ? "sun-limited (at max power point)"
-                                         : "battery-limited (charger needs less)";
-    Serial.printf("Panel %5.2f V  %5.0f mA  %5.2f W  [%s]\n",
-                  s.panelVoltage_V, s.panelCurrent_mA, s.panelPower_W, why);
-    Serial.printf("  Today: %.2f Wh, peak %.2f W, %.0f min of sun | yesterday %.2f Wh | lifetime %.1f Wh (%lu days)\n",
-                  s.todayEnergy_Wh, s.todayPeakPower_W, s.todaySunMinutes,
-                  s.yesterdayEnergy_Wh, s.lifetimeEnergy_Wh, (unsigned long)s.days);
-    Serial.printf("  Battery %+.2f W (%s, %.1f %%) | load ~%.2f W\n",
-                  s.batteryPower_W, Solar2S::stateName(battery.state()),
-                  battery.stateOfCharge(), s.loadPower_W);
+    if (!s.valid) {
+      Serial.println("Solar reading unavailable");
+    } else {
+      const char *why = !s.producing       ? "dark"
+                      : s.atMaxPowerPoint  ? "sun-limited (at max power point)"
+                                           : "battery-limited (charger needs less)";
+      Serial.printf("Panel %5.2f V  %5.0f mA  %5.2f W  [%s]\n",
+                    s.panelVoltage_V, s.panelCurrent_mA, s.panelPower_W, why);
+      Serial.printf("  Today: %.2f Wh, peak %.2f W, %.0f min of sun | yesterday %.2f Wh | lifetime %.1f Wh (%lu days)\n",
+                    s.todayEnergy_Wh, s.todayPeakPower_W, s.todaySunMinutes,
+                    s.yesterdayEnergy_Wh, s.lifetimeEnergy_Wh, (unsigned long)s.days);
+      Serial.printf("  Battery %+.2f W (%s, %.1f %%) | load ~%.2f W\n",
+                    s.batteryPower_W, Solar2S::stateName(battery.state()),
+                    battery.stateOfCharge(), s.loadPower_W);
+    }
   }
   delay(1000);
 }

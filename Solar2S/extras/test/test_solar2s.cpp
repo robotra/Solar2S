@@ -26,6 +26,9 @@ struct SimMAX17261 : I2CDevice {
   uint16_t reg[256] = {};
   uint8_t ptr = 0;
   int dnrReads = 3, refreshReads = 0;
+  int rejectedWriteReg = -1;       // NACK writes to this register
+  int ignoredWriteReg = -1;        // ACK writes to this register but keep the old value
+  uint16_t statusSetOnWrite = 0;   // live alert bits that set again right after a Status write
   std::vector<std::pair<uint8_t, uint16_t>> writes;   // write log, in order
 
   SimMAX17261() { powerOn(); }
@@ -42,9 +45,12 @@ struct SimMAX17261 : I2CDevice {
   bool write(const std::vector<uint8_t>& b) override {
     ptr = b[0];
     if (b.size() == 3) {
+      if (ptr == rejectedWriteReg) return false;
       uint16_t v = b[1] | (b[2] << 8);
       writes.push_back({ptr, v});
+      if (ptr == ignoredWriteReg) return true;
       reg[ptr] = v;
+      if (ptr == 0x00) reg[ptr] |= statusSetOnWrite;
       if (ptr == 0xDB && (v & 0x8000)) refreshReads = 3;   // model reload takes a moment
     }
     return true;
@@ -69,6 +75,7 @@ struct SimMAX17261 : I2CDevice {
 // ---- simulated INA226 (MSB-first registers) ----------------------------------------
 struct SimINA226 : I2CDevice {
   uint16_t reg[256] = {}; uint8_t ptr = 0;
+  int rejectedReadReg = -1;
   SimINA226() { reg[0x00] = 0x4127; reg[0xFE] = 0x5449; reg[0xFF] = 0x2260; }
   void set(float volts, float amps) {            // what the panel is doing
     reg[0x02] = (uint16_t)(volts / 1.25e-3f + 0.5f);
@@ -79,7 +86,7 @@ struct SimINA226 : I2CDevice {
     if (b.size() == 3) reg[ptr] = (uint16_t)(b[1] << 8 | b[2]);
     return true; }
   bool read(size_t n, std::vector<uint8_t>& out) override {
-    if (n != 2) return false;
+    if (n != 2 || ptr == rejectedReadReg) return false;
     out = {(uint8_t)(reg[ptr] >> 8), (uint8_t)(reg[ptr] & 0xFF)};
     return true; }
 };
@@ -109,7 +116,7 @@ int main() {
     CHECK(s->wrote(0x18, 6000));            // DesignCap: 3000 mAh / 0.5 mAh
     CHECK(s->wrote(0x1E, 934));             // IChgTerm: 146 mA / 0.15625 mA
     CHECK(s->wrote(0x3A, (300 << 7) | 97)); // VEmpty: 3.00 V empty, 3.88 V recovery = 0x9661
-    CHECK(s->wrote(0xDB, 0x8000));          // ModelCfg: refresh, VChg=0 (4.15 V float)
+    CHECK(s->wrote(0xDB, 0x8000));          // ModelCfg: refresh, VChg=0
     CHECK(s->wrote(0x60, 0x0090) && s->wrote(0xBA, 0x0000));   // left hibernate
     CHECK(s->reg[0xBA] == 0x870C);          // ...and restored HibCFG afterwards
     CHECK(s->indexOfWrite(0x18) < s->indexOfWrite(0xDB));      // capacity before model load
@@ -128,6 +135,67 @@ int main() {
   { TEST("begin(): returns false when nothing answers at 0x36");
     Solar2S b; fresh(b, false); Wire.devAddr = 0x37;
     Solar2SConfig c; CHECK(!b.begin(Wire, 21, 22, c)); CHECK(!b.isConnected());
+  }
+
+  { TEST("gauge configuration NACK: preserves POR, restores hibernate, retries on update");
+    Solar2S b; SimMAX17261 *s = fresh(b, false);
+    s->rejectedWriteReg = max17261::DESIGNCAP;
+    CHECK(!b.begin());
+    CHECK(b.lastError() == 3);
+    CHECK(b.gaugeWasReset());
+    CHECK(s->reg[max17261::HIBCFG] == 0x870C);
+    CHECK(s->indexOfWrite(max17261::MODELCFG) == -1);
+    s->rejectedWriteReg = -1;
+    const size_t writesBefore = s->writes.size();
+    CHECK(!b.update() && !b.reading().valid);     // too soon after the failed try: no retry yet
+    CHECK(b.lastError() == Solar2SError::ConfigPending);
+    CHECK(s->writes.size() == writesBefore);
+    delay(Solar2S::CONFIG_RETRY_MS);
+    CHECK(b.update() && b.reading().valid);
+    CHECK(!b.gaugeWasReset() && s->reg[max17261::DESIGNCAP] == 6000);
+  }
+
+  { TEST("gauge configuration: a setting that doesn't stick reports VerifyMismatch");
+    Solar2S b; SimMAX17261 *s = fresh(b, false);
+    s->ignoredWriteReg = max17261::VEMPTY;
+    CHECK(!b.begin());
+    CHECK(b.lastError() == Solar2SError::VerifyMismatch);
+    CHECK(b.isConnected());                        // so an example would warn, not halt
+    CHECK(s->reg[max17261::HIBCFG] == 0x870C && b.gaugeWasReset());
+  }
+
+  { TEST("gauge configuration: power-up that never finishes reports Timeout");
+    Solar2S b; SimMAX17261 *s = fresh(b, false);
+    s->dnrReads = 100000;
+    CHECK(!b.begin());
+    CHECK(b.lastError() == Solar2SError::Timeout);
+    CHECK(s->indexOfWrite(max17261::DESIGNCAP) == -1);
+  }
+
+  { TEST("gauge configuration: an alert bit setting during the POR clear is not a failure");
+    Solar2S b; SimMAX17261 *s = fresh(b, false);
+    s->statusSetOnWrite = 0x0080;                  // dSOCi: 1 % step happened just then
+    CHECK(b.begin());
+    CHECK(!b.gaugeWasReset() && (s->reg[0x00] & 0x0080));
+  }
+
+  { TEST("INA226 read failure: invalidates the sample and skips the energy gap");
+    Solar2S b; SimMAX17261 *s = fresh(b);
+    s->reg[max17261::AVGVCELL] = 47360;
+    g_ina->set(18.0f, 1.0f);
+    CHECK(b.update() && b.solar().valid);
+    delay(1000);
+    CHECK(b.update());
+    const float energy = b.solarEnergyToday_Wh();
+    CHECK(energy > 0);
+    g_ina->rejectedReadReg = 0x01;
+    delay(1000);
+    CHECK(b.update() && b.solarPresent() && !b.solar().valid);
+    CHECK(b.panelPower_W() == 0 && !b.solar().producing);
+    g_ina->rejectedReadReg = -1;
+    delay(1000);
+    CHECK(b.update() && b.solar().valid);
+    CHECK(b.solarEnergyToday_Wh() == energy);
   }
 
   { TEST("update(): unit conversions");

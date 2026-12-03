@@ -48,7 +48,7 @@ struct Solar2SConfig {
   float    chargeTerm_mA      = 146.0f;  // CN3722 stops at 9.5 % of 1.54 A
   float    emptyVoltPerCell   = 3.00f;   // 0 % point = where the 5 V output turns off (6.0 V pack)
   float    recoveryVoltPerCell = 3.88f;  // ADI's recommended default
-  float    chargeVoltPerCell  = 4.15f;   // board's float voltage (8.30 V / 2)
+  float    chargeVoltPerCell  = 4.08f;   // board's nominal charge voltage (8.15 V / 2)
   uint8_t  i2cAddress         = max17261::I2C_ADDRESS;
   bool     backupLearnedData  = true;    // save learned battery data to ESP32 flash (NVS)
   uint32_t i2cClockHz         = 100000;  // 100 kHz is safe with the board's 4.7 kΩ pull-ups
@@ -80,6 +80,7 @@ struct Solar2SSolar {
   uint32_t days              = 0;      // day roll-overs seen
   float    batteryPower_W    = 0;      // + into the battery, - out of it
   float    loadPower_W       = 0;      // ESTIMATE of what the 5 V output + board draw
+  bool     valid             = false;  // instantaneous fields are from a successful update
 };
 
 // What the battery is doing right now (derived from the averaged current).
@@ -107,6 +108,15 @@ namespace Solar2SAlert {
   // every threshold/1 % alert above. PowerOnReset is deliberately NOT included:
   // clearing it would hide the fact that the gauge needs configuring.
   constexpr uint16_t All          = 0x77C4;
+}
+
+// lastError() codes. 1-5 are the Wire library's own (2 = address NACK,
+// 3 = data NACK, ...), 0xFF = the chip sent fewer bytes than asked for, and
+// these mean the bus worked but the gauge didn't do what it was told:
+namespace Solar2SError {
+  constexpr uint16_t VerifyMismatch = 0x100;  // a setting read back different from what was written
+  constexpr uint16_t Timeout        = 0x101;  // the gauge didn't finish power-up / model load in time
+  constexpr uint16_t ConfigPending  = 0x102;  // set-up failed recently; update() retries every CONFIG_RETRY_MS
 }
 
 // A snapshot of everything, filled in by update().
@@ -137,9 +147,12 @@ class Solar2S {
   // ---- Setup ---------------------------------------------------------------
   // Starts I2C on the given pins (ESP32 default 21/22; pass -1 to keep the
   // pins Wire was already started on) and configures the gauge if it has
-  // just powered up. Returns false if the gauge doesn't answer.
+  // just powered up. Returns false if the gauge doesn't answer OR its set-up
+  // failed: check isConnected() to tell them apart. After a failed set-up,
+  // update() retries it every CONFIG_RETRY_MS (and returns false until then).
   bool begin(TwoWire &wire = Wire, int sdaPin = -1, int sclPin = -1,
              const Solar2SConfig &config = Solar2SConfig());
+  static constexpr uint32_t CONFIG_RETRY_MS = 10000;
 
   bool isConnected();                     // does 0x36 acknowledge?
   bool configureGauge(bool force = false);// (re)load the battery model; begin() calls this
@@ -229,7 +242,7 @@ class Solar2S {
   bool     writeSolarRegister(uint8_t reg, uint16_t value);
 
   const Solar2SConfig &config() const { return _cfg; }
-  uint16_t lastError() const { return _lastError; }   // last Wire error code (0 = ok)
+  uint16_t lastError() const { return _lastError; }   // 0 = ok; Wire code or Solar2SError
 
   // ---- Unit conversion helpers (public so you can use them with raw reads) -
   float    capacityToMah(uint16_t raw) const;
@@ -244,7 +257,8 @@ class Solar2S {
   uint16_t _lastError = 0;
   bool     _outputOn = true;
   int8_t   _lastCycleBit6 = -1;   // to detect the "save learned data" trigger
-  bool     _configured = false;
+  bool     _configFailed = false; // last set-up attempt didn't finish
+  uint32_t _lastConfigTryMs = 0;  // when it was made (retry throttle)
 
   uint32_t _lastSolarMs = 0;      // for energy integration
   float    _darkMinutes = 0;      // for day roll-over detection
@@ -252,6 +266,8 @@ class Solar2S {
   bool     _solarAsleep = false;
 
   bool beginSolar();
+  void invalidateSolarReading();
   void updateSolar(uint32_t now);
+  bool waitForGaugeBitsToClear(uint8_t reg, uint16_t mask, uint32_t timeoutMs);
   void delayMs(uint32_t ms);
 };

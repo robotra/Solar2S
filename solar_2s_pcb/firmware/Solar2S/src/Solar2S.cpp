@@ -119,11 +119,14 @@ bool Solar2S::writeSolarRegister(uint8_t reg, uint16_t value) {
 bool Solar2S::writeAndVerify(uint8_t reg, uint16_t value, uint8_t tries) {
   // ADI recommends read-back verification for configuration registers
   for (uint8_t i = 0; i < tries; i++) {
-    writeRegister(reg, value);
+    if (!writeRegister(reg, value)) continue;
     delayMs(1);
     uint16_t back;
     if (readRegister(reg, back) && back == value) return true;
   }
+  // The last attempt's error is in _lastError; 0 there means the bus worked
+  // and the value just didn't stick.
+  if (_lastError == 0) _lastError = Solar2SError::VerifyMismatch;
   return false;
 }
 
@@ -135,6 +138,9 @@ void Solar2S::delayMs(uint32_t ms) { delay(ms); }
 bool Solar2S::begin(TwoWire &wire, int sdaPin, int sclPin, const Solar2SConfig &config) {
   _wire = &wire;
   _cfg  = config;
+  _r.valid = false;
+  _r.solar = Solar2SSolar();
+  invalidateSolarReading();
 #if defined(ESP32)
   if (sdaPin >= 0 && sclPin >= 0) wire.begin(sdaPin, sclPin);
   else                            wire.begin();
@@ -151,11 +157,11 @@ bool Solar2S::begin(TwoWire &wire, int sdaPin, int sclPin, const Solar2SConfig &
 }
 
 bool Solar2S::beginSolar() {
-  _r.solar = Solar2SSolar();
+  _solarAsleep = false;
   if (!_cfg.useSolarMonitor) return false;
   uint16_t id;
   if (!readSolarRegister(ina226::MFG_ID, id) || id != ina226::TI_ID) return false;
-  writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE);
+  if (!writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE)) return false;
   // Calibration only matters for the chip's own Current/Power registers (we
   // compute from shunt & bus voltage ourselves), but set it sensibly anyway:
   // CAL = 0.00512 / (Current_LSB x Rshunt) with Current_LSB = 0.1 mA
@@ -169,10 +175,7 @@ bool Solar2S::beginSolar() {
   }
 #endif
   _r.solar.present = true;
-  _solarAsleep = false;
-  _lastSolarMs = 0;
   _darkMinutes = 0;
-  _lastPanelPower = 0;
   return true;
 }
 
@@ -185,33 +188,41 @@ bool Solar2S::isConnected() {
 
 bool Solar2S::gaugeWasReset() {
   uint16_t st;
-  return readRegister(STATUS, st) && (st & ST_POR);
+  return readRegister(max17261::STATUS, st) && (st & ST_POR);
+}
+
+bool Solar2S::waitForGaugeBitsToClear(uint8_t reg, uint16_t mask, uint32_t timeoutMs) {
+  const uint32_t start = millis();
+  uint16_t value;
+  while (readRegister(reg, value)) {
+    if (!(value & mask)) return true;
+    if (millis() - start >= timeoutMs) { _lastError = Solar2SError::Timeout; return false; }
+    delayMs(10);
+  }
+  return false;   // read failed: _lastError holds the Wire error
 }
 
 bool Solar2S::configureGauge(bool force) {
   uint16_t status;
-  if (!readRegister(STATUS, status)) return false;
+  if (!readRegister(max17261::STATUS, status)) return false;
 
   // Step 0: if the gauge has been running since we last configured it, its
   // model is intact - nothing to do (this keeps everything it has learned).
-  if (!(status & ST_POR) && !force) {
-    _configured = true;
-    return true;
-  }
+  if (!(status & ST_POR) && !force) { _configFailed = false; return true; }
+
+  // Until this attempt finishes, count it as failed (update() then waits
+  // CONFIG_RETRY_MS before the next try instead of blocking on every call).
+  _configFailed = true;
+  _lastConfigTryMs = millis();
 
   // Step 1: wait until the gauge has finished its own power-up (DNR = 0)
-  uint32_t t0 = millis();
-  uint16_t fstat = 1;
-  while (readRegister(FSTAT, fstat) && (fstat & 0x0001)) {
-    if (millis() - t0 > 1000) return false;
-    delayMs(10);
-  }
+  if (!waitForGaugeBitsToClear(FSTAT, 0x0001, 1000)) return false;
 
   // Step 2: leave hibernate so writes take effect immediately
-  uint16_t hibcfg = readRegister(HIBCFG);
-  writeRegister(COMMAND, 0x0090);
-  writeRegister(HIBCFG, 0x0000);
-  writeRegister(COMMAND, 0x0000);
+  uint16_t hibcfg;
+  if (!readRegister(HIBCFG, hibcfg)) return false;
+  const bool awake = writeRegister(COMMAND, 0x0090) && writeRegister(HIBCFG, 0x0000);
+  const bool commandCleared = writeRegister(COMMAND, 0x0000);
 
   // The three "EZ" numbers - everything the gauge needs to know about the battery
   uint16_t designCap = mahToCapacity(_cfg.cellCapacity_mAh);
@@ -219,39 +230,39 @@ bool Solar2S::configureGauge(bool force) {
   // VEmpty: bits 15..7 = empty voltage in 10 mV steps, bits 6..0 = recovery voltage in 40 mV steps
   uint16_t vEmpty = (uint16_t)(clampRound(_cfg.emptyVoltPerCell / 0.010f, 0, 511) << 7) |
                     (uint16_t)clampRound(_cfg.recoveryVoltPerCell / 0.040f, 0, 127);
-  writeRegister(DESIGNCAP, designCap);
-  writeRegister(ICHGTERM, ichgTerm);
-  writeRegister(VEMPTY, vEmpty);
-
-  // ModelCfg: Refresh (bit 15) = 1 loads the model. VChg (bit 10) only for
-  // cells charged above 4.275 V; this board floats at 4.15 V.
-  writeRegister(MODELCFG, _cfg.chargeVoltPerCell > 4.275f ? 0x8400 : 0x8000);
-  t0 = millis();
-  uint16_t mcfg = 0x8000;
-  while (readRegister(MODELCFG, mcfg) && (mcfg & 0x8000)) {
-    if (millis() - t0 > 2000) return false;
-    delayMs(10);
+  // ModelCfg.Refresh loads the model. VChg is for cells charged above 4.275 V.
+  const uint16_t model = _cfg.chargeVoltPerCell > 4.275f ? 0x8400 : 0x8000;
+  const bool loaded = awake && commandCleared && writeAndVerify(DESIGNCAP, designCap) &&
+                      writeAndVerify(ICHGTERM, ichgTerm) && writeAndVerify(VEMPTY, vEmpty) &&
+                      writeRegister(MODELCFG, model) && waitForGaugeBitsToClear(MODELCFG, 0x8000, 2000);
+  const uint16_t loadError = _lastError;
+  const bool hibernateRestored = writeRegister(HIBCFG, hibcfg);
+  if (!loaded) {
+    if (loadError) _lastError = loadError;
+    return false;
   }
-  writeRegister(HIBCFG, hibcfg);  // hibernate back on (saves battery when idle)
+  if (!hibernateRestored) return false;
 
   // Board-specific: there is no thermistor (TH is tied to the 3.3 V rail), so
   // use the gauge's internal temperature sensor and switch the thermistor bias off.
-  uint16_t cfg = readRegister(CONFIG);
-  if (cfg != 0xFFFF) {
-    cfg &= ~(uint16_t)(CFG_TSEL | CFG_ETHRM);
-    writeRegister(CONFIG, cfg);
-  }
+  uint16_t cfg;
+  if (!readRegister(CONFIG, cfg) || !writeAndVerify(CONFIG, cfg & ~(CFG_TSEL | CFG_ETHRM))) return false;
 
   // Put back what the gauge had learned about this battery, if we saved it
   if (_cfg.backupLearnedData) restoreLearnedData();
 
   // Step 3: clear POR (and the battery insert/remove flags, which are
-  // meaningless without a thermistor) so we know configuration succeeded
-  readRegister(STATUS, status);
-  bool ok = writeAndVerify(STATUS, status & ~(uint16_t)(ST_POR | ST_BI | ST_BR));
-  _configured = ok;
+  // meaningless without a thermistor) so we know configuration succeeded.
+  // Only POR is checked afterwards: the alert bits are live and may change
+  // between the write and the read-back, which is not a failure.
+  if (!readRegister(max17261::STATUS, status) ||
+      !writeRegister(max17261::STATUS, status & ~(ST_POR | ST_BI | ST_BR))) return false;
+  delayMs(1);
+  if (!readRegister(max17261::STATUS, status)) return false;
+  if (status & ST_POR) { _lastError = Solar2SError::VerifyMismatch; return false; }
   _lastCycleBit6 = -1;
-  return ok;
+  _configFailed = false;
+  return true;
 }
 
 // ============================================================================
@@ -261,11 +272,16 @@ bool Solar2S::update() {
   Solar2SReading r;
   uint16_t st, soc, vcell, avgv, cur, avgcur, rep, full, tte, ttf, temp, cyc, age;
 
-  bool ok = readRegister(STATUS, st);
+  bool ok = readRegister(max17261::STATUS, st);
   if (ok && (st & ST_POR)) {
-    // The gauge lost power (battery unplugged?) - set it up again.
-    configureGauge(true);
-    readRegister(STATUS, st);
+    // The gauge lost power (battery unplugged?) - set it up again. After a
+    // failed attempt, wait CONFIG_RETRY_MS: a set-up can block for ~3 s.
+    if (_configFailed && millis() - _lastConfigTryMs < CONFIG_RETRY_MS) {
+      _lastError = Solar2SError::ConfigPending;
+      ok = false;
+    } else {
+      ok = configureGauge(true) && readRegister(max17261::STATUS, st);
+    }
   }
   ok = ok && readRegister(REPSOC, soc) && readRegister(VCELL, vcell) &&
        readRegister(AVGVCELL, avgv) && readRegister(CURRENT, cur) &&
@@ -276,6 +292,7 @@ bool Solar2S::update() {
   if (!ok) {
     _r.valid = false;
     _r.state = Solar2SState::Unknown;
+    invalidateSolarReading();
     return false;
   }
   (void)vcell;
@@ -326,15 +343,22 @@ bool Solar2S::update() {
 // ============================================================================
 void Solar2S::solarPowerDown() {
   if (!_r.solar.present) return;
-  writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE & ~0x0007);   // MODE = 000: power-down
-  _solarAsleep = true;
-  _lastSolarMs = 0;                       // don't integrate across the sleep
+  if (writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE & ~0x0007)) _solarAsleep = true;
+  invalidateSolarReading();
 }
 
 void Solar2S::solarWake() {
   if (!_r.solar.present) return;
-  writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE);
-  _solarAsleep = false;
+  if (writeSolarRegister(ina226::CONFIG, ina226::CONFIG_VALUE)) _solarAsleep = false;
+}
+
+void Solar2S::invalidateSolarReading() {
+  Solar2SSolar &s = _r.solar;
+  s.valid = s.producing = s.atMaxPowerPoint = false;
+  s.panelVoltage_V = s.panelCurrent_mA = s.panelPower_W = 0;
+  s.batteryPower_W = s.loadPower_W = 0;
+  _lastSolarMs = 0;
+  _lastPanelPower = 0;
 }
 
 void Solar2S::updateSolar(uint32_t now) {
@@ -344,14 +368,13 @@ void Solar2S::updateSolar(uint32_t now) {
   // switch off, so don't leave the INA226 measuring on a nearly empty pack.
   if (!_solarAsleep && _r.packVoltage_V > 0 && _r.packVoltage_V < 6.10f) { solarPowerDown(); }
   else if (_solarAsleep && _r.packVoltage_V > 6.35f)                       { solarWake(); }
-  if (_solarAsleep) {
-    s.panelVoltage_V = s.panelCurrent_mA = s.panelPower_W = 0;
-    s.producing = s.atMaxPowerPoint = false;
+  uint16_t shunt, bus;
+  if (_solarAsleep || !readSolarRegister(ina226::SHUNT, shunt) || !readSolarRegister(ina226::BUS, bus)) {
+    invalidateSolarReading();
     return;
   }
-  uint16_t shunt, bus;
-  if (!readSolarRegister(ina226::SHUNT, shunt) || !readSolarRegister(ina226::BUS, bus)) return;
 
+  s.valid = true;
   s.panelVoltage_V  = bus * ina226::BUS_V_PER_LSB;
   s.panelCurrent_mA = (int16_t)shunt * ina226::SHUNT_V_PER_LSB / _cfg.solarShunt_ohm * 1000.0f;
   float p = s.panelVoltage_V * s.panelCurrent_mA / 1000.0f;
@@ -413,7 +436,7 @@ void Solar2S::restoreSolarStats(const Solar2SSolar &saved) {
   bool present = _r.solar.present;
   _r.solar = saved;
   _r.solar.present = present;
-  _lastSolarMs = 0;
+  invalidateSolarReading();
 }
 
 bool Solar2S::outputLikelyOn() {
@@ -503,14 +526,14 @@ void Solar2S::enableAlertPin(bool on) {
 
 uint16_t Solar2S::alerts() {
   uint16_t st;
-  if (!readRegister(STATUS, st)) return 0;
+  if (!readRegister(max17261::STATUS, st)) return 0;
   return st & (Solar2SAlert::All | ST_POR);
 }
 
 void Solar2S::clearAlerts(uint16_t which) {
   uint16_t st;
-  if (!readRegister(STATUS, st)) return;
-  writeRegister(STATUS, st & ~which);
+  if (!readRegister(max17261::STATUS, st)) return;
+  writeRegister(max17261::STATUS, st & ~which);
 }
 
 void Solar2S::attachAlertInterrupt(int pin, void (*isr)()) {

@@ -74,6 +74,7 @@ void loop() {
 | Call | Meaning |
 |---|---|
 | `solarPresent()` | INA226 found at 0x40 (older boards: false, everything else still works) |
+| `solar().valid` | The latest update captured a live panel reading. If false, the instantaneous fields are zero and the energy totals are retained |
 | `panelVoltage()` / `panelCurrent_mA()` / `panelPower_W()` | what the panel is delivering into the charger right now |
 | `solar().producing` | power above 0.1 W |
 | `solar().atMaxPowerPoint` | the charger is holding the panel at ~17.9 V: **more sun would mean more power** (sun-limited). Producing but *not* at the MPP means the battery doesn't need more (battery-limited) |
@@ -102,6 +103,7 @@ ALRT is active-low and stays low while a condition is true. Arm only the transit
 
 ## How it works (the short version)
 * **Setup:** on power-up the MAX17261 forgets its settings (its *POR* flag is set). `begin()` then runs Analog Devices' "EZ config" sequence from their host software guide (UG6595): wait for the chip to be ready, then write your capacity, the charge-termination current and the empty voltage, then load the model. If the gauge was already running, `begin()` leaves it alone, so it keeps everything it has learned. `update()` checks POR every time, so unplugging the battery is handled automatically.
+* **When set-up fails:** every setting is read back to confirm it. `begin()` returns false either when the gauge doesn't answer or when its set-up didn't finish; `isConnected()` tells the two apart. After a failed set-up, `update()` returns false and retries it every 10 s (`Solar2S::CONFIG_RETRY_MS`). `lastError()` says why: a Wire error code (1–5, or 0xFF for a short read), `Solar2SError::VerifyMismatch` (a setting didn't stick), `Solar2SError::Timeout` (the gauge didn't finish starting or loading its model) or `Solar2SError::ConfigPending` (waiting to retry).
 * **Learning:** the gauge refines its picture of your battery as it cycles. Every 64 % of charge throughput (ADI's recommendation), the library copies the learned values into ESP32 flash, and restores them after a power loss. If you fit a new battery, call `eraseLearnedData()`. Changing `cellCapacity_mAh` also ignores old data automatically.
 * **Units:** register LSBs come from the datasheet. Capacity is 5 µVh/R_sense (0.5 mAh on this board), current is 1.5625 µV/R_sense (0.156 mA), cell voltage is 78.125 µV, times are 5.625 s, and SoC/temperature are 1/256.
 

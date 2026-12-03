@@ -60,7 +60,10 @@ void setup() {
   Solar2SConfig cfg;
   cfg.cellCapacity_mAh = 3000;   // <-- your cell capacity
   if (!battery.begin(Wire, 21, 22, cfg)) {
-    Serial.println("Gauge not found - sleeping anyway");
+    // Not found, or found but set-up didn't finish: either way the reading
+    // can't be trusted, so sleep and try again on the next wake.
+    Serial.println(battery.isConnected() ? "Gauge set-up incomplete - sleeping, will retry on wake"
+                                         : "Gauge not found - sleeping anyway");
     goToSleep();
   }
   battery.update();

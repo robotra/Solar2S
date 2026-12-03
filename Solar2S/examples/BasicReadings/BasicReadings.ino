@@ -22,8 +22,13 @@ void setup() {
 
   // SDA = 21, SCL = 22. Change them if you wired different pins.
   if (!battery.begin(Wire, 21, 22, cfg)) {
-    Serial.println("Fuel gauge not found! Check SDA/SCL/GND and that the battery is connected.");
-    while (true) delay(1000);
+    if (!battery.isConnected()) {
+      Serial.println("Fuel gauge not found! Check SDA/SCL/GND and that the battery is connected.");
+      while (true) delay(1000);
+    }
+    // Found, but its set-up didn't finish (e.g. an I2C glitch): update() retries it.
+    Serial.printf("Fuel gauge set-up incomplete (error 0x%X) - retrying in update()
+", battery.lastError());
   }
   Serial.println("Solar 2S board found.");
 }
@@ -47,9 +52,11 @@ void loop() {
                 battery.remaining_mAh(), battery.fullCapacity_mAh(), tte, ttf,
                 battery.temperature_C(), battery.cycles(), battery.health_pct(),
                 battery.outputLikelyOn() ? "on" : "off");
-  if (battery.solarPresent())             // board revision with the INA226 solar monitor
+  if (battery.solar().valid)
     Serial.printf("      solar %5.2f V %5.0f mA %5.2f W | today %.2f Wh | load ~%.2f W\n",
                   battery.panelVoltage(), battery.panelCurrent_mA(), battery.panelPower_W(),
                   battery.solarEnergyToday_Wh(), battery.loadPower_W());
+  else if (battery.solarPresent())
+    Serial.println("      solar reading unavailable");
   delay(1000);
 }

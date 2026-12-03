@@ -21,7 +21,10 @@ void setup() {
   Serial.begin(115200);
   Solar2SConfig cfg;
   cfg.cellCapacity_mAh = 3000;   // <-- your cell capacity
-  if (!battery.begin(Wire, 21, 22, cfg)) { Serial.println("Gauge not found"); while (true) delay(1000); }
+  if (!battery.begin(Wire, 21, 22, cfg)) {
+    if (!battery.isConnected()) { Serial.println("Gauge not found"); while (true) delay(1000); }
+    Serial.println("Gauge set-up incomplete - update() will retry");
+  }
 
   battery.disableAllAlertThresholds();
   battery.setSocAlert(15);               // below 15 %
