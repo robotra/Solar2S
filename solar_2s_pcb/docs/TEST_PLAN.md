@@ -20,6 +20,8 @@ others usually only need stages 0–3 and 5.
 | Digital multimeter (DMM) | everything | ideally two, so you can watch volts and amps at once |
 | Bench power supply, **0–30 V with adjustable current limit** | stages 2–5 | two channels is handy but not required |
 | Power resistors | load tests | 10 Ω 10 W, 5 Ω 10 W, 4.7 Ω 25 W, 2.7 Ω 25 W, 2.2 Ω 5 W, 100 Ω 2 W (or an electronic load). Aluminium-clad resistors need a heatsink or metal plate at full rating |
+| Electronic load with CV and CC modes | charger bench tests | At least 2 A and 20 W, stable below 8.4 V |
+| 10 kΩ resistor and pack-mounted 10 kΩ NTC | charger temperature checks | JST PH plug for J7. The fixed resistor is for bench tests with a dummy battery only |
 | ESP32 board + USB cable | stage 3 onward | with the `Solar2S` library installed |
 | 2S Li-ion pack **with a protection BMS**, JST XH plug | stage 6 | start with it part-charged (7.2–7.6 V) |
 | 12 V solar panel | stage 7 | "12 V" panel, open-circuit voltage ≤ 22 V |
@@ -69,7 +71,7 @@ There are no test points; measure on these pads and pins:
 | 0.2 | **Polarized parts face the right way**: U1–U5 pin-1 dots match the silkscreen triangle; Q1 pin-1 mark; D1, D2, D6 cathode bands at the marked end; LEDs D3–D5 cathode marks | all correct |
 | 0.3 | U2 (MAX17261, 3 × 3 mm, 0.4 mm pitch) and U5 (INA226, 0.5 mm pitch): no solder bridges between pins under magnification | no bridges |
 | 0.4 | U4 and U2 exposed pads: the part sits flat (not tilted on a blob of solder) | flat |
-| 0.5 | Through-hole parts (J1–J4): fully seated, all pins soldered, J1/J3 wire entries face the board edge | ok |
+| 0.5 | Through-hole parts (J1–J4 and J7): fully seated, all pins soldered, J1/J3 wire entries face the board edge | ok |
 | 0.6 | F1 is a 7 A fuse (marking on the body) | ok |
 
 ## Stage 1: Resistance checks (no power)
@@ -153,40 +155,35 @@ supply current.
 | 4.6 | Optional, scope: 5 V ripple at J3 with 1 A load (probe ground spring, 20 MHz limit) | small | < 50 mV peak-to-peak |
 | 4.7 | Optional, scope: U4 switch node (L2 pad nearest U4) | 400 kHz square wave | **340–460 kHz** |
 
-## Stage 5: Charger from a bench supply (resistor as the "battery")
+## Stage 5: Charger bench tests with a dummy battery load
 
-A resistor across J2 stands in for a battery: the charger can't tell the difference, and a
-resistor can't catch fire. Small resistor = "empty battery" (charger in constant-current
-mode); large resistor = "nearly full" (constant-voltage mode).
+Disconnect the battery and bench supply from J2. Connect the electronic load to J2, the DMM to VBAT at C5 and a temporary 10 kΩ resistor to J7. Set the input supply on J1 to **20 V, 2 A current limit**. When switching to a resistor or a constant-current load for tests above the precharge threshold, start with the load disabled and wait for VBAT to exceed 6 V before enabling it. A resistor permanently connected at startup can hold the output in precharge.
 
-**Setup:** disconnect the J2 supply. Bench supply on **J1**: **18.0 V, current limit 2.0 A**.
-The resistor goes across J2 ("+" to "−"). DMM on VBAT (C5) and, if you have two, a second
-DMM in series with the resistor as an ammeter. Change resistors with the J1 supply **off**.
-
-| # | Resistor on J2 | What it tests | Expect | Pass range |
+| # | Load on J2 | What it tests | Expect | Pass range |
 |---|---|---|---|---|
-| 5.1 | 10 Ω | **Float (constant-voltage) voltage**: the resistor draws less than the charge current, so the charger holds float | VBAT 8.30 V, red CHG LED on | **8.20–8.45 V** |
-| 5.2 | 4.7 Ω | **Charge current (constant-current)**: the resistor wants more than 1.54 A, so the charger limits current | resistor current 1.54 A (VBAT ≈ 7.2 V) | **1.46–1.62 A** |
-| 5.3 | 4.7 Ω, after 10 minutes | Temperatures | Q1, D2, L1, R1 warm (D2 est. +25 °C) | nothing above 85 °C |
+| 5.1 | CC at 0.5 A, enable after VBAT exceeds 6 V | **Constant-voltage regulation** | VBAT 8.15 V, red CHG LED on | **8.05–8.32 V** during the dummy-load test |
+| 5.2 | CV at 7.2 V | **Constant-current regulation** | load current 1.54 A | **1.44–1.64 A** |
+| 5.3 | CV at 7.2 V for 10 minutes | Temperatures | Q1, D2, L1, R1 warm | nothing above 85 °C |
 | 5.4 | 2.2 Ω | **Trickle mode**: at 1.54 A this resistor would sit below 5.5 V, which looks like a deeply flat pack, so the charger switches to a gentle trickle | current drops to trickle (VBAT ≈ 0.5 V) | **0.12–0.32 A** |
-| 5.5 | 100 Ω | **End of charge**: current (83 mA) is below the 0.15 A termination level | green FULL LED comes on; VBAT then sags through the resistor, the charger restarts at ~7.95 V, and the LEDs alternate. That cycling is normal with a resistor | FULL lights; restart near **7.95 V** |
-| 5.6 | 4.7 Ω, J1 supply current limit lowered to **0.8 A** | **MPPT**: the "panel" can't supply what the charger wants, so the charger backs off to hold the panel at its best voltage | the supply drops into current limit; J1 settles near 17.9 V (VCC_CHG ≈ 17.5 V) | J1 **17.0–18.7 V**, VCC_CHG **16.8–18.2 V**, steady |
-| 5.7 | 10 Ω, J1 at 18 V, ESP32 running **SolarStats** | INA226 readings | `panelVoltage()` ≈ J1 DMM minus a few mV; `panelCurrent_mA()` ≈ supply's current reading | volts within ± 0.1 V; amps within ± 3 % or ± 5 mA |
+| 5.5 | From 5.1, lower load to approximately 80 mA | **End of charge** | green FULL LED lights, then VBAT sags until the charger restarts | FULL lights; restart near **7.8 V** |
+| 5.6 | CV at 7.2 V, J1 current limit lowered to **0.5 A** | **MPPT regulation with limited input power** | the supply drops into current limit; J1 settles near 17.9 V | J1 **17.0–18.7 V**, VCC_CHG **16.8–18.2 V**, steady at room temperature |
+| 5.7 | CC at 0.5 A after startup, ESP32 running **SolarStats** | INA226 readings | `panelVoltage()` ≈ J1 DMM minus a few mV; `panelCurrent_mA()` ≈ supply's current reading | volts within ± 0.1 V; amps within ± 3 % or ± 5 mA |
 | 5.8 | Optional, scope: charger switch node (L1 pad nearest Q1/D2) | ~300 kHz | 240–360 kHz |
-| 5.9 | Turn the J1 supply off with 10 Ω still on J2 | VBAT falls; **no current flows back into J1** (DMM in series with J1, supply off but connected) | < 0.1 mA |
+| 5.9 | CV at 7.2 V | With J1 powered, remove the J7 resistor, then repeat with J7 shorted | both conditions inhibit charging; reconnecting 10 kΩ restores charging | CHG LED off and load current drops to zero in both fault conditions |
+
+To check reverse feed into the solar input, disconnect the dummy load and apply 7.4 V to J2 with a 200 mA current limit as in stage 2. With the J1 supply off and connected through an ammeter, verify that current flowing back into it is below 0.1 mA.
 
 ## Stage 6: Real 2S battery
 
-Only after stages 0–5 pass. **Check the pack's plug polarity with the DMM first:** J2 pin 1
-(the "+" mark) must get the pack's +.
+Only after stages 0–5 pass. With J1 unpowered, remove the temporary resistor from J7 and connect the pack-mounted NTC. Verify charge inhibit at the pack's specified hot and cold limits by measuring the sensor in a controlled environment before attaching it to the pack. Check J2 polarity with a DMM. Pin 1 is pack positive.
 
 | # | Check | Expect | Pass |
 |---|---|---|---|
 | 6.1 | Plug in the pack (J1 disconnected) | blue LED on, 5 V on J3 (if pack > 6.55 V) | as stage 2 |
 | 6.2 | BasicReadings: pack voltage, cell voltage, % | sensible; voltage matches DMM | ± 0.08 V |
 | 6.3 | Discharge current: 5 Ω on J3 (1 A at 5 V) | `current_mA()` ≈ −0.75 A (sign as printed by the library), DMM in series with the pack agrees | within ± 3 % |
-| 6.4 | Connect the bench supply (18 V, 2 A limit) to J1 with the pack at 7.2–7.6 V | red CHG on; ~1.54 A into the pack (DMM in series), gauge state "Charging" | 1.46–1.62 A |
-| 6.5 | Let it charge to full (hours). Log every 10 minutes: VBAT, current | current tapers once VBAT reaches ~8.3 V; green FULL when current < ~0.15 A | final VBAT **8.20–8.45 V**; FULL lights |
+| 6.4 | Connect the bench supply (20 V, 2 A limit) to J1 with the pack at 7.2–7.6 V and J7 connected | red CHG on; ~1.54 A into the pack (DMM in series), gauge state "Charging" | 1.44–1.64 A within the pack's charge-current limit |
+| 6.5 | Monitor to charge completion and log VBAT and current | current tapers near 8.15 V; green FULL when current drops below ~0.15 A | VBAT **8.05–8.32 V** and within the pack's voltage limits; FULL lights |
 | 6.6 | At full: gauge `stateOfCharge()` | heads towards 100 % (the gauge learns over the first few full cycles) | > 90 % |
 | 6.7 | Disconnect J1. With the pack full and 5 V unloaded, measure pack drain (DMM in series with the pack) | blue LED + regulators | ~1–2 mA |
 | 6.8 | Deep-sleep test: run **LowBatteryDeepSleep**; check that it wakes on its timer and on ALRT | wakes both ways | ok |
@@ -222,7 +219,7 @@ couple of full cycles, and nothing gets hot.
 | I²C scan finds nothing | SDA/SCL swapped, no common GND, bridge on U2/U5 | stage 1.5–1.7 resistances; GND wire |
 | Only 0x40 found | U2 (MAX17261) soldering; its BATT pin needs 3.3 V | +3V3 at C12 |
 | No charging, CHG LED off | panel voltage below the charger's start-up (~7.5 V) or MPPT setpoint; U1 soldering; TEMP pin | U1 pin 6 (TEMP) should be 0.4–0.7 V; VCC_CHG present |
-| Float voltage high | R2/R3 swapped or wrong value | R2 = 243 kΩ (top), R3 = 100 kΩ |
+| Charge voltage high | R2/R3 swapped or wrong value | R2 = 237 kΩ (top), R3 = 100 kΩ |
 | Charge current wrong | R1 value or soldering | 0.13 Ω |
 | 5 V cycles on/off near cut-off under load | battery/wiring resistance makes the voltage sag more than the 0.53 V hysteresis | thicker battery leads; lower load; let firmware shed load first |
 

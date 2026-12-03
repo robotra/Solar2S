@@ -356,7 +356,7 @@ class Router:
         return True
 
     # ------------------------------------------------------------------ main
-    ORDER = ["VSOLAR", "VSOLAR_S", "ALRT_N", "SCL", "SDA", "GAUGE_REG", "GAUGE_CELLX", "BATN", "GAUGE_DIV", "+3V3",
+    ORDER = ["CHG_CSP_SENSE", "CHG_BAT_SENSE", "VSOLAR", "VSOLAR_S", "ALRT_N", "SCL", "SDA", "GAUGE_REG", "GAUGE_CELLX", "BATN", "GAUGE_DIV", "+3V3",
              "CHG_VG", "CHG_DRV", "CHRG_N", "DONE_N", "CHG_TEMP", "CHG_MPPT", "CHG_COM1",
              "CHG_COM2", "CHG_COM2_RC", "CHG_COM3", "CHG_FB", "CHG_CSP", "VCC_CHG",
              "LED_CHG_A", "LED_DONE_A", "BUCK_EN", "BUCK_FB", "BUCK_VCC", "BUCK_BOOT", "BUCK_SW",
@@ -455,6 +455,6 @@ if __name__ == "__main__":
             break
         order = failed + [n for n in order if n not in failed]
         gnd_first |= set(failed_gnd)
-    r.write()
     if failed or failed_gnd:
-        print("WARNING: still unrouted:", failed, "GND escapes:", failed_gnd)
+        raise SystemExit(f"Unrouted nets: {failed}. Failed GND escapes: {failed_gnd}")
+    r.write()

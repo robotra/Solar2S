@@ -29,9 +29,9 @@ The board is 100 × 70 mm with 2 layers, and is designed for **JLCPCB assembly**
 
 ## Getting started
 
-**1. Order the board.** Upload `solar_2s_pcb/fab/solar_2s_gerbers.zip` to JLCPCB, then `fab/BOM.csv` and `fab/CPL.csv` for assembly. The connectors (J1–J4) are through-hole: turn on JLCPCB's through-hole assembly, or solder them yourself. Full steps are in the [board README](solar_2s_pcb/README.md#ordering-jlcpcb-example-other-fabs-are-similar).
+**1. Order the board.** Upload `solar_2s_pcb/fab/solar_2s_gerbers.zip` to JLCPCB, then `fab/BOM.csv` and `fab/CPL.csv` for assembly. J1–J4 and J7 are through-hole. Select through-hole assembly or solder them yourself. Full steps are in the [board README](solar_2s_pcb/README.md#ordering-jlcpcb-example-other-fabs-are-similar).
 
-**2. Pick a battery.** Use a 2S Li-ion pack **with its own protection BMS**. This board doesn't balance cells. Check the pack lead's polarity against J2 (pin 1 = +) before plugging in.
+**2. Pick a battery.** Use a 2S Li-ion pack **with its own protection BMS**. Check the pack lead's polarity against J2 (pin 1 = +) before plugging in. Connect a compatible 10 kΩ pack-mounted NTC to J7 for charging and verify its cutoff temperatures against the pack specification.
 
 **3. Read it from an ESP32.** Install the `Solar2S` library, wire SDA/SCL (or use a Qwiic cable), and:
 
@@ -58,7 +58,7 @@ void loop() {
 
 - **Parts from DigiKey:** the BOM also has DigiKey part numbers, for a hand-built board. Where DigiKey doesn't stock the exact part, the BOM names a same-spec substitute. The one exception is the CN3722 charger chip, which you'll need to get from LCSC.
 - **Datasheets** for every part are in [`solar_2s_pcb/docs/datasheets/`](solar_2s_pcb/docs/datasheets/README.md).
-- **Changing the design:** everything is generated from one file, `solar_2s_pcb/scripts/design.py`. See "Changing the design" in the board README. Rebuilding needs KiCad 7 or newer.
+- **Changing the design:** start with `solar_2s_pcb/scripts/design.py` and the build instructions in the board README. This revision was regenerated and checked with KiCad 10.
 
 ## Status
 

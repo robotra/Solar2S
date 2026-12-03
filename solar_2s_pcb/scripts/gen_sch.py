@@ -14,7 +14,7 @@ How it works (KiCad 7 file format):
 import re, uuid, math, os, datetime
 from design import PARTS, nets
 
-KICAD_SYM = "/usr/share/kicad/symbols"
+KICAD_SYM = os.path.join(os.environ.get("KICAD_SHARE_DIR", "/usr/share/kicad"), "symbols")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, ".."))
 PROJECT_NAME = "solar_2s"
@@ -48,7 +48,8 @@ def lib_text(lib):
     if lib not in _lib_cache:
         path = (os.path.join(PROJ, "solar2s.kicad_sym") if lib == "solar2s"
                 else os.path.join(KICAD_SYM, lib + ".kicad_sym"))
-        _lib_cache[lib] = open(path).read()
+        with open(path, encoding="utf-8") as source:
+            _lib_cache[lib] = source.read()
     return _lib_cache[lib]
 
 def find_symbol(lib, name):
@@ -66,7 +67,7 @@ def flattened_symbol(lib_id):
     if ext:
         parent = find_symbol(lib, ext.group(1))
         # child's properties override parent's
-        for prop in ("Value", "Footprint", "Datasheet", "ki_description"):
+        for prop in ("Value", "Footprint", "Datasheet", "Description", "ki_description", "ki_keywords", "ki_fp_filters"):
             cm = re.search(r'\(property "%s" "([^"]*)"' % prop, s)
             if cm:
                 parent = re.sub(r'(\(property "%s" ")[^"]*(")' % prop,
@@ -102,9 +103,9 @@ def snap(v, g=2.54):
 # Layout: which parts go in which block, and where each block lives (A3 sheet).
 # ---------------------------------------------------------------------------
 BLOCKS = [
-    ("1. SOLAR MPPT CHARGER  (CN3722, 1.5 A, 8.32 V float, MPPT 17.5 V)  +  INA226 solar monitor (I2C 0x40)",
-     (12.7, 25.4), ["U1", "Q1", "U5", "R22", "C24", "D6", "D1", "D2", "L1", "R1", "C1", "C2", "C3", "C4", "C5", "C6",
-                    "R2", "R3", "C7", "R4", "R5", "C8", "R6", "C9", "C10", "R7",
+    ("1. SOLAR CHARGER (CN3722) + INA226 SOLAR MONITOR",
+     (12.7, 25.4), ["U1", "Q1", "U5", "R1", "R22", "C24", "D6", "D1", "D2", "L1", "C1", "C2", "C3", "C4", "C5", "C6",
+                    "R2", "R3", "C7", "R4", "R5", "C8", "R6", "C9", "C10",
                     "R8", "D3", "R9", "D4"]),
     ("2. FUEL GAUGE  (MAX17261, I2C 0x36)  +  3.3 V LDO",
      (215.9, 25.4), ["U2", "U3", "R10", "F1", "R11", "R12", "R13", "C11", "C12",
@@ -113,7 +114,7 @@ BLOCKS = [
      (12.7, 160.02), ["U4", "L2", "C15", "C16", "C17", "R17", "R18", "C18", "C19",
                       "R19", "R20", "C20", "C21", "C22", "C25", "C23", "R21", "D5"]),
     ("4. CONNECTORS & MOUNTING",
-     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "H1", "H2", "H3", "H4"]),
+     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "H1", "H2", "H3", "H4"]),
 ]
 TWO_TERMINAL_ROT = {"Device:R": 90, "Device:C": 90, "Device:L": 90, "Device:Fuse": 90}
 
@@ -143,26 +144,28 @@ def build():
         pins = sym_pins[lid]
         pin_xml = "".join(f'    (pin "{no}" (uuid {uid()}))\n' for no, *_ in pins)
         fp = p["footprint"]
+        extra_fields = "".join(
+            f'    (property "{name}" "{value}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
+            for name, value in (("MPN", p["mpn"]), ("LCSC", p["lcsc"]),
+                                ("DigiKey", p["digikey"]), ("Description", p["desc"])) if value
+        )
         # property text positions: above / below the part
         ys = [to_sheet(x, y, rot, px, py)[1] for _, _, _, px, py, _ in pins] or [y]
         # leave room for net labels that stick out of top/bottom pins
         pin_angles = [(pang + rot) % 360 for *_, pang in pins]
-        top = min(ys + [y]) - (8.89 if 270 in pin_angles else 2.54)
-        bot = max(ys + [y]) + (8.89 if 90 in pin_angles else 2.54)
+        top = min(ys + [y]) - (8.89 if 270 in pin_angles else 3.81)
+        bot = max(ys + [y]) + (8.89 if 90 in pin_angles else 3.81)
         if lid in TWO_TERMINAL_ROT or lid.startswith("Device:D") or lid.startswith("Device:LED"):
             top, bot = y - 2.54, y + 2.54
         items.append(
             f'  (symbol (lib_id "{lid}") (at {x} {y} {rot}) (unit 1)\n'
-            f'    (in_bom yes) (on_board yes) (dnp {"yes" if p["dnp"] else "no"}) (uuid {uid()})\n'
+            f'    (in_bom {"no" if p["symbol"] == "Mechanical:MountingHole" else "yes"}) (on_board yes) '
+            f'(dnp {"yes" if p["dnp"] else "no"}) (uuid {uid()})\n'
             f'    (property "Reference" "{p["ref"]}" (at {x} {top} {rot}) (effects (font (size 1.27 1.27))))\n'
             f'    (property "Value" "{p["value"]}" (at {x} {bot} {rot}) (effects (font (size 1.27 1.27))))\n'
             f'    (property "Footprint" "{fp}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
             f'    (property "Datasheet" "" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
-            f'    (property "MPN" "{p["mpn"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
-            f'    (property "LCSC" "{p["lcsc"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
-            f'    (property "DigiKey" "{p["digikey"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
-            f'    (property "Description" "{p["desc"]}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) hide))\n'
-            + pin_xml +
+            + extra_fields + pin_xml +
             f'    (instances (project "{PROJECT_NAME}" (path "/{ROOT_UUID}" (reference "{p["ref"]}") (unit 1))))\n'
             f'  )')
         # labels / no-connects on every pin
@@ -183,11 +186,28 @@ def build():
     for title, (bx, by), refs in BLOCKS:
         items.append(f'  (text "{title}" (at {bx} {by - 7.62} 0)\n'
                      f'    (effects (font (size 2.54 2.54) (thickness 0.5) bold) (justify left bottom)) (uuid {uid()}))')
-        items.append(f'  (rectangle (start {bx - 2.54} {by - 12.7}) (end {bx + 195} {by + 120})\n'
+        bottom = 250 if "J1" in refs else by + 120
+        items.append(f'  (rectangle (start {bx - 2.54} {by - 12.7}) (end {bx + 195} {bottom})\n'
                      f'    (stroke (width 0.2) (type dash)) (fill (type none)) (uuid {uid()}))')
         big = [r for r in refs if by_ref[r]["symbol"] not in TWO_TERMINAL_ROT
                and not by_ref[r]["symbol"].startswith(("Device:D", "Device:LED"))]
         small = [r for r in refs if r not in big]
+        if "U1" in refs:
+            for ref, x, y in (("U1", 38.1, 48.26), ("Q1", 76.2, 119.38),
+                              ("U5", 38.1, 106.68), ("R1", 132.08, 127.0)):
+                place(by_ref[ref], x, y, 0)
+            for i, ref in enumerate(small):
+                lid = by_ref[ref]["symbol"]
+                place(by_ref[ref], 93.98 + 45.72 * (i % 3), by + 5.08 + 10.16 * (i // 3),
+                      TWO_TERMINAL_ROT.get(lid, 0))
+            continue
+        if "J1" in refs:
+            for x, positions in ((241.3, (("J1", 175.26), ("J2", 193.04), ("J3", 210.82), ("J4", 228.6))),
+                                 (302.26, (("J5", 175.26), ("J6", 195.58), ("J7", 215.9))),
+                                 (365.76, (("H1", 175.26), ("H2", 185.42), ("H3", 195.58), ("H4", 205.74)))):
+                for ref, y in positions:
+                    place(by_ref[ref], x, y, 0)
+            continue
         # big parts: column on the left of the block, labels need ~22 mm each side
         cx, cy = bx + 25.4, by + 5.08
         col_bottom = by + 110
@@ -199,9 +219,9 @@ def build():
             place(by_ref[r], cx, cy - y0 + 2.54, 0)
             cy += (y1 - y0) + 25.4
         # small two-terminal parts: grid to the right
-        gx0 = cx + 62 if big else bx + 25.4
-        col_w, row_h = 50.8, 12.7
-        ncols = max(1, int((bx + 190 - gx0) // col_w) + 1)
+        gx0 = bx + 78.74
+        col_w, row_h = 45.72, 12.7
+        ncols = 3
         for i, r in enumerate(small):
             lid = by_ref[r]["symbol"]
             rot = TWO_TERMINAL_ROT.get(lid, 0)
@@ -218,7 +238,7 @@ def build():
         types = {pin_type.get(c) for c in conns}
         if "power_in" in types and "power_out" not in types:
             flag_nets.append(net)
-    fx, fy = 228.6, 248.92
+    fx, fy = 279.4, 238.76
     items.append(f'  (text "Power flags (tell ERC these nets are fed from off-board connectors)" (at {fx - 5} {fy - 7.62} 0)\n'
                  f'    (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid {uid()}))')
     for i, net in enumerate(sorted(flag_nets)):
@@ -239,13 +259,14 @@ def build():
     notes = [
         "DESIGN NOTES",
         "- Battery must be a 2S Li-ion pack WITH its own protection BMS (over-charge / over-discharge / short).",
-        "- Float 8.32 V = 2.416*(1+R2/R3).  Charge current 1.54 A = 0.2 V / R1.  MPPT 17.5 V = 1.04*(1+R4/R5).",
+        "- Charge CV is 8.15 V nominal, 8.31 V calculated maximum.  Charge current 1.54 A = 0.2 V / R1.",
+        "- J7 needs a pack-mounted 10k NTC at 25 C.  An open or shorted sensor inhibits charging.",
         "- 5 V buck turns OFF below 6.02 V and back ON above 6.55 V (R17/R18 on EN).",
         "- MAX17261 needs a one-time init from the host after power-up (see firmware/). I2C pull-ups go to 3.3 V.",
-        "- R10 Kelvin sense: U2 pin 9 (CSPL) to BATN side, U2 pin 7 (CSN) to GND side of R10.",
+        "- R1 sense pins 3 and 4 join the power pads at the resistor lands on the PCB.",
     ]
     for i, n in enumerate(notes):
-        items.append(f'  (text "{n}" (at 15.24 {283 + i * 2.54 - 10} 0)\n'
+        items.append(f'  (text "{n}" (at 15.24 {245 + i * 3.05} 0)\n'
                      f'    (effects (font (size 1.27 1.27) {"bold" if i == 0 else ""}) (justify left bottom)) (uuid {uid()}))')
 
     today = datetime.date.today().isoformat()
@@ -253,16 +274,17 @@ def build():
            f'  (uuid {ROOT_UUID})',
            '  (paper "A3")',
            '  (title_block (title "Solar 2S Li-ion Charger + Fuel Gauge + 5V/2A")'
-           f' (date "{today}") (rev "1.0") (comment 1 "Generated from scripts/design.py"))',
+           f' (date "{today}") (rev "1.1") (comment 1 "Generated from scripts/design.py"))',
            '  (lib_symbols']
     for lid in lib_ids:
-        out.append("    " + sym_txt[lid].replace("\n", "\n    "))
+        out.append("    " + sym_txt[lid].expandtabs(2).replace("\n", "\n    "))
     out.append('  )')
     out += items
     out.append('  (sheet_instances (path "/" (page "1")))')
     out.append(')')
     path = os.path.join(PROJ, PROJECT_NAME + ".kicad_sch")
-    open(path, "w").write("\n".join(out) + "\n")
+    with open(path, "w", encoding="utf-8") as target:
+        target.write("\n".join(out) + "\n")
     print("wrote", path, "flags on:", flag_nets)
 
 if __name__ == "__main__":

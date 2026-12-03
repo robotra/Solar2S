@@ -19,7 +19,7 @@ import pcbnew
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import PARTS
 
-FP_DIR = "/usr/share/kicad/footprints"
+FP_DIR = os.path.join(os.environ.get("KICAD_SHARE_DIR", "/usr/share/kicad"), "footprints")
 PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OX, OY = 100.0, 100.0          # board origin in KiCad coordinates (mm)
 W, H = 100.0, 70.0             # board size (mm)
@@ -33,6 +33,7 @@ PLACE = {
     "J4": (57.0, 66.0, 90),   # host header, pin1 (+5V) on the left
     "J5": (84.0, 64.6, 0),    # Qwiic
     "J6": (75.8, 64.6, 0),    # 2nd Qwiic, in the gap between J4 and J5
+    "J7": (15.0, 37.1, 0),    # Pack thermistor, near U1 TEMP
     "H1": (4, 4, 0), "H2": (96, 4, 0), "H3": (4, 66, 0), "H4": (96, 66, 0),
     # ---------------- charger power stage ----------------
     "R22": (14.0, 5.5, 0),    # solar shunt: J1 side left, diode side right
@@ -54,7 +55,6 @@ PLACE = {
     "C4": (17.5, 26.5, 0),    # VG-VCC
     "R4": (14.5, 31.0, 90),   # MPPT divider
     "R5": (17.0, 31.0, 90),
-    "R7": (17.5, 35.5, 90),   # TEMP
     "C8": (21.0, 36.6, 270),  # COM1 straight below pin 8
     "R6": (33.5, 35.5, 90),   # COM2 RC
     "C9": (36.0, 35.5, 90),
@@ -101,6 +101,17 @@ PLACE = {
 
 def mm(v):
     return pcbnew.FromMM(v)
+
+def set_part_fields(fp, part):
+    for name, value in (("MPN", part["mpn"]), ("LCSC", part["lcsc"]),
+                        ("DigiKey", part["digikey"]), ("Description", part["desc"])):
+        if not value:
+            continue
+        if hasattr(fp, "SetProperty"):
+            fp.SetProperty(name, value)
+        else:
+            fp.SetField(name, value)
+            fp.GetField(name).SetVisible(False)
 
 def place_references(board, gap=0.3):
     """Put each silkscreen reference in the first free spot around its part
@@ -168,7 +179,8 @@ def build():
 
     for p in PARTS:
         lib, name = p["footprint"].split(":")
-        fp = pcbnew.FootprintLoad(os.path.join(FP_DIR, lib + ".pretty"), name)
+        library_dir = PROJ if lib == "solar2s" else FP_DIR
+        fp = pcbnew.FootprintLoad(os.path.join(library_dir, lib + ".pretty"), name)
         if fp is None:
             raise RuntimeError("footprint not found: " + p["footprint"])
         fp.SetReference(p["ref"])
@@ -186,17 +198,13 @@ def build():
         fp.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         fp.Reference().SetTextThickness(mm(0.12))
         fp.Value().SetVisible(False)
-        if p["mpn"]:
-            fp.SetProperty("MPN", p["mpn"])   # lets BOM / review tools match PCB parts to schematic
-        if p["lcsc"]:
-            fp.SetProperty("LCSC", p["lcsc"])
-        if p["digikey"]:
-            fp.SetProperty("DigiKey", p["digikey"])   # from digikey_parts.json
+        set_part_fields(fp, p)
 
     # three fiducials (asymmetric) so pick-and-place machines can align the board
     for i, (fx, fy) in enumerate([(8.5, 37.5), (93.0, 25.0), (45.0, 66.0)], 1):
         f = pcbnew.FootprintLoad(os.path.join(FP_DIR, "Fiducial.pretty"), "Fiducial_1mm_Mask2mm")
         f.SetReference(f"FID{i}"); f.SetValue("Fiducial")
+        f.SetAttributes(f.GetAttributes() | pcbnew.FP_BOARD_ONLY)
         f.SetFPIDAsString("Fiducial:Fiducial_1mm_Mask2mm")
         board.Add(f); f.SetPosition(pcbnew.VECTOR2I(mm(OX + fx), mm(OY + fy)))
         f.Reference().SetVisible(False); f.Value().SetVisible(False)
@@ -231,17 +239,18 @@ def build():
         board.Add(t)
     text("SOLAR", 13.0, 8.4, 1.0)
     text("12V PANEL", 6.0, 25.0, 0.9)
-    text("BATTERY", 12.5, 40.4, 1.0)
+    text("BATTERY", 9.5, 42.0, 1.0)
     text("2S Li-ion", 12.0, 61.0, 0.9)
     text("5V 2A OUT", 88.5, 38.0, 1.0)
     text("5V GND 3V3 SDA SCL ALRT", 63.4, 62.6, 0.8, bold=False)
     text("QWIIC x2", 80.0, 60.4, 0.8)   # above J6 + J5 (both ports)
     text("CHG", 9.8, 27.4, 0.8); text("FULL", 9.8, 34.1, 0.8); text("5V", 83.0, 56.5, 0.8)
+    text("PACK NTC", 17.5, 41.0, 0.8)
     # polarity marks next to every screw-terminal pin
     for lbl, x, y in (("+", 5.5, 7.3), ("-", 5.5, 21.9), ("+", 9.4, 48.2), ("-", 9.4, 50.7),
                       ("+", 94.5, 57.8), ("-", 94.5, 41.0)):
         text(lbl, x, y, 1.6)
-    text("SOLAR 2S CHARGER + FUEL GAUGE v1.0", 50.0, 2.4, 1.1)
+    text("SOLAR 2S CHARGER + FUEL GAUGE v1.1", 50.0, 2.4, 1.1)
     text("MAX17261 I2C 0x36", 50.0, 68.2, 0.8, pcbnew.B_SilkS, False)
 
     place_references(board)

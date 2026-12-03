@@ -133,6 +133,14 @@
     "stock": 7567,
     "unit_price_usd": 3.19
   },
+  "JST B2B-PH-K-S(LF)(SN)": {
+    "datasheet": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+    "digikey": "455-1704-ND",
+    "equivalent": false,
+    "manufacturer": "JST Sales America Inc.",
+    "mpn": "B2B-PH-K-S",
+    "package": "Bulk"
+  },
   "JST B2B-XH-A(LF)(SN) (mates with XHP-2 housing)": {
     "datasheet": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
     "digikey": "455-B2B-XH-A-ND",
@@ -373,15 +381,13 @@
     "stock": 30000,
     "unit_price_usd": 0.1
   },
-  "YAGEO RT0603BRD07243KL": {
+  "YAGEO RT0603BRD07237KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",
-    "digikey": "13-RT0603BRD07243KLCT-ND",
+    "digikey": "13-RT0603BRD07237KLCT-ND",
     "equivalent": false,
     "manufacturer": "YAGEO",
-    "mpn": "RT0603BRD07243KL",
-    "package": "Cut Tape (CT)",
-    "stock": 5865,
-    "unit_price_usd": 0.11
+    "mpn": "RT0603BRD07237KL",
+    "package": "Cut Tape (CT)"
   },
   "YAGEO RT0603BRD07301KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",

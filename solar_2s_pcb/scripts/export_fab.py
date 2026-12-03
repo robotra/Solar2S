@@ -111,6 +111,7 @@ JLC_CORRECTIONS = {
     "C49851":   (270, 0, 0),      # U5 INA226, MSOP-10 (bottom-left)
     "C2841482": (270, 0, 0),      # Q1 AO4407A, SOP-8 (bottom-left)
     "C158012":  (180, 1.25, 0),   # J2 JST XH: EasyEDA pin 1 on the right; origin mid-body, KiCad's on pin 1
+    "C131337":  (0, 1.00, 0),     # J7 JST PH: center between pins; confirm rotation in the assembly preview
     "C7509570": (0, 2.54, 0),     # J1/J3 screw terminal: origin mid-body, KiCad's on pin 1
     "C492405":  (270, 0, 6.35),   # J4 1x6 header: horizontal in EasyEDA; origin mid-row, KiCad's on pin 1
 }
@@ -154,6 +155,6 @@ if NO_GERBERS:
     sys.exit(0)
 
 # assembly drawing: every reference designator (incl. ones too cramped for silkscreen)
-run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Fab,F.SilkS,Edge.Cuts",
-    "-o", os.path.join(FAB, "assembly_top.pdf"), PCB)
+run("kicad-cli", "pcb", "export", "pdf", "--layers", "F.Fab,Edge.Cuts", "--black-and-white", "--scale", "0",
+    "--drill-shape-opt", "1", "-o", os.path.join(FAB, "assembly_top.pdf"), PCB)
 print("assembly drawing written")

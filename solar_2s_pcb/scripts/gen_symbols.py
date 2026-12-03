@@ -1,9 +1,10 @@
 """
 gen_symbols.py - writes the project symbol library  solar2s.kicad_sym
-containing the two parts KiCad's stock libraries don't have:
+containing the parts KiCad's stock libraries don't have:
 
   * CN3722   - Consonance MPPT solar charge controller (TSSOP-16)
   * PMOS_SO8 - generic SO-8 P-channel MOSFET, pins 1-3 = S, 4 = G, 5-8 = D (AO4459 etc.)
+  * Shunt_Kelvin - 2512 resistor with separate sense takeoffs at its two lands
 
 Pin numbers/names come straight from the CN3722 datasheet pin table.
 """
@@ -67,10 +68,17 @@ pmos = symbol("PMOS_SO8", "Q", "PMOS_SO8", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
               (-5.08, 5.08, 5.08, -5.08), pm,
               "P-channel MOSFET in SO-8, S=1,2,3 G=4 D=5..8")
 
+shunt = symbol("Shunt_Kelvin", "R", "Shunt_Kelvin", "solar2s:R_2512_Kelvin", "",
+               (-5.08, 5.08, 5.08, -5.08),
+               [pin(1, "IN", -7.62, 2.54, 0), pin(2, "OUT", 7.62, 2.54, 180),
+                pin(3, "S+", -7.62, -2.54, 0), pin(4, "S-", 7.62, -2.54, 180)],
+               "Two-terminal shunt with isolated PCB sense routes")
+
 out = os.path.join(os.path.dirname(__file__), "..", "solar2s.kicad_sym")
 with open(out, "w") as f:
     f.write('(kicad_symbol_lib (version 20220914) (generator solar2s_gen)\n')
     f.write(cn3722)
     f.write(pmos)
+    f.write(shunt)
     f.write(')\n')
 print("wrote", os.path.abspath(out))

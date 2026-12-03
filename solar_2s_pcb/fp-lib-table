@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "solar2s")(type "KiCad")(uri "${KIPRJMOD}/solar2s.pretty")(options "")(descr "Solar2S footprints"))
+)

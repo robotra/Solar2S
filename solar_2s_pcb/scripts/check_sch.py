@@ -5,27 +5,27 @@ KiCad itself parses the schematic and writes a netlist (kicad-cli sch export net
 We then compare every net, pin by pin, against the intended netlist in design.py.
 Any missing, extra or mis-wired pin is reported.  Exit code 1 on mismatch.
 """
-import subprocess, re, sys, os
+import subprocess, sys, os, tempfile
+import xml.etree.ElementTree as ET
 from design import nets, PARTS
 
 PROJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sch = os.path.join(PROJ, "solar_2s.kicad_sch")
 net_out = os.path.join(PROJ, "build", "solar_2s.net")
 os.makedirs(os.path.dirname(net_out), exist_ok=True)
-subprocess.run(["kicad-cli", "sch", "export", "netlist", "-o", net_out, sch], check=True,
-               capture_output=True)
-txt = open(net_out).read()
+subprocess.run(["kicad-cli", "sch", "export", "netlist", "-o", net_out, sch], check=True)
+with tempfile.TemporaryDirectory() as temp:
+    xml_out = os.path.join(temp, "nets.xml")
+    subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml", "-o", xml_out, sch],
+                   check=True)
+    exported = ET.parse(xml_out).getroot()
 
 kicad = {}
-for m in re.finditer(r'\(net \(code "?\d+"?\) \(name "([^"]*)"\)(.*?)\)\s*(?=\(net |\)\s*\)\s*$)', txt, re.S):
-    name = m.group(1).lstrip("/")
-    nodes = set(re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)', m.group(2)))
-    nodes = {n for n in nodes if not n[0].startswith("#")}   # drop PWR_FLAG pseudo-parts
-    if name.startswith("unconnected-") or name.startswith("Net-("):
-        if nodes:
-            kicad[name] = nodes
-        continue
-    kicad[name] = nodes
+for net in exported.findall("./nets/net"):
+    name = net.attrib["name"].lstrip("/")
+    if not name.startswith("unconnected-"):
+        kicad[name] = {(node.attrib["ref"], node.attrib["pin"]) for node in net.findall("node")
+                       if not node.attrib["ref"].startswith("#")}
 
 want = {n: set(c) for n, c in nets().items()}
 bad = 0
