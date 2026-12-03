@@ -1,0 +1,23 @@
+ERC report (2026-12-03T18:41:50, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[footprint_link_issues]: Footprint 'VSSOP-10_3x3mm_P0.5mm' not found in library 'Package_SO'
+    ; warning
+    @(73.66 mm, 63.50 mm): Symbol U5 [INA226]
+
+***** Sheet /Solar Input & Power Monitor/
+
+***** Sheet /MPPT Charger/
+
+***** Sheet /Battery, Fuel Gauge & 3.3 V/
+
+***** Sheet /5 V Output & Host Interface/
+
+ ** ERC messages: 1  Errors 0  Warnings 1
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

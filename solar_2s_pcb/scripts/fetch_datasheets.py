@@ -3,7 +3,7 @@ fetch_datasheets.py  -  download a datasheet PDF for every part on the board.
 
 Two sets, because the board can be built two ways:
 
-  docs/datasheets/lcsc/      the parts JLCPCB actually places (from the BOM's
+  docs/datasheets/lcsc/      (at the repository root) the parts JLCPCB actually places (from the BOM's
                              "LCSC Part #" column), downloaded from LCSC.
                              -> use these for the JLCPCB-assembled board.
   docs/datasheets/digikey/   the parts on the DigiKey order (digikey_parts.json),
@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import PARTS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCS = os.path.abspath(os.path.join(HERE, "..", "docs", "datasheets"))
+DOCS = os.path.abspath(os.path.join(HERE, "..", "..", "docs", "datasheets"))   # repository-root docs/
 DK_JSON = os.path.join(HERE, "digikey_parts.json")
 
 # A normal browser User-Agent: several manufacturer sites refuse "python-requests".

@@ -33,7 +33,6 @@ PLACE = {
     "J4": (57.0, 66.0, 90),   # host header, pin1 (+5V) on the left
     "J5": (84.0, 64.6, 0),    # Qwiic
     "J6": (75.8, 64.6, 0),    # 2nd Qwiic, in the gap between J4 and J5
-    "J7": (15.0, 37.1, 0),    # Pack thermistor, near U1 TEMP
     "H1": (4, 4, 0), "H2": (96, 4, 0), "H3": (4, 66, 0), "H4": (96, 66, 0),
     # ---------------- charger power stage ----------------
     "R22": (14.0, 5.5, 0),    # solar shunt: J1 side left, diode side right
@@ -55,6 +54,7 @@ PLACE = {
     "C4": (17.5, 26.5, 0),    # VG-VCC
     "R4": (14.5, 31.0, 90),   # MPPT divider
     "R5": (17.0, 31.0, 90),
+    "R7": (17.5, 35.5, 90),   # TEMP: fixed 10k
     "C8": (21.0, 36.6, 270),  # COM1 straight below pin 8
     "R6": (33.5, 35.5, 90),   # COM2 RC
     "C9": (36.0, 35.5, 90),
@@ -239,18 +239,17 @@ def build():
         board.Add(t)
     text("SOLAR", 13.0, 8.4, 1.0)
     text("12V PANEL", 6.0, 25.0, 0.9)
-    text("BATTERY", 9.5, 42.0, 1.0)
+    text("BATTERY", 12.5, 40.4, 1.0)
     text("2S Li-ion", 12.0, 61.0, 0.9)
-    text("5V 2A OUT", 88.5, 38.0, 1.0)
+    text("5V OUT", 94.0, 37.5, 1.0)       # as ordered (8147): clear of J3's outline
     text("5V GND 3V3 SDA SCL ALRT", 63.4, 62.6, 0.8, bold=False)
     text("QWIIC x2", 80.0, 60.4, 0.8)   # above J6 + J5 (both ports)
     text("CHG", 9.8, 27.4, 0.8); text("FULL", 9.8, 34.1, 0.8); text("5V", 83.0, 56.5, 0.8)
-    text("PACK NTC", 17.5, 41.0, 0.8)
     # polarity marks next to every screw-terminal pin
     for lbl, x, y in (("+", 5.5, 7.3), ("-", 5.5, 21.9), ("+", 9.4, 48.2), ("-", 9.4, 50.7),
                       ("+", 94.5, 57.8), ("-", 94.5, 41.0)):
         text(lbl, x, y, 1.6)
-    text("SOLAR 2S CHARGER + FUEL GAUGE v1.1", 50.0, 2.4, 1.1)
+    text("SOLAR 2S CHARGER + FUEL GAUGE v1.0", 50.0, 2.4, 1.1)
     text("MAX17261 I2C 0x36", 50.0, 68.2, 0.8, pcbnew.B_SilkS, False)
 
     place_references(board)

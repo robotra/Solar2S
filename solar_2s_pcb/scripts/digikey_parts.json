@@ -221,6 +221,10 @@
     "stock": 30324,
     "unit_price_usd": 0.95
   },
+  "RS-03K1052FT": {
+    "digikey": "",
+    "note": "not looked up yet: run digikey_lookup.py"
+  },
   "SMBJ24A (24 V standoff, 600 W, unidirectional TVS; cathode to +)": {
     "datasheet": "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e",
     "digikey": "SMBJ24ALFCT-ND",
@@ -250,6 +254,16 @@
     "package": "Cut Tape (CT)",
     "stock": 18158,
     "unit_price_usd": 0.61
+  },
+  "UNI-ROYAL 0603WAF1002T5E": {
+    "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+    "digikey": "311-10.0KHRCT-ND",
+    "equivalent": true,
+    "manufacturer": "YAGEO",
+    "mpn": "RC0603FR-0710KL",
+    "package": "Cut Tape (CT)",
+    "stock": 2193767,
+    "unit_price_usd": 0.1
   },
   "UNI-ROYAL 0603WAF1003T5E": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
@@ -388,6 +402,10 @@
     "manufacturer": "YAGEO",
     "mpn": "RT0603BRD07237KL",
     "package": "Cut Tape (CT)"
+  },
+  "YAGEO RT0603BRD0724K9L": {
+    "digikey": "",
+    "note": "not looked up yet: run digikey_lookup.py"
   },
   "YAGEO RT0603BRD07301KL": {
     "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L",

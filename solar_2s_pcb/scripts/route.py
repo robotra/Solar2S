@@ -36,13 +36,11 @@ POWER_ZONES = [
     ("VCC_CHG",  [(18.6, 9.6), (30.0, 9.6), (30.0, 13.7), (27.9, 13.7), (27.9, 18.9), (18.6, 18.9)]),  # notch keeps Q1 gate free
     # switch nodes: just big enough for the current, no bigger (they radiate noise)
     ("CHG_SW",   [(33.2, 9.6), (45.0, 9.6), (45.0, 15.0), (36.0, 15.0), (36.0, 20.2), (33.2, 20.2)]),
-    ("CHG_CSP",  [(51.4, 5.8), (58.0, 5.8), (58.0, 15.0), (51.4, 15.0)]),
+    ("CHG_CSP",  [(51.4, 5.8), (58.6, 5.8), (58.6, 15.0), (51.4, 15.0)]),
     # VBAT: charger output (top right) -> 2.7 mm column down -> tab into U4 VIN -> strip left to the fuse.
     # The column stays left of C17/U4-PGND so those GND pads keep their own copper.
-    # The top notch gives the R1 Kelvin pads room to reach the bottom layer.
-    ("VBAT",     [(63.2, 5.6), (73.6, 5.6), (73.6, 9.9), (62.2, 9.9), (62.2, 38.75), (66.1, 38.75),
-                  (66.1, 40.0), (63.4, 40.0), (63.4, 45.0), (17.8, 45.0), (17.8, 40.4), (59.5, 40.4),
-                  (59.5, 9.65), (63.2, 9.65)]),  # leaves U4-EN an exit
+    ("VBAT",     [(59.5, 5.6), (73.6, 5.6), (73.6, 9.9), (62.2, 9.9), (62.2, 38.75), (66.1, 38.75),
+                  (66.1, 40.0), (63.4, 40.0), (63.4, 45.0), (17.8, 45.0), (17.8, 40.4), (59.5, 40.4)]),  # leaves U4-EN an exit
     ("VBAT_RAW", [(2.8, 41.6), (15.0, 41.6), (15.0, 49.3), (2.8, 49.3)]),
     ("BATN",     [(2.8, 50.1), (15.0, 50.1), (15.0, 59.0), (2.8, 59.0)]),
     ("BUCK_SW",  [(69.9, 37.15), (76.9, 37.15), (76.9, 34.4), (78.5, 34.4), (78.5, 38.55), (69.9, 38.55)]),  # 1.4 mm strip
@@ -123,9 +121,9 @@ def step3_ground():
         k.SetZoneName("hole_keepout"); b.Add(k)
     add_zone(b, "GND", pcbnew.B_Cu, full, 0, pcbnew.ZONE_CONNECTION_THT_THERMAL, 0.3, "GND_bottom")
     add_zone(b, "GND", pcbnew.F_Cu, full, 0, pcbnew.ZONE_CONNECTION_THT_THERMAL, 0.3, "GND_top")
-    # The J4 and J7 ground pins have little room for top-side thermal spokes.
+    # J4 pin 2 is boxed in by signal tracks on top, so give it a solid (non-thermal) joint
     for fp in b.GetFootprints():
-        if fp.GetReference() in ("J4", "J7"):
+        if fp.GetReference() == "J4":
             for pad in fp.Pads():
                 if pad.GetNumber() == "2":
                     if hasattr(pad, "SetLocalZoneConnection"):

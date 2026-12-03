@@ -7,11 +7,11 @@ A 100 × 70 mm, 2-layer KiCad board that:
 3. **Measures the solar panel** with a TI INA226 power monitor (I²C `0x40`, same bus): panel volts, amps, watts and energy per day.
 4. **Outputs a steady 5 V at up to 2 A**, and shuts off automatically at 6.0 V (3.0 V per cell) so the pack is never over-drained.
 
-Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is set to 1.54 A and 8.15 V in constant-voltage mode. The CN3722 and resistor tolerances give a calculated maximum of 8.31 V. Verify the pack's permitted charge current, voltage, and temperature range. Connect a pack-mounted 10 kΩ NTC (at 25 °C) to J7 and verify that charging stops at the pack's temperature limits. The connector accepts a 2-pin JST PH plug and the thermistor is nonpolarized. An open or shorted sensor inhibits charging.
+Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is set to 1.54 A and 8.15 V in constant-voltage mode. The CN3722 and resistor tolerances give a calculated maximum of 8.30 V. Check that the pack accepts that charge current and voltage. **This revision has no battery temperature sensing.** A fixed 10 kΩ resistor (R7) holds the charger's TEMP pin at its 25 °C point, so the charger never stops for temperature. Charge only within the pack's temperature range, and rely on the pack's BMS for its own temperature protection.
 
 ![top](renders/board_top.png)
 
-**Release status:** this revision has been released to production. The exact files are in git tag `hw-released-8147`. Changes go to the next revision; [docs/NEXT_REVISION.md](docs/NEXT_REVISION.md) lists the known items.
+**Release status:** this revision (silkscreen "v1.0") has been released to production as JLCPCB order 8147. The KiCad files, `scripts/design.py` and the schematics in this folder describe the boards as built: Gerbers exported from `solar_2s.kicad_pcb` match the ordered `fab/solar_2s_gerbers.zip` on every layer and drill file. Changes go to the next revision; [NEXT_REVISION.md](../docs/NEXT_REVISION.md) lists the known items.
 
 ## Specs at a glance
 
@@ -20,8 +20,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | Solar input | 7.5–28 V (12 V "nominal" panel, Vmp ≈ 17.5 V) | CN3722 limits |
 | MPPT set-point | 17.5 V at the panel | R4 / R5 |
 | Charge current | 1.54 A (0.23 A trickle below 5.5 V, ends at ~0.15 A) | R1 = 0.13 Ω |
-| Charge voltage | 8.15 V typical, 8.31 V calculated maximum | R2 / R3 (0.1 %) |
-| Charge temperature | External 10 kΩ NTC at 25 °C, attached to the pack | J7 (2-pin JST PH) |
+| Charge voltage | 8.15 V typical, 8.30 V calculated maximum | R2 (24.9 kΩ 0.1 %) / R3 (10.5 kΩ 1 %) |
+| Charge temperature | Not sensed: TEMP is held at the 25 °C point | R7 (fixed 10 kΩ) |
 | 5 V output | 5.02 V, 2 A peak / **1.8 A continuous** (LMR33620), 400 kHz buck | R19 / R20 |
 | Low-battery cutoff | off < 6.02 V, back on > 6.55 V | R17 / R18 |
 | Fuel gauge | MAX17261 ModelGauge m5 EZ, 10 mΩ low-side sense | R10, R11–R13 |
@@ -39,7 +39,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | Path | What it is |
 |---|---|
 | `solar_2s.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad project, regenerated and checked with KiCad 10 |
-| `solar2s.kicad_sym`, `solar2s.pretty/` | Project symbols and the custom R1 and U4 footprints |
+| `solar2s.kicad_sym` | Project symbols. All footprints come from KiCad's standard libraries |
+| [`../docs/Solar2S_schematic.pdf`](../docs/Solar2S_schematic.pdf), `../docs/schematic/` | Five-sheet documentation schematic of the as-built board, drawn by `scripts/gen_doc_schematic.py` and checked against `design.py` |
 | `fab/solar_2s_gerbers.zip` | **Upload this to the PCB fab** (Gerbers + drill files) |
 | `fab/solar-2s-8147-BOM.csv`, `fab/solar-2s-8147-CPL.csv` | **The released assembly files**: BOM and pick-and-place for the 64 SMT parts (JLCPCB format). The through-hole connectors aren't included |
 | `fab/BOM.csv` (generated) | Full BOM including connectors, with DigiKey and Seeed Fusion columns. Run `python3 scripts/export_fab.py --bom-only` to create it |
@@ -48,20 +49,20 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | `build/drc.rpt` | KiCad design-rule-check report |
 | `firmware/Solar2S/` | ESP32 Arduino/PlatformIO library + examples (see its own README) |
 | `renders/` | Top / bottom board previews |
-| `scripts/` | The Python that generated everything (see "Changing the design") |
+| `scripts/` | The Python that generated everything (see "Changing the design"), plus `check_release.py`, which checks the board file against the order files |
 
 ## Ordering (JLCPCB example; other fabs are similar)
 1. Upload `fab/solar_2s_gerbers.zip`. Use 2 layers, 1.6 mm board. 1 oz copper is fine at the 2 A limits (2 oz adds headroom).
-2. For assembly, upload `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv`. Check the rotation preview for the ICs, diodes and LEDs (fabs often need 90° or 180° corrections). U5's rotation in particular hasn't been checked against JLCPCB's footprint. The MPNs in the BOM are examples; any part with the same value, voltage and package works.
-3. J1–J4 and J7 are through-hole and aren't in the released BOM or CPL, so solder them by hand. Their parts are B2B-XH-A (J2), two Phoenix 1729128 terminals (J1, J3), a 1×6 2.54 mm header (J4) and B2B-PH-K-S (J7). U4's eight thermal vias sit outside the exposed-pad paste and mask openings.
+2. For assembly, upload `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv`. Check the rotation preview for the ICs, diodes and LEDs (fabs often need 90° or 180° corrections). The MPNs in the BOM are examples; any part with the same value, voltage and package works.
+3. J1–J4 are through-hole and aren't in the released BOM or CPL, so solder them by hand. Their parts are B2B-XH-A (J2), two Phoenix 1729128 terminals (J1, J3) and a 1×6 2.54 mm header (J4). U4 uses KiCad's `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` footprint, whose thermal vias are inside the exposed pad, so check that joint (test plan step 0.4).
 
 ## Bring-up (do it in this order)
-The full step-by-step checklist, with expected values, pass ranges, safety notes and a results sheet, is in **[docs/TEST_PLAN.md](docs/TEST_PLAN.md)**. The short version:
+The full step-by-step checklist, with expected values, pass ranges, safety notes and a results sheet, is in **[TEST_PLAN.md](../docs/TEST_PLAN.md)**. The short version:
 
 1. **Without a battery**, power J2 from a bench supply set to **7.4 V with a 200 mA current limit**. You should see 5.0 V on J3 and the blue LED on. Lower the supply: the output should switch off at about 6.0 V and come back at about 6.55 V.
 2. Run the Arduino sketch. It should find the gauge at `0x36`, and the per-cell voltage it reports should be half the supply voltage.
-3. Run the charger bench tests with a dummy battery load on J2 and a temporary 10 kΩ bench resistor on J7. Verify 8.15 V nominal CV regulation and confirm that opening or shorting J7 stops charging.
-4. Test a BMS-protected pack with its actual NTC attached and connected to J7, then test the real panel.
+3. Run the charger bench tests with a dummy battery load on J2. Verify 8.15 V nominal CV regulation (8.00–8.30 V).
+4. Test a BMS-protected pack at room temperature, then test the real panel.
 
 ## Firmware
 Install the **Solar2S** library from `firmware/Solar2S` (Arduino IDE: *Add .ZIP Library*, or copy into PlatformIO's `lib/`), open *Examples → Solar2S → BasicReadings* and set `cfg.cellCapacity_mAh` to the capacity of **one** cell. The library configures the gauge after any power loss, keeps its learned battery data in ESP32 flash, and covers alerts, deep-sleep wake and a Wi-Fi dashboard.
@@ -78,10 +79,12 @@ The I²C pull-ups go to 3.3 V. That works directly with 3.3 V boards (ESP32, RP2
 * **Different charge current?** R1 = 0.2 V / I. Keep it ≤ 2.5 A with the parts as listed.
 * **Load sharing**: the 5 V load runs straight off the battery node. A load drawing more than about 150 mA from the battery node can prevent charge termination while the sun is out.
 * **The J4 header's 5 V pin** uses a thin trace (fine for ~1 A, e.g. powering a microcontroller). Take the full 2 A from J3.
-* **Layer checks:** KiCad 10 reports zero ERC and PCB DRC violations and zero unconnected pads. The separate schematic parity check compares schematic names such as `/VBAT` with PCB names such as `VBAT`. All connected pins match after removing the leading slash. The routing vias are tented, the bottom silkscreen text is mirrored, and each M3 mounting hole has a copper keepout.
+* **No battery temperature cut-off:** R7 is a fixed 10 kΩ on the CN3722 TEMP pin. That is the datasheet's connection when temperature sensing isn't used: it reads like a 10 kΩ NTC at 25 °C, so the charger always sees a normal temperature. Don't charge a pack that is below 0 °C or above 45 °C (or the pack's own limits).
+* **3.3 V budget:** the MCP1703 (U3) is rated 250 mA, but in its SOT-23 package with up to 8.3 V in, heat limits it to about 50 mA. The gauge and the INA226 use about 1 mA, so keep Qwiic devices on J5/J6 to roughly 45 mA in total.
+* **Layer checks:** KiCad 10 reports zero schematic ERC errors, zero PCB DRC rule violations and zero unconnected pads. The warnings that remain are library notes, not design errors. KiCad 10's library no longer has `Package_SO:VSSOP-10_3x3mm_P0.5mm`, U5's footprint on the released board, and the other footprints differ in minor details from the current library copies. The separate schematic parity check compares schematic names such as `/VBAT` with PCB names such as `VBAT`. All connected pins match after removing the leading slash. The routing vias are tented, the bottom silkscreen text is mirrored, and each M3 mounting hole has a copper keepout.
 
 ## Independent review (kicad-happy v3.0.2)
-The reports in `build/kicad_happy/` are the 29 November 2026 baseline for the revision before the J7, R1 and U4 changes. See `build/drc.rpt` for the current PCB's KiCad checks.
+The reports in `build/kicad_happy/` are from 29 November 2026 and cover the layout that was released. Since then the zones have been refilled with KiCad 10.0.7, which is how the order's Gerbers were made, and one silkscreen label was edited. See `build/drc.rpt` for the current KiCad checks.
 
 An earlier run's findings led to these fixes, which carried over: no vias in or touching pads (GND escapes and one signal via were wicking risks), smaller switch-node copper for both regulators, traces that end ≥ 0.5 mm inside power pours instead of on their edge, fiducials, and a 0.4 mm +5 V feed to the header.
 
@@ -97,7 +100,7 @@ The baseline report had zero PCB errors and these warnings:
 ## JLCPCB parts & stock (checked 29 Nov 2026)
 Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows live LCSC stock and price for every line and flags anything short. JLCPCB's assembly stock is separate but usually close; its BOM tool has the final word.
 
-Every line of the BOM has an **LCSC Part #**, so JLCPCB's BOM tool matches each line directly. If you substitute a part, pick X7R/X5R with the listed voltage, and 0.1 % for R2, R3 and R11–R13.
+Every line of the BOM has an **LCSC Part #**, so JLCPCB's BOM tool matches each line directly. If you substitute a part, pick X7R/X5R with the listed voltage, and 0.1 % for R2 and R11–R13.
 
 | Part | LCSC # | Stock seen | Note |
 |---|---|---|---|
@@ -117,14 +120,13 @@ Every line of the BOM has an **LCSC Part #**, so JLCPCB's BOM tool matches each 
 | GRM32ER71H106KA12L (C1, C2, C15, C16) | C77102 | ~19,700 | |
 | GRM31CR61H106KA12L (C5, C6) | C77092 | ~40,000 | |
 | CL32A226KAJNNNE (C20–C22, C25) | C52306 | ~37,000 | |
-| RT0603BRD07237KL / RT0603BRD07100KL 0.1 % (R2, R3) | C861242 / C122538 | Verify both at order time | charge-voltage divider |
+| RT0603BRD0724K9L 24.9 kΩ 0.1 % (R2) / RS-03K1052FT 10.5 kΩ 1 % (R3) | C136967 / C321674 | Verify both at order time | charge-voltage divider |
 | B2B-XH-A (J2) | C158012 | ~456,000 | |
 | SM04B-SRSS-TB (J5, J6) | C160404 | ~21,000 | |
-| B2B-PH-K-S (J7) | C131337 | Verify at order time | through-hole pack NTC connector |
 | Phoenix 1729128 (J1, J3) | C7509570 | ~5,100 | through-hole screw terminal (genuine Phoenix; C91153 is a second listing of the same part) |
 | XFCN PZ254V-11-06P (J4) | C492405 | ~85,800 | through-hole 1x6 2.54 mm header |
 
-JLCPCB's BOM tool shows live assembly stock. J1–J4 and J7 have LCSC part numbers in `design.py` and the generated `fab/BOM.csv`, in case a later order adds through-hole assembly.
+JLCPCB's BOM tool shows live assembly stock. J1–J4 have LCSC part numbers in `design.py` and the generated `fab/BOM.csv`, in case a later order adds through-hole assembly.
 
 ### Seeed Fusion PCBA
 
@@ -155,7 +157,7 @@ Substitutes are listed in `EQUIVALENTS` near the top of `digikey_lookup.py`. The
 
 ## Datasheets
 
-PDFs for every part are saved in [`docs/datasheets/`](docs/datasheets/README.md): `lcsc/` holds the parts JLCPCB places and `digikey/` holds the parts on a DigiKey order. Run `python3 scripts/fetch_datasheets.py` to refresh them.
+PDFs for every part are saved in [`docs/datasheets/`](../docs/datasheets/README.md) at the repository root: `lcsc/` holds the parts JLCPCB places and `digikey/` holds the parts on a DigiKey order. Run `python3 scripts/fetch_datasheets.py` to refresh them.
 
 | Part | Used for | Datasheet | Checked against datasheet? |
 |---|---|---|---|
@@ -176,16 +178,16 @@ Use these review rules on low-voltage boards. Derive the numeric limits for each
 |---|---|
 | Trace geometry | Use 0.20 mm for ordinary signals. The DRC floor is 0.15 mm for fine-pitch escapes. Routed `+5V` segments need at least 0.40 mm. Assess the main power paths and their returns for current, temperature rise, and voltage drop. |
 | Fabrication geometry | The project uses 0.20 mm default copper clearance, 0.50 mm minimum copper-to-edge clearance, and 0.25 mm minimum hole-to-hole spacing. Routing vias need at least a 0.60 mm diameter, a 0.30 mm drill, and a 0.15 mm annular ring. |
-| Via and stencil separation | Keep routing-via drill edges at least 0.15 mm from SMD copper, including on the same net. Review package thermal holes against the actual paste and mask layers. For U4, keep the holes outside both openings. |
-| Switching and sensing | Keep `CHG_SW` and `BUCK_SW` on front copper with no routing vias. Use dedicated `CHG_*_SENSE` traces without pours and connect them to R1 at its resistor lands. |
+| Via and stencil separation | Keep routing-via drill edges at least 0.15 mm from SMD copper, including on the same net. Review package thermal holes against the actual paste and mask layers. On the released board, U4's footprint puts its thermal vias inside the exposed pad; the next revision should move them outside the paste and mask openings. |
+| Switching and sensing | Keep `CHG_SW` and `BUCK_SW` on front copper with no routing vias. On the released board, the CN3722's CSP and BAT sense lines join the `CHG_CSP` and `VBAT` pours near R1 rather than R1's lands. The next revision should use Kelvin traces to the resistor lands. |
 
 ### Engineering review before release
 
-1. **Set the electrical limits.** Record input transients, load current, ambient temperature, and fault behavior. Check worst-case voltages and currents using component tolerances, temperature, and DC bias. For a battery charger, verify the pack's limits and test both open and shorted temperature-sensor faults.
+1. **Set the electrical limits.** Record input transients, load current, ambient temperature, and fault behavior. Check worst-case voltages and currents using component tolerances, temperature, and DC bias. For a battery charger, verify the pack's voltage, current and temperature limits, and test the temperature-sensor fault behavior wherever a sensor is fitted.
 2. **Verify every part.** Compare the exact MPN's pinout, land pattern, exposed pad, polarity, and connector mating orientation with the schematic and PCB. Review each substitute and any footprint or BOM change against the same requirements.
 3. **Review the current loops and measurement paths.** Place bypass capacitors at their pins, minimize switching-loop area, keep return paths continuous, and take Kelvin measurements at the shunt pads. Check copper bottlenecks at pad entries, thermal spokes, and layer transitions. Review heat dissipation at sustained load and the intended enclosure temperature.
 4. **Review the actual fabrication exports.** Inspect copper, mask, paste, drill files, board outline, and mechanical keepouts. Reconcile BOM and placement references, then check pin 1, polarity, and rotation in the assembler's preview.
-5. **Verify before bench bring-up.** Run ERC, refill the copper zones, run DRC, and reconcile schematic nets with the routed pads. Resolve errors and investigate each warning before release. Follow the [bench test plan](docs/TEST_PLAN.md) with current-limited supplies and dummy loads before connecting a real pack.
+5. **Verify before bench bring-up.** Run ERC, refill the copper zones, run DRC, and reconcile schematic nets with the routed pads. Resolve errors and investigate each warning before release. Follow the [bench test plan](../docs/TEST_PLAN.md) with current-limited supplies and dummy loads before connecting a real pack.
 
 From the repository root, run the release checks with KiCad 10. The `--refill-zones` check refreshes pours for DRC without saving them to the board.
 
@@ -195,4 +197,6 @@ kicad-cli pcb drc --refill-zones --exit-code-violations solar_2s_pcb/solar_2s.ki
 ```
 
 ## Changing the design
-Everything is generated from **`scripts/design.py`** (parts, values and every connection, with the design equations in its header). After editing it, run `./build_all.sh` and then `python3 scripts/export_fab.py`. That writes the Gerbers, `fab/BOM.csv`, `fab/CPL.csv` (with JLCPCB rotation and origin corrections for each LCSC part) and the Seeed CPL zip. It doesn't overwrite the released `solar-2s-8147-*` files. A part that isn't in `JLC_CORRECTIONS` in `export_fab.py` is assumed to need no correction, so check any new part's rotation. The scripts regenerate the schematic, check it against design.py, place and route the PCB with the included grid router, pour ground, and run DRC. You can also just edit the `.kicad_sch` / `.kicad_pcb` in KiCad by hand like any other project. If you do, stop using the scripts, or they'll overwrite your edits.
+**The released board:** `solar_2s.kicad_pcb` is the layout that was ordered. Don't run `./build_all.sh` to reproduce it: the scripts place and route a fresh board, and KiCad 10's library no longer has U5's `VSSOP-10_3x3mm_P0.5mm` footprint, so the result won't match order 8147. To confirm that the board file still matches the order, run `python3 scripts/check_release.py` (needs `kicad-cli` on PATH). It re-exports the Gerbers and drills and compares them geometrically with `fab/solar_2s_gerbers.zip`. It also checks `fab/solar-2s-8147-BOM.csv` against `design.py` and `fab/solar-2s-8147-CPL.csv` against the board positions. Use the scripts for the next revision.
+
+Everything is generated from **`scripts/design.py`** (parts, values and every connection, with the design equations in its header). After editing it, run `./build_all.sh` and then `python3 scripts/export_fab.py`. That writes the Gerbers, `fab/BOM.csv`, `fab/CPL.csv` (with JLCPCB rotation and origin corrections for each LCSC part) and the Seeed CPL zip. It doesn't overwrite the released `solar-2s-8147-*` files, but it does overwrite the released `fab/solar_2s_gerbers.zip`, so keep a copy (or use `--no-gerbers`). A part that isn't in `JLC_CORRECTIONS` in `export_fab.py` is assumed to need no correction, so check any new part's rotation. The scripts regenerate the schematic, check it against design.py, place and route the PCB with the included grid router, pour ground, and run DRC. You can also just edit the `.kicad_sch` / `.kicad_pcb` in KiCad by hand like any other project. If you do, stop using the scripts, or they'll overwrite your edits.

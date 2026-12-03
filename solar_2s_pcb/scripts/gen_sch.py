@@ -105,7 +105,7 @@ def snap(v, g=2.54):
 BLOCKS = [
     ("1. SOLAR CHARGER (CN3722) + INA226 SOLAR MONITOR",
      (12.7, 25.4), ["U1", "Q1", "U5", "R1", "R22", "C24", "D6", "D1", "D2", "L1", "C1", "C2", "C3", "C4", "C5", "C6",
-                    "R2", "R3", "C7", "R4", "R5", "C8", "R6", "C9", "C10",
+                    "R2", "R3", "C7", "R4", "R5", "C8", "R6", "C9", "C10", "R7",
                     "R8", "D3", "R9", "D4"]),
     ("2. FUEL GAUGE  (MAX17261, I2C 0x36)  +  3.3 V LDO",
      (215.9, 25.4), ["U2", "U3", "R10", "F1", "R11", "R12", "R13", "C11", "C12",
@@ -114,7 +114,7 @@ BLOCKS = [
      (12.7, 160.02), ["U4", "L2", "C15", "C16", "C17", "R17", "R18", "C18", "C19",
                       "R19", "R20", "C20", "C21", "C22", "C25", "C23", "R21", "D5"]),
     ("4. CONNECTORS & MOUNTING",
-     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "H1", "H2", "H3", "H4"]),
+     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "H1", "H2", "H3", "H4"]),
 ]
 TWO_TERMINAL_ROT = {"Device:R": 90, "Device:C": 90, "Device:L": 90, "Device:Fuse": 90}
 
@@ -203,7 +203,7 @@ def build():
             continue
         if "J1" in refs:
             for x, positions in ((241.3, (("J1", 175.26), ("J2", 193.04), ("J3", 210.82), ("J4", 228.6))),
-                                 (302.26, (("J5", 175.26), ("J6", 195.58), ("J7", 215.9))),
+                                 (302.26, (("J5", 175.26), ("J6", 195.58))),
                                  (365.76, (("H1", 175.26), ("H2", 185.42), ("H3", 195.58), ("H4", 205.74)))):
                 for ref, y in positions:
                     place(by_ref[ref], x, y, 0)
@@ -259,11 +259,11 @@ def build():
     notes = [
         "DESIGN NOTES",
         "- Battery must be a 2S Li-ion pack WITH its own protection BMS (over-charge / over-discharge / short).",
-        "- Charge CV is 8.15 V nominal, 8.31 V calculated maximum.  Charge current 1.54 A = 0.2 V / R1.",
-        "- J7 needs a pack-mounted 10k NTC at 25 C.  An open or shorted sensor inhibits charging.",
+        "- Charge CV is 8.15 V nominal, 8.30 V calculated maximum.  Charge current 1.54 A = 0.2 V / R1.",
+        "- R7 (fixed 10k) holds TEMP at the 25 C point: this revision has no battery temperature cut-off.",
         "- 5 V buck turns OFF below 6.02 V and back ON above 6.55 V (R17/R18 on EN).",
         "- MAX17261 needs a one-time init from the host after power-up (see firmware/). I2C pull-ups go to 3.3 V.",
-        "- R1 sense pins 3 and 4 join the power pads at the resistor lands on the PCB.",
+        "- R10 Kelvin sense: U2 pin 9 (CSPL) to BATN side, U2 pin 7 (CSN) to GND side of R10.",
     ]
     for i, n in enumerate(notes):
         items.append(f'  (text "{n}" (at 15.24 {245 + i * 3.05} 0)\n'
@@ -274,7 +274,7 @@ def build():
            f'  (uuid {ROOT_UUID})',
            '  (paper "A3")',
            '  (title_block (title "Solar 2S Li-ion Charger + Fuel Gauge + 5V/2A")'
-           f' (date "{today}") (rev "1.1") (comment 1 "Generated from scripts/design.py"))',
+           f' (date "{today}") (rev "1.0") (comment 1 "Generated from scripts/design.py"))',
            '  (lib_symbols']
     for lid in lib_ids:
         out.append("    " + sym_txt[lid].expandtabs(2).replace("\n", "\n    "))

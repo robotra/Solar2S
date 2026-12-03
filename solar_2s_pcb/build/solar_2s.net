@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\johnf\\OneDrive\\Apps\\Projects\\Embedded & Gadgets\\Solar2S\\solar_2s_pcb\\solar_2s.kicad_sch")
-		(date "2026-12-03T07:46:48")
+		(date "2026-12-03T16:10:08")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "Solar 2S Li-ion Charger + Fuel Gauge + 5V/2A")
 				(company)
-				(rev "1.1")
+				(rev "1.0")
 				(date "2026-12-03")
 				(source "solar_2s.kicad_sch")
 				(comment
@@ -111,7 +111,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ad1fce4c-0e8c-48b5-adf3-7a4bd31d872c")
+			(tstamps "c4443972-ed0b-45fd-b330-8bd047910bb0")
 			(units
 				(unit
 					(name "A")
@@ -183,7 +183,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d7831682-969e-44c8-8d13-28aed1996e9a")
+			(tstamps "49fcfa51-0ff6-4234-a56d-7f9d09996676")
 			(units
 				(unit
 					(name "A")
@@ -255,7 +255,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d5bb100c-94a1-43b0-b1ec-f26f2462bcde")
+			(tstamps "2222697b-36ce-4f33-ab38-4b416542ae99")
 			(units
 				(unit
 					(name "A")
@@ -327,7 +327,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0f8e49f9-dd16-4c77-8310-3644b911b61a")
+			(tstamps "6769e82e-fad9-40ef-977f-96bedcbdd58d")
 			(units
 				(unit
 					(name "A")
@@ -399,7 +399,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ba09b3cf-25b6-4851-a162-b98299e883ee")
+			(tstamps "d023d1d7-c51b-4e96-9f6b-131c8a52e932")
 			(units
 				(unit
 					(name "A")
@@ -471,7 +471,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2ea74676-e612-48bc-aeb3-1ce51bce0257")
+			(tstamps "43bff745-3a0c-4d5f-b6d5-77ccfe2600b2")
 			(units
 				(unit
 					(name "A")
@@ -543,7 +543,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1f9c33d1-6c03-41a2-b594-3807bcf39e8f")
+			(tstamps "f986d2a0-5fb2-4526-9dae-e317fef29ae5")
 			(units
 				(unit
 					(name "A")
@@ -615,7 +615,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "029ea4cb-d9fb-41cb-bb10-8bbf058ea0e1")
+			(tstamps "b2b113ce-240f-4165-9197-c69cb0f31a59")
 			(units
 				(unit
 					(name "A")
@@ -632,7 +632,7 @@
 		)
 		(comp
 			(ref "C9")
-			(value "220nF")
+			(value "220nF 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Loop compensation 2")
 			(fields
@@ -687,7 +687,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a413f7f4-3688-47b8-a34d-fa77c652bd12")
+			(tstamps "d7afa31e-578e-4586-9812-a82ed711d6cf")
 			(units
 				(unit
 					(name "A")
@@ -704,7 +704,7 @@
 		)
 		(comp
 			(ref "C10")
-			(value "100nF")
+			(value "100nF 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Loop compensation 3")
 			(fields
@@ -759,7 +759,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "eeae7967-6f27-429b-8753-97118725d97a")
+			(tstamps "5f9885fe-b84a-4599-8c64-097947c0209a")
 			(units
 				(unit
 					(name "A")
@@ -831,7 +831,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "dcfbac1d-6fc0-4a4f-bb6c-0cbab95bebd1")
+			(tstamps "a43c9a72-3639-4204-af08-18b4f6bd0a9c")
 			(units
 				(unit
 					(name "A")
@@ -848,7 +848,7 @@
 		)
 		(comp
 			(ref "C12")
-			(value "1uF")
+			(value "1uF 25V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Gauge BATT-pin bypass")
 			(fields
@@ -903,7 +903,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "500a9cd8-e864-4fdb-bf10-61ecc17f688d")
+			(tstamps "9643f537-fb96-41e8-89d1-3084b14262cb")
 			(units
 				(unit
 					(name "A")
@@ -975,7 +975,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ebf09d2c-a719-4e0f-90f6-fb22fefbba99")
+			(tstamps "34af48bd-4504-4d2a-b7a7-58f2c2344478")
 			(units
 				(unit
 					(name "A")
@@ -992,7 +992,7 @@
 		)
 		(comp
 			(ref "C14")
-			(value "1uF")
+			(value "1uF 25V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "LDO output")
 			(fields
@@ -1047,7 +1047,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9d2868ef-5bfd-4165-b2ec-6cd50a5fb6ad")
+			(tstamps "5a1e9129-f021-4a35-8fe0-c48e83b81358")
 			(units
 				(unit
 					(name "A")
@@ -1119,7 +1119,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d2841fdf-facd-4502-8c4a-4b4db7e6122a")
+			(tstamps "78d1a580-51aa-4fa0-8c8f-a807a406dad7")
 			(units
 				(unit
 					(name "A")
@@ -1191,7 +1191,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a245019c-d407-4264-b69f-2ccc92d869ef")
+			(tstamps "8ee736be-42df-439d-9862-402a4dc2b864")
 			(units
 				(unit
 					(name "A")
@@ -1263,7 +1263,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "f5c7d61e-456e-40cf-8dbf-f962c9e8165e")
+			(tstamps "256b117e-c7e8-41e8-adde-f27aa34514eb")
 			(units
 				(unit
 					(name "A")
@@ -1280,7 +1280,7 @@
 		)
 		(comp
 			(ref "C18")
-			(value "100nF")
+			(value "100nF 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Bootstrap")
 			(fields
@@ -1335,7 +1335,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5eaafdd0-fa25-4fa4-b065-ad96085ecae0")
+			(tstamps "55983d7a-3ba3-4617-8b9e-a8f2eef6530c")
 			(units
 				(unit
 					(name "A")
@@ -1352,7 +1352,7 @@
 		)
 		(comp
 			(ref "C19")
-			(value "1uF 16V")
+			(value "1uF 25V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Internal LDO bypass")
 			(fields
@@ -1407,7 +1407,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7aa6941b-0f5c-4c91-bf02-c7b6290cb0d1")
+			(tstamps "684f6cae-5452-4cfc-8866-57a45569effa")
 			(units
 				(unit
 					(name "A")
@@ -1479,7 +1479,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8d08f22b-44dc-4b68-8718-24f6bc2e6955")
+			(tstamps "5e35fd0e-332e-40d7-8b0b-b24de379340b")
 			(units
 				(unit
 					(name "A")
@@ -1551,7 +1551,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7cc2c82c-7c59-479a-8ad6-ad82fb8d02e7")
+			(tstamps "822e832b-6204-469a-8d37-fe4ac85c9c49")
 			(units
 				(unit
 					(name "A")
@@ -1623,7 +1623,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ea0a1262-80d0-40f5-8df3-0cd1a1a720ac")
+			(tstamps "24321942-e581-432b-a2c4-95a0a376a043")
 			(units
 				(unit
 					(name "A")
@@ -1640,7 +1640,7 @@
 		)
 		(comp
 			(ref "C23")
-			(value "100nF")
+			(value "100nF 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Output HF bypass")
 			(fields
@@ -1695,7 +1695,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "41f7806e-c030-4f3b-b0e8-bc41906166ce")
+			(tstamps "044824c1-f865-413a-965b-2d94c5cb483c")
 			(units
 				(unit
 					(name "A")
@@ -1712,7 +1712,7 @@
 		)
 		(comp
 			(ref "C24")
-			(value "100nF")
+			(value "100nF 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "INA226 supply bypass")
 			(fields
@@ -1767,7 +1767,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6250b48b-435f-4a0f-aa4c-deb4ba1dfe54")
+			(tstamps "10c0ca8b-ac9a-4a2e-8ccb-7b8223b79dd9")
 			(units
 				(unit
 					(name "A")
@@ -1839,7 +1839,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6daa0402-e508-46aa-a38e-f7b868c330a7")
+			(tstamps "a64c3043-bfcc-4350-a4df-c2b441746a8b")
 			(units
 				(unit
 					(name "A")
@@ -1911,7 +1911,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "4740a3db-8b59-4444-b551-6f824180b193")
+			(tstamps "b0ac5162-70fb-48a8-be26-44c15d6fbe28")
 			(units
 				(unit
 					(name "A")
@@ -1983,7 +1983,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b14fd3af-70e2-48d8-9073-c70813b4e3bd")
+			(tstamps "65e926ab-8900-42d3-b09c-8cae42e3a7ec")
 			(units
 				(unit
 					(name "A")
@@ -2055,7 +2055,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8555f22e-3eca-4acc-9884-587eb29dbe89")
+			(tstamps "e4310aa2-5af2-468f-aa94-b2285ed350f3")
 			(units
 				(unit
 					(name "A")
@@ -2127,7 +2127,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3bcc5a81-645e-4dce-8266-3c9f4e9dc1cc")
+			(tstamps "9f08a6a9-b71b-4579-9cc6-20e779da651e")
 			(units
 				(unit
 					(name "A")
@@ -2199,7 +2199,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b6bf529b-695e-41bd-9e3e-b28e60f3a7eb")
+			(tstamps "50f0142f-73c7-4ebd-a185-97fd1eb1dda1")
 			(units
 				(unit
 					(name "A")
@@ -2271,7 +2271,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8e9b515d-6b45-425e-a648-0614dfbda741")
+			(tstamps "069ec664-0296-4517-be7f-07aa38ec4f3c")
 			(units
 				(unit
 					(name "A")
@@ -2343,7 +2343,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2068c73f-e93e-4da1-b7c8-402886e65172")
+			(tstamps "67fa7eaf-c96d-4c09-aae9-dfe8dd6d0e02")
 			(units
 				(unit
 					(name "A")
@@ -2400,7 +2400,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "00b7c625-4584-4831-a2b9-d8a718e9ddd9")
+			(tstamps "e71ffabe-01f3-4734-b06d-41b7da7120ed")
 			(units
 				(unit
 					(name "A")
@@ -2450,7 +2450,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2754073a-1af0-4a9f-b4fa-b24552164d4a")
+			(tstamps "82795505-f53e-4704-9ca4-f76dc60af256")
 			(units
 				(unit
 					(name "A")
@@ -2500,7 +2500,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "fd859769-0221-47e5-b57a-f0bbdb998da1")
+			(tstamps "f6273d85-82e1-4be6-b19e-3936dfad78b6")
 			(units
 				(unit
 					(name "A")
@@ -2550,7 +2550,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "da2ea0b3-3419-427f-a2c1-2446be8adbe5")
+			(tstamps "91dd83df-047a-4665-aecf-87209c662d2c")
 			(units
 				(unit
 					(name "A")
@@ -2615,7 +2615,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d158e149-f587-4a8b-bbd8-8cdbdebcf021")
+			(tstamps "2755c36c-f0bd-43ff-9d46-cf77081f44b1")
 			(units
 				(unit
 					(name "A")
@@ -2687,7 +2687,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c7c4dc7d-a303-4b1b-9555-293804bb4fee")
+			(tstamps "875541a2-7880-4c52-a32c-5f47aced9cc4")
 			(units
 				(unit
 					(name "A")
@@ -2759,7 +2759,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "38bd5548-9112-4391-ab2c-f6aaf3bca13a")
+			(tstamps "30fa5e38-5fc3-4ba6-95d1-9aedb89e0ed1")
 			(units
 				(unit
 					(name "A")
@@ -2831,7 +2831,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8b88076b-fe55-46e9-bbdf-13027fbfe2e6")
+			(tstamps "f3dcdfec-8ea7-48bd-807b-dadd89d72dfc")
 			(units
 				(unit
 					(name "A")
@@ -2915,7 +2915,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e4e73417-5721-416a-98ad-fd3ddcab3e47")
+			(tstamps "f407dd86-d831-4b65-9382-b9977433090a")
 			(units
 				(unit
 					(name "A")
@@ -2993,7 +2993,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "20eeed7c-d019-4ce1-bc32-f3aadcbec4a4")
+			(tstamps "0fceb32e-60f9-4aee-ba92-9a7e82a7cac3")
 			(units
 				(unit
 					(name "A")
@@ -3009,78 +3009,6 @@
 						)
 						(pin
 							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "J7")
-			(value "PACK_NTC")
-			(footprint "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
-			(description "Pack-mounted 10k NTC at 25 C, JST PH (XH battery plug does not fit)")
-			(fields
-				(field
-					(name "MPN") "JST B2B-PH-K-S(LF)(SN)")
-				(field
-					(name "LCSC") "C131337")
-				(field
-					(name "DigiKey") "455-1704-ND")
-				(field
-					(name "Footprint") "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Pack-mounted 10k NTC at 25 C, JST PH (XH battery plug does not fit)")
-			)
-			(libsource
-				(lib "Connector_Generic")
-				(part "Conn_01x02")
-				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			)
-			(property
-				(name "MPN")
-				(value "JST B2B-PH-K-S(LF)(SN)")
-			)
-			(property
-				(name "LCSC")
-				(value "C131337")
-			)
-			(property
-				(name "DigiKey")
-				(value "455-1704-ND")
-			)
-			(property
-				(name "Sheetname")
-				(value "solar_2s")
-			)
-			(property
-				(name "Sheetfile")
-				(value "solar_2s.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "c0ba6d19-41d8-4ded-a2e5-76821504bb40")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
 						)
 					)
 				)
@@ -3143,7 +3071,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5dd09a48-f82b-4acb-b2d4-fd12582449bd")
+			(tstamps "c66a5656-7d91-4492-b4ef-d85e0895e8f7")
 			(units
 				(unit
 					(name "A")
@@ -3215,7 +3143,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d961f4d1-6b66-46f6-8611-5608b990eea9")
+			(tstamps "bf8bdb79-c60c-4817-8ac2-520c1d066ea5")
 			(units
 				(unit
 					(name "A")
@@ -3279,7 +3207,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "39ab2ccf-8006-413f-a523-b55e015920b3")
+			(tstamps "a66e556a-214c-4d2e-b83a-259d12d7036e")
 			(units
 				(unit
 					(name "A")
@@ -3315,8 +3243,8 @@
 		(comp
 			(ref "R1")
 			(value "0.13R 1W")
-			(footprint "solar2s:R_2512_Kelvin")
-			(description "Charge-current shunt (1.54 A), Kelvin takeoffs at the lands")
+			(footprint "Resistor_SMD:R_2512_6332Metric")
+			(description "Charge-current sense (1.54 A)")
 			(fields
 				(field
 					(name "MPN") "UNI-ROYAL 25121WF130LT4E")
@@ -3325,17 +3253,17 @@
 				(field
 					(name "DigiKey") "541-10140-1-ND")
 				(field
-					(name "Footprint") "solar2s:R_2512_Kelvin")
+					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Charge-current shunt (1.54 A), Kelvin takeoffs at the lands")
+					(name "Description") "Charge-current sense (1.54 A)")
 			)
 			(libsource
-				(lib "solar2s")
-				(part "Shunt_Kelvin")
-				(description "Two-terminal shunt with isolated PCB sense routes")
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
 			)
 			(property
 				(name "MPN")
@@ -3357,11 +3285,19 @@
 				(name "Sheetfile")
 				(value "solar_2s.kicad_sch")
 			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
 			(sheetpath
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ed841005-410f-4a11-8f2d-21031089f007")
+			(tstamps "eaeaf610-0aa2-4d53-ab4f-276f5957e00e" "70534c75-1d25-49fd-964c-6ad6940eb83a")
 			(units
 				(unit
 					(name "A")
@@ -3370,13 +3306,7 @@
 							(num "1")
 						)
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "2")
-						)
-						(pin
-							(num "4")
 						)
 					)
 				)
@@ -3384,16 +3314,14 @@
 		)
 		(comp
 			(ref "R2")
-			(value "237k 0.1%")
+			(value "24.9k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Charge-voltage divider top (8.15 V nominal)")
 			(fields
 				(field
-					(name "MPN") "YAGEO RT0603BRD07237KL")
+					(name "MPN") "YAGEO RT0603BRD0724K9L")
 				(field
-					(name "LCSC") "C861242")
-				(field
-					(name "DigiKey") "13-RT0603BRD07237KLCT-ND")
+					(name "LCSC") "C136967")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3409,15 +3337,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RT0603BRD07237KL")
+				(value "YAGEO RT0603BRD0724K9L")
 			)
 			(property
 				(name "LCSC")
-				(value "C861242")
-			)
-			(property
-				(name "DigiKey")
-				(value "13-RT0603BRD07237KLCT-ND")
+				(value "C136967")
 			)
 			(property
 				(name "Sheetname")
@@ -3439,7 +3363,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "472c8e58-e4c7-4f95-9ccb-c9076df33755")
+			(tstamps "4c438788-6d53-4153-9e28-47c66662c2e8")
 			(units
 				(unit
 					(name "A")
@@ -3456,23 +3380,21 @@
 		)
 		(comp
 			(ref "R3")
-			(value "100k 0.1%")
+			(value "10.5k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(description "Float-voltage divider bottom")
+			(description "Charge-voltage divider bottom")
 			(fields
 				(field
-					(name "MPN") "YAGEO RT0603BRD07100KL")
+					(name "MPN") "RS-03K1052FT")
 				(field
-					(name "LCSC") "C122538")
-				(field
-					(name "DigiKey") "YAG1235CT-ND")
+					(name "LCSC") "C321674")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Float-voltage divider bottom")
+					(name "Description") "Charge-voltage divider bottom")
 			)
 			(libsource
 				(lib "Device")
@@ -3481,15 +3403,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RT0603BRD07100KL")
+				(value "RS-03K1052FT")
 			)
 			(property
 				(name "LCSC")
-				(value "C122538")
-			)
-			(property
-				(name "DigiKey")
-				(value "YAG1235CT-ND")
+				(value "C321674")
 			)
 			(property
 				(name "Sheetname")
@@ -3511,7 +3429,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "585dd929-d07e-4959-bf47-c47175443a84")
+			(tstamps "9d824a06-df46-4bee-869b-c161b5d3311f")
 			(units
 				(unit
 					(name "A")
@@ -3583,7 +3501,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "47437151-c566-4061-a177-8b7e30c69432")
+			(tstamps "1cadce2d-0e70-4174-91dd-e9f47b40095a")
 			(units
 				(unit
 					(name "A")
@@ -3605,9 +3523,9 @@
 			(description "MPPT divider bottom")
 			(fields
 				(field
-					(name "MPN") "YAGEO RC0603FR-0710KL")
+					(name "MPN") "UNI-ROYAL 0603WAF1002T5E")
 				(field
-					(name "LCSC") "C98220")
+					(name "LCSC") "C25804")
 				(field
 					(name "DigiKey") "311-10.0KHRCT-ND")
 				(field
@@ -3625,11 +3543,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RC0603FR-0710KL")
+				(value "UNI-ROYAL 0603WAF1002T5E")
 			)
 			(property
 				(name "LCSC")
-				(value "C98220")
+				(value "C25804")
 			)
 			(property
 				(name "DigiKey")
@@ -3655,7 +3573,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b9a4c095-d40f-44c5-8ca6-7e10de66d79f")
+			(tstamps "150a367a-6526-4040-877b-57d1422fc581")
 			(units
 				(unit
 					(name "A")
@@ -3727,7 +3645,79 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "05fb5474-5eff-474f-b00d-09675967e47b")
+			(tstamps "5faa05e2-d29e-41ef-b850-30dd617530a8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(description "TEMP pin: fixed 10k (reads as 25 C; no battery temperature sensing on this revision)")
+			(fields
+				(field
+					(name "MPN") "UNI-ROYAL 0603WAF1002T5E")
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "DigiKey") "311-10.0KHRCT-ND")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "TEMP pin: fixed 10k (reads as 25 C; no battery temperature sensing on this revision)")
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "UNI-ROYAL 0603WAF1002T5E")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "DigiKey")
+				(value "311-10.0KHRCT-ND")
+			)
+			(property
+				(name "Sheetname")
+				(value "solar_2s")
+			)
+			(property
+				(name "Sheetfile")
+				(value "solar_2s.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2bda971c-9571-4d83-b3d0-eeb6ee70b710")
 			(units
 				(unit
 					(name "A")
@@ -3744,14 +3734,14 @@
 		)
 		(comp
 			(ref "R8")
-			(value "10k")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "CHARGING LED resistor (~2 mA, <= 40 mW at 22 V)")
 			(fields
 				(field
-					(name "MPN") "YAGEO RC0603FR-0710KL")
+					(name "MPN") "UNI-ROYAL 0603WAF1002T5E")
 				(field
-					(name "LCSC") "C98220")
+					(name "LCSC") "C25804")
 				(field
 					(name "DigiKey") "311-10.0KHRCT-ND")
 				(field
@@ -3769,11 +3759,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RC0603FR-0710KL")
+				(value "UNI-ROYAL 0603WAF1002T5E")
 			)
 			(property
 				(name "LCSC")
-				(value "C98220")
+				(value "C25804")
 			)
 			(property
 				(name "DigiKey")
@@ -3799,7 +3789,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3c7e626c-3dc5-4848-859d-0ee24a658ef1")
+			(tstamps "0d2c2e0f-8087-469c-b63b-3aa9ad76f685")
 			(units
 				(unit
 					(name "A")
@@ -3816,14 +3806,14 @@
 		)
 		(comp
 			(ref "R9")
-			(value "10k")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "DONE LED resistor (~2 mA, <= 40 mW at 22 V)")
 			(fields
 				(field
-					(name "MPN") "YAGEO RC0603FR-0710KL")
+					(name "MPN") "UNI-ROYAL 0603WAF1002T5E")
 				(field
-					(name "LCSC") "C98220")
+					(name "LCSC") "C25804")
 				(field
 					(name "DigiKey") "311-10.0KHRCT-ND")
 				(field
@@ -3841,11 +3831,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RC0603FR-0710KL")
+				(value "UNI-ROYAL 0603WAF1002T5E")
 			)
 			(property
 				(name "LCSC")
-				(value "C98220")
+				(value "C25804")
 			)
 			(property
 				(name "DigiKey")
@@ -3871,7 +3861,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b88dc846-fe3f-483c-b73c-23abd6ad7f2c")
+			(tstamps "04d0995e-4684-4eda-b56f-5114ea4eb26d")
 			(units
 				(unit
 					(name "A")
@@ -3943,7 +3933,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ca64d50b-c436-4cee-82d7-bc0ec363a73a")
+			(tstamps "8a827af3-3420-4ed7-9386-3181ec64c8aa")
 			(units
 				(unit
 					(name "A")
@@ -4015,7 +4005,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "564df4bf-7657-4048-a42b-8673c9f45d75")
+			(tstamps "66429a07-f0dc-47d9-9d19-94c08e49c785")
 			(units
 				(unit
 					(name "A")
@@ -4087,7 +4077,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "89eb838e-b1d8-4e4c-b75a-1406bdcda0fc")
+			(tstamps "c86ba540-2333-4b87-9b29-bca664ac29cb")
 			(units
 				(unit
 					(name "A")
@@ -4159,7 +4149,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9e05d9a5-cfa9-4bae-b3bb-09e337b5dd3f")
+			(tstamps "82af5764-7449-45bd-b77d-43bb65cb310c")
 			(units
 				(unit
 					(name "A")
@@ -4231,7 +4221,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e7f1aef0-a657-42cb-adcc-a2bfad3b6385")
+			(tstamps "91456cd2-50df-42dd-98d2-770a40ca0e4a")
 			(units
 				(unit
 					(name "A")
@@ -4303,7 +4293,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "64056d30-907b-4e73-8fe7-24c93c750910")
+			(tstamps "2c6d9c7f-123f-4b8c-85ff-0912f4b41556")
 			(units
 				(unit
 					(name "A")
@@ -4320,14 +4310,14 @@
 		)
 		(comp
 			(ref "R16")
-			(value "10k")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "ALERT pull-up")
 			(fields
 				(field
-					(name "MPN") "YAGEO RC0603FR-0710KL")
+					(name "MPN") "UNI-ROYAL 0603WAF1002T5E")
 				(field
-					(name "LCSC") "C98220")
+					(name "LCSC") "C25804")
 				(field
 					(name "DigiKey") "311-10.0KHRCT-ND")
 				(field
@@ -4345,11 +4335,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "YAGEO RC0603FR-0710KL")
+				(value "UNI-ROYAL 0603WAF1002T5E")
 			)
 			(property
 				(name "LCSC")
-				(value "C98220")
+				(value "C25804")
 			)
 			(property
 				(name "DigiKey")
@@ -4375,7 +4365,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c0c3a816-ad94-4065-9253-d65ddfbfaf43")
+			(tstamps "977cdd33-a9f8-4402-9f1c-ba81d8b1630b")
 			(units
 				(unit
 					(name "A")
@@ -4447,7 +4437,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "986e8d07-1125-402c-a293-417761ad1ada")
+			(tstamps "2f627315-dae0-4b61-83de-6886749e2fa5")
 			(units
 				(unit
 					(name "A")
@@ -4519,7 +4509,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6aaf3746-dafd-4d16-b9b9-e387d8020454")
+			(tstamps "112d58b9-4d71-4d8b-8643-5a399958b26c")
 			(units
 				(unit
 					(name "A")
@@ -4591,7 +4581,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0dc2e19e-af2b-4b57-855f-6c0c4ac9fc47")
+			(tstamps "3846bd92-69fd-4b13-adf2-6177d382f87c")
 			(units
 				(unit
 					(name "A")
@@ -4663,7 +4653,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "aa1f74ce-21e2-4917-a90d-25742be33494")
+			(tstamps "9348b48b-36b1-4e5b-a601-cdcd6c713550")
 			(units
 				(unit
 					(name "A")
@@ -4735,7 +4725,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "60b43c63-e171-4485-aa4c-058953674d06")
+			(tstamps "e9ae74c2-fe95-469c-9ac4-f68468e88eb1")
 			(units
 				(unit
 					(name "A")
@@ -4807,7 +4797,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "fa68b276-f56d-434a-bc9d-8ae8777be5ab")
+			(tstamps "f6e2cc59-c12e-469c-a443-9a6e84ad7420")
 			(units
 				(unit
 					(name "A")
@@ -4865,7 +4855,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a359f97c-d3b0-46f5-85b4-d07802bf34cf")
+			(tstamps "0f92a37e-759d-4ecb-97c0-0947994d8309")
 			(units
 				(unit
 					(name "A")
@@ -4979,7 +4969,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d17641bc-ea1c-44b4-b006-035c09923c84")
+			(tstamps "f811b65b-4394-4275-bc6e-ff8f6ec88eff")
 			(units
 				(unit
 					(name "A")
@@ -5090,7 +5080,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c91aa325-8cac-420c-866c-30432e7fa7ad")
+			(tstamps "1b8ccd6b-1f37-4409-b460-350ba3fc7a8f")
 			(units
 				(unit
 					(name "A")
@@ -5111,7 +5101,7 @@
 		(comp
 			(ref "U4")
 			(value "LMR33620ADDA")
-			(footprint "solar2s:HSOP-8_ThermalVias_Outside_Paste")
+			(footprint "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias")
 			(description "36 V 2 A synchronous buck, 98 % max duty")
 			(fields
 				(field
@@ -5121,7 +5111,7 @@
 				(field
 					(name "DigiKey") "296-51355-1-ND")
 				(field
-					(name "Footprint") "solar2s:HSOP-8_ThermalVias_Outside_Paste")
+					(name "Footprint") "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias")
 				(field
 					(name "Datasheet")
 				)
@@ -5165,7 +5155,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7fc72bce-c2a5-437c-9c48-b545453b7c5e")
+			(tstamps "e213ca2b-cb35-4295-ac77-e35ce494d0e1")
 			(units
 				(unit
 					(name "A")
@@ -5204,7 +5194,7 @@
 		(comp
 			(ref "U5")
 			(value "INA226")
-			(footprint "Package_SO:TSSOP-10_3x3mm_P0.5mm")
+			(footprint "Package_SO:VSSOP-10_3x3mm_P0.5mm")
 			(description "Solar panel voltage/current/power monitor, I2C 0x40")
 			(fields
 				(field
@@ -5214,7 +5204,7 @@
 				(field
 					(name "DigiKey") "296-29034-1-ND")
 				(field
-					(name "Footprint") "Package_SO:TSSOP-10_3x3mm_P0.5mm")
+					(name "Footprint") "Package_SO:VSSOP-10_3x3mm_P0.5mm")
 				(field
 					(name "Datasheet")
 				)
@@ -5258,7 +5248,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "36a78977-129b-4fc7-9fb1-53182d701b5d")
+			(tstamps "1741f064-4cf2-4043-91ac-520c779eb502")
 			(units
 				(unit
 					(name "A")
@@ -6177,46 +6167,6 @@
 				)
 			)
 		)
-		(libpart
-			(lib "solar2s")
-			(part "Shunt_Kelvin")
-			(description "Two-terminal shunt with isolated PCB sense routes")
-			(fields
-				(field
-					(name "Reference") "R")
-				(field
-					(name "Value") "Shunt_Kelvin")
-				(field
-					(name "Footprint") "solar2s:R_2512_Kelvin")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Two-terminal shunt with isolated PCB sense routes")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "IN")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "OUT")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "S+")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "S-")
-					(type "passive")
-				)
-			)
-		)
 	)
 	(libraries
 		(library
@@ -6561,23 +6511,6 @@
 		)
 		(net
 			(code "10")
-			(name "/CHG_BAT_SENSE")
-			(class "Default")
-			(node
-				(ref "R1")
-				(pin "4")
-				(pinfunction "S-_4")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1")
-				(pin "14")
-				(pinfunction "BAT_14")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "11")
 			(name "/CHG_COM1")
 			(class "Default")
 			(node
@@ -6593,7 +6526,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "11")
 			(name "/CHG_COM2")
 			(class "Default")
 			(node
@@ -6609,7 +6542,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "12")
 			(name "/CHG_COM2_RC")
 			(class "Default")
 			(node
@@ -6624,7 +6557,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "13")
 			(name "/CHG_COM3")
 			(class "Default")
 			(node
@@ -6640,7 +6573,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "14")
 			(name "/CHG_CSP")
 			(class "Default")
 			(node
@@ -6652,18 +6585,6 @@
 			(node
 				(ref "R1")
 				(pin "1")
-				(pinfunction "IN_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "16")
-			(name "/CHG_CSP_SENSE")
-			(class "Default")
-			(node
-				(ref "R1")
-				(pin "3")
-				(pinfunction "S+_3")
 				(pintype "passive")
 			)
 			(node
@@ -6674,7 +6595,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "15")
 			(name "/CHG_DRV")
 			(class "Default")
 			(node
@@ -6691,7 +6612,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "16")
 			(name "/CHG_FB")
 			(class "Default")
 			(node
@@ -6717,7 +6638,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "17")
 			(name "/CHG_MPPT")
 			(class "Default")
 			(node
@@ -6738,7 +6659,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "18")
 			(name "/CHG_SW")
 			(class "Default")
 			(node
@@ -6779,13 +6700,12 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "19")
 			(name "/CHG_TEMP")
 			(class "Default")
 			(node
-				(ref "J7")
+				(ref "R7")
 				(pin "1")
-				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -6796,7 +6716,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "20")
 			(name "/CHG_VG")
 			(class "Default")
 			(node
@@ -6812,7 +6732,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "21")
 			(name "/CHRG_N")
 			(class "Default")
 			(node
@@ -6829,7 +6749,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "22")
 			(name "/DONE_N")
 			(class "Default")
 			(node
@@ -6846,7 +6766,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "23")
 			(name "/GAUGE_CELLX")
 			(class "Default")
 			(node
@@ -6867,7 +6787,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "24")
 			(name "/GAUGE_DIV")
 			(class "Default")
 			(node
@@ -6882,7 +6802,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "25")
 			(name "/GAUGE_REG")
 			(class "Default")
 			(node
@@ -6898,7 +6818,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "26")
 			(name "/GND")
 			(class "Default")
 			(node
@@ -7050,12 +6970,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J7")
-				(pin "2")
-				(pinfunction "Pin_2_2")
-				(pintype "passive")
-			)
-			(node
 				(ref "R10")
 				(pin "2")
 				(pintype "passive")
@@ -7077,6 +6991,11 @@
 			)
 			(node
 				(ref "R5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -7136,7 +7055,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "27")
 			(name "/LED_CHG_A")
 			(class "Default")
 			(node
@@ -7152,7 +7071,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "28")
 			(name "/LED_DONE_A")
 			(class "Default")
 			(node
@@ -7168,7 +7087,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "29")
 			(name "/LED_PWR_A")
 			(class "Default")
 			(node
@@ -7184,7 +7103,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "30")
 			(name "/SCL")
 			(class "Default")
 			(node
@@ -7224,7 +7143,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "31")
 			(name "/SDA")
 			(class "Default")
 			(node
@@ -7264,7 +7183,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "32")
 			(name "/VBAT")
 			(class "Default")
 			(node
@@ -7310,7 +7229,6 @@
 			(node
 				(ref "R1")
 				(pin "2")
-				(pinfunction "OUT_2")
 				(pintype "passive")
 			)
 			(node
@@ -7329,6 +7247,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "U1")
+				(pin "14")
+				(pinfunction "BAT_14")
+				(pintype "input")
+			)
+			(node
 				(ref "U3")
 				(pin "3")
 				(pinfunction "VI_3")
@@ -7342,7 +7266,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "33")
 			(name "/VBAT_RAW")
 			(class "Default")
 			(node
@@ -7358,7 +7282,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "34")
 			(name "/VCC_CHG")
 			(class "Default")
 			(node
@@ -7428,7 +7352,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "35")
 			(name "/VSOLAR")
 			(class "Default")
 			(node
@@ -7450,7 +7374,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "36")
 			(name "/VSOLAR_S")
 			(class "Default")
 			(node
@@ -7484,7 +7408,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "37")
 			(name "unconnected-(U1-NC-Pad12)")
 			(class "Default")
 			(node
@@ -7495,7 +7419,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "38")
 			(name "unconnected-(U2-NC-Pad2)")
 			(class "Default")
 			(node
@@ -7506,7 +7430,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "39")
 			(name "unconnected-(U2-NC-Pad4)")
 			(class "Default")
 			(node
@@ -7517,7 +7441,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "40")
 			(name "unconnected-(U2-NC-Pad5)")
 			(class "Default")
 			(node
@@ -7528,7 +7452,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "41")
 			(name "unconnected-(U2-SW-Pad3)")
 			(class "Default")
 			(node
@@ -7539,7 +7463,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "42")
 			(name "unconnected-(U4-PG-Pad4)")
 			(class "Default")
 			(node
@@ -7550,7 +7474,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "43")
 			(name "unconnected-(U5-~{Alert}-Pad3)")
 			(class "Default")
 			(node
