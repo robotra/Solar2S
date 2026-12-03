@@ -29,7 +29,7 @@ The board is 100 × 70 mm with 2 layers, and is designed for **JLCPCB assembly**
 
 ## Getting started
 
-**1. Order the board.** Upload `solar_2s_pcb/fab/solar_2s_gerbers.zip` to JLCPCB, then `fab/BOM.csv` and `fab/CPL.csv` for assembly. J1–J4 and J7 are through-hole. Select through-hole assembly or solder them yourself. Full steps are in the [board README](solar_2s_pcb/README.md#ordering-jlcpcb-example-other-fabs-are-similar).
+**1. Order the board.** Upload `solar_2s_pcb/fab/solar_2s_gerbers.zip` to JLCPCB, then `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv` for assembly. These are the files the released revision was ordered with. They cover the 64 SMT parts. The through-hole connectors (J1–J4 and J7) aren't in them, so solder those yourself. Full steps are in the [board README](solar_2s_pcb/README.md#ordering-jlcpcb-example-other-fabs-are-similar).
 
 **2. Pick a battery.** Use a 2S Li-ion pack **with its own protection BMS**. Check the pack lead's polarity against J2 (pin 1 = +) before plugging in. Connect a compatible 10 kΩ pack-mounted NTC to J7 for charging and verify its cutoff temperatures against the pack specification.
 
@@ -56,13 +56,13 @@ void loop() {
 
 ## Building it yourself
 
-- **Parts from DigiKey:** the BOM also has DigiKey part numbers, for a hand-built board. Where DigiKey doesn't stock the exact part, the BOM names a same-spec substitute. The one exception is the CN3722 charger chip, which you'll need to get from LCSC.
+- **Parts from DigiKey or Seeed Fusion:** run `python3 solar_2s_pcb/scripts/export_fab.py --bom-only` (no KiCad needed). It writes `solar_2s_pcb/fab/BOM.csv` with every part, including the connectors, plus DigiKey part numbers and Seeed Fusion MPN / Open Parts Library columns. Where DigiKey doesn't stock the exact part, the BOM names a same-spec substitute. The one exception is the CN3722 charger chip, which you'll need to get from LCSC.
 - **Datasheets** for every part are in [`solar_2s_pcb/docs/datasheets/`](solar_2s_pcb/docs/datasheets/README.md).
-- **Changing the design:** start with `solar_2s_pcb/scripts/design.py` and the build instructions in the board README. This revision was regenerated and checked with KiCad 10.
+- **Changing the design:** start with `solar_2s_pcb/scripts/design.py` and the build instructions in the board README. This revision was regenerated and checked with KiCad 10. Known items for the next revision are in [`NEXT_REVISION.md`](solar_2s_pcb/docs/NEXT_REVISION.md).
 
 ## Status
 
-This is a hobby project. The main chips' wiring has been checked against their datasheets (a full parts review is in progress), but the board **hasn't yet been built and tested on real hardware**. Follow the bring-up steps in the board README (bench supply with a current limit first, then a real pack) before trusting it with a battery outdoors.
+This is a hobby project. The current board revision has been **released to production**. Its exact files are tagged [`hw-released-8147`](https://github.com/robotra/Solar2S/releases/tag/hw-released-8147). The main chips' wiring has been checked against their datasheets, but the boards **haven't been tested on real hardware yet**. Follow the bring-up steps in the board README before trusting one with a battery outdoors. Start with a current-limited bench supply, then use a real pack.
 
 ## License
 

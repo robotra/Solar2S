@@ -131,7 +131,7 @@ ESP32's 3.3 V or 5 V.**
 |---|---|---|---|
 | 3.1 | Run an I²C scanner sketch | devices at **0x36** (MAX17261) and **0x40** (INA226), nothing else | both found |
 | 3.2 | Read register `0xDB` (ModelCfg) after the library's `begin()`: `Serial.println(battery.readRegister(0xDB), HEX);` | firmware writes `0x8000`. **Record what it reads back**, including bit 3 (value `0x8008` = bit 3 set). This answers the open question from the datasheet review | record it |
-| 3.3 | Run **BasicReadings** (set `cfg.cellCapacity_mAh` to your cells) | prints readings every second | runs, no I²C errors |
+| 3.3 | Run **BasicReadings** (set `cfg.cellCapacity_mAh` to your cells) | prints readings every second. A "set-up incomplete (error 0x…)" line means the gauge answered but its set-up didn't finish; the library retries every 10 s. **Record the code**: 0x100 = a setting didn't read back, 0x101 = timeout, 1–5 or 0xFF = I²C error | runs, no I²C errors |
 | 3.4 | `packVoltage()` vs DMM reading of J2 | equal | within **± 0.08 V** |
 | 3.5 | `cellVoltage()` | half of 3.4 | within ± 0.04 V of DMM/2 |
 | 3.6 | `current_mA()` with nothing on J3 | a few mA of discharge (the board's own draw) | \|I\| < 10 mA |

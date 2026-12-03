@@ -11,6 +11,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 
 ![top](renders/board_top.png)
 
+**Release status:** this revision has been released to production. The exact files are in git tag `hw-released-8147`. Changes go to the next revision; [docs/NEXT_REVISION.md](docs/NEXT_REVISION.md) lists the known items.
+
 ## Specs at a glance
 
 | | Value | Set by |
@@ -39,7 +41,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | `solar_2s.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad project, regenerated and checked with KiCad 10 |
 | `solar2s.kicad_sym`, `solar2s.pretty/` | Project symbols and the custom R1 and U4 footprints |
 | `fab/solar_2s_gerbers.zip` | **Upload this to the PCB fab** (Gerbers + drill files) |
-| `fab/BOM.csv`, `fab/CPL.csv` | Bill of materials and pick-and-place file for SMT assembly |
+| `fab/solar-2s-8147-BOM.csv`, `fab/solar-2s-8147-CPL.csv` | **The released assembly files**: BOM and pick-and-place for the 64 SMT parts (JLCPCB format). The through-hole connectors aren't included |
+| `fab/BOM.csv` (generated) | Full BOM including connectors, with DigiKey and Seeed Fusion columns. Run `python3 scripts/export_fab.py --bom-only` to create it |
 | `fab/assembly_top.pdf` | Assembly drawing with every reference designator, including parts whose labels are hidden on the silkscreen |
 | `build/schematic.pdf` | Printable schematic |
 | `build/drc.rpt` | KiCad design-rule-check report |
@@ -49,8 +52,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 
 ## Ordering (JLCPCB example; other fabs are similar)
 1. Upload `fab/solar_2s_gerbers.zip`. Use 2 layers, 1.6 mm board. 1 oz copper is fine at the 2 A limits (2 oz adds headroom).
-2. For assembly, upload `fab/BOM.csv` and `fab/CPL.csv`. Check the rotation preview for the ICs, diodes and LEDs (fabs often need 90° or 180° corrections). The MPNs in the BOM are examples; any part with the same value, voltage and package works.
-3. J1–J4 and J7 are through-hole. Check J7's pin-1 orientation in the assembly preview if the fab places it. U4's eight thermal vias sit outside the exposed-pad paste and mask openings.
+2. For assembly, upload `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv`. Check the rotation preview for the ICs, diodes and LEDs (fabs often need 90° or 180° corrections). U5's rotation in particular hasn't been checked against JLCPCB's footprint. The MPNs in the BOM are examples; any part with the same value, voltage and package works.
+3. J1–J4 and J7 are through-hole and aren't in the released BOM or CPL, so solder them by hand. Their parts are B2B-XH-A (J2), two Phoenix 1729128 terminals (J1, J3), a 1×6 2.54 mm header (J4) and B2B-PH-K-S (J7). U4's eight thermal vias sit outside the exposed-pad paste and mask openings.
 
 ## Bring-up (do it in this order)
 The full step-by-step checklist, with expected values, pass ranges, safety notes and a results sheet, is in **[docs/TEST_PLAN.md](docs/TEST_PLAN.md)**. The short version:
@@ -94,7 +97,7 @@ The baseline report had zero PCB errors and these warnings:
 ## JLCPCB parts & stock (checked 29 Nov 2026)
 Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows live LCSC stock and price for every line and flags anything short. JLCPCB's assembly stock is separate but usually close; its BOM tool has the final word.
 
-`fab/BOM.csv` has an **LCSC Part #** column, so JLCPCB's BOM tool matches each line directly. Lines left blank are ordinary resistors/capacitors; the tool will offer matching parts by value and package (pick X7R/X5R with the listed voltage, and 0.1 % for R2, R3 and R11–R13).
+Every line of the BOM has an **LCSC Part #**, so JLCPCB's BOM tool matches each line directly. If you substitute a part, pick X7R/X5R with the listed voltage, and 0.1 % for R2, R3 and R11–R13.
 
 | Part | LCSC # | Stock seen | Note |
 |---|---|---|---|
@@ -121,11 +124,15 @@ Run `python3 scripts/check_stock.py 5` (for 5 boards) before ordering. It shows 
 | Phoenix 1729128 (J1, J3) | C7509570 | ~5,100 | through-hole screw terminal (genuine Phoenix; C91153 is a second listing of the same part) |
 | XFCN PZ254V-11-06P (J4) | C492405 | ~85,800 | through-hole 1x6 2.54 mm header |
 
-JLCPCB's BOM tool shows live assembly stock. J1–J4 and J7 are through-hole and have LCSC part numbers for through-hole assembly.
+JLCPCB's BOM tool shows live assembly stock. J1–J4 and J7 have LCSC part numbers in `design.py` and the generated `fab/BOM.csv`, in case a later order adds through-hole assembly.
+
+### Seeed Fusion PCBA
+
+The generated `fab/BOM.csv` has **Seeed MPN**, **Seeed OPL SKU** and **Seeed Note** columns. The OPL SKU is filled in when the part is in Seeed's Open Parts Library, which makes it cheaper and faster. The note explains any OPL part that differs from the design part. The data is in `scripts/seeed_opl.json`. `python3 scripts/export_fab.py --no-gerbers` also writes `fab/seeed/solar_2s_CPL.zip`, the placement file in the zipped form Seeed's upload asks for, with plain KiCad rotations. The JLCPCB corrections aren't applied, because they only suit JLCPCB's part library.
 
 ### DigiKey part numbers (for hand assembly)
 
-`fab/BOM.csv` also has **DigiKey Part #** and **DigiKey Note** columns, and the schematic/PCB symbols carry a hidden `DigiKey` field. Paste the BOM into DigiKey's BOM Manager (or the cart's "upload a list" option) to order everything for a hand-built board. All numbers are Cut Tape where DigiKey offers it, so you can buy small quantities.
+The generated `fab/BOM.csv` also has **DigiKey Part #** and **DigiKey Note** columns, and the schematic/PCB symbols carry a hidden `DigiKey` field. Paste the BOM into DigiKey's BOM Manager (or the cart's "upload a list" option) to order everything for a hand-built board. All numbers are Cut Tape where DigiKey offers it, so you can buy small quantities.
 
 - **Blank note:** DigiKey sells the exact part in the "Manufacturer Part" column.
 - **`equivalent: …`:** DigiKey doesn't sell that MPN (mostly UNI-ROYAL/FH/KENTO parts picked from JLCPCB's stock), so the DigiKey number is for a part with the same value, package and equal or better ratings (for example a YAGEO RC0603 1 % resistor). JLCPCB assembly still uses the LCSC part.
@@ -139,6 +146,10 @@ export DIGIKEY_CLIENT_SECRET=...
 python3 scripts/digikey_lookup.py          # writes scripts/digikey_parts.json
 python3 scripts/export_fab.py --bom-only   # rewrites fab/BOM.csv (no KiCad needed)
 ```
+
+### JLCPCB Open API
+
+`scripts/jlc_api.py` is a minimal client for JLCPCB's Open API. It signs each request as their "API Request Signature" document describes. It reads `JLCPCB_APP_ID`, `JLCPCB_ACCESS_KEY` and `JLCPCB_SECRET_KEY` from the environment or from `~/.jlcpcb.env`, outside the repository. **Never commit these keys.** Run `python3 scripts/jlc_api.py selftest` to check the signing against JLCPCB's sample, and `python3 scripts/jlc_api.py get <path>` for a signed GET.
 
 Substitutes are listed in `EQUIVALENTS` near the top of `digikey_lookup.py`. The JSON also records the stock and unit price seen at lookup time. At the last lookup, C1/C2/C15/C16, C5/C6 and U4 (LMR33620ADDAR) showed **0 in stock**, so check those before ordering.
 
@@ -184,4 +195,4 @@ kicad-cli pcb drc --refill-zones --exit-code-violations solar_2s_pcb/solar_2s.ki
 ```
 
 ## Changing the design
-Everything is generated from **`scripts/design.py`** (parts, values and every connection, with the design equations in its header). After editing it, run `./build_all.sh` and then `python3 scripts/export_fab.py`. The scripts regenerate the schematic, check it against design.py, place and route the PCB with the included grid router, pour ground, and run DRC. You can also just edit the `.kicad_sch` / `.kicad_pcb` in KiCad by hand like any other project. If you do, stop using the scripts, or they'll overwrite your edits.
+Everything is generated from **`scripts/design.py`** (parts, values and every connection, with the design equations in its header). After editing it, run `./build_all.sh` and then `python3 scripts/export_fab.py`. That writes the Gerbers, `fab/BOM.csv`, `fab/CPL.csv` (with JLCPCB rotation and origin corrections for each LCSC part) and the Seeed CPL zip. It doesn't overwrite the released `solar-2s-8147-*` files. A part that isn't in `JLC_CORRECTIONS` in `export_fab.py` is assumed to need no correction, so check any new part's rotation. The scripts regenerate the schematic, check it against design.py, place and route the PCB with the included grid router, pour ground, and run DRC. You can also just edit the `.kicad_sch` / `.kicad_pcb` in KiCad by hand like any other project. If you do, stop using the scripts, or they'll overwrite your edits.

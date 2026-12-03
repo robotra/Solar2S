@@ -17,7 +17,7 @@ the released board from working within its stated limits.
 
 | Item | Detail |
 |---|---|
-| Released files vs. `export_fab.py` | The production order used `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv`. `export_fab.py` writes `fab/BOM.csv` and `fab/CPL.csv` instead, with Seeed and DigiKey columns, a Seeed CPL zip and all connectors placed. The released CPL leaves out the through-hole connectors (J1–J4, J7). Pick one set of names, and have the READMEs point at it. The root README still names `fab/BOM.csv` and `fab/CPL.csv`. |
+| Released files vs. `export_fab.py` | The production order used `fab/solar-2s-8147-BOM.csv` and `fab/solar-2s-8147-CPL.csv`, which cover only the SMT parts. `export_fab.py` writes `fab/BOM.csv` and `fab/CPL.csv` instead, with all connectors and with Seeed and DigiKey columns, plus a Seeed CPL zip. For the next release, produce the order files with `export_fab.py`, or record how the 8147 files were made, so the release can be reproduced. The READMEs currently point at the 8147 files. |
 | JLC rotation for U5 | U5's footprint changed from VSSOP-10 to TSSOP-10_3x3mm. The `C49851` correction in `export_fab.py` was worked out for the old footprint and should be checked again against the LCSC footprint drawing. |
 | JLC rotation for J7 | The `C131337` correction `(0, 1.00, 0)` in `export_fab.py` has not been checked against the LCSC footprint drawing. |
 
