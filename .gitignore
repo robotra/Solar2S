@@ -26,3 +26,6 @@ desktop.ini
 secrets.h
 .env
 *.env
+
+# Simulation decks written by solar_2s_pcb/scripts/sim_reverse_pack.py
+solar_2s_pcb/build/sim/

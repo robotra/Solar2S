@@ -35,7 +35,7 @@ DOCS = os.path.abspath(os.path.join(PROJ, "..", "docs"))    # repository-root do
 OUT = os.path.join(DOCS, "schematic")
 PDF = os.path.join(DOCS, "Solar2S_schematic.pdf")
 PROJECT = "solar2s_schematic"
-DATE, REV = "2026-12-03", "1.0"      # the board silkscreen reads v1.0
+DATE, REV = "2026-12-21", "2.0"      # board v2: schematic only so far
 NS = uuid.UUID("6b1d0c52-6c58-4a7e-9a1e-50a12c0de2c5")
 FS = 1.27                      # standard text size (mm)
 
@@ -113,6 +113,9 @@ DEFAULT_BODY = {
     "Device:R": (-1.016, -2.54, 1.016, 2.54), "Device:L": (-1.016, -2.54, 1.016, 2.54),
     "Device:C": (-2.032, -0.762, 2.032, 0.762), "Device:Fuse": (-0.762, -2.54, 0.762, 2.54),
     "Device:D_Schottky": (-1.27, -1.27, 1.27, 1.27), "Device:D_Zener": (-1.27, -1.27, 1.27, 1.27),
+    "Device:D_TVS": (-2.54, -1.27, 2.54, 1.27), "Connector:TestPoint": (-0.762, 0, 0.762, 4.064),
+    "Jumper:SolderJumper_2_Open": (-1.27, -1.016, 1.27, 1.016),
+    "Jumper:SolderJumper_2_Bridged": (-1.27, -1.016, 1.27, 1.016),
     "Device:LED": (-1.27, -1.27, 1.27, 1.27), "Mechanical:MountingHole": (-2.54, -2.54, 2.54, 2.54),
 }
 
@@ -181,11 +184,12 @@ def _power_lib(name, style, prefix=PLIB + ":"):
             f'    )')
 
 
-POWER_STYLE = {"GND": "gnd", "BATN": "bat", "+3V3": "pos", "+5V": "pos", "VBAT": "pos", "VCC_CHG": "pos",
-               "PWR_FLAG": "flag"}
+POWER_STYLE = {"GND": "gnd", "BATN": "bat", "+3V3": "pos", "+3V3_GAUGE": "pos", "+5V": "pos", "VBAT": "pos",
+               "VCC_CHG": "pos", "PWR_FLAG": "flag"}
 for _n, _s in POWER_STYLE.items():
     LIBTEXT[f"{PLIB}:{_n}"] = _power_lib(_n, _s)
-# Q1's stacked SO-8 pins (S = 1,2,3, D = 5..8) would print their numbers on top of each other.
+NOT_IN_BOM = ("Mechanical:MountingHole", "Connector:TestPoint")     # nothing to buy or place (as in gen_sch.py)
+# The stacked SO-8 pins of Q1 and Q3 (S = 1,2,3, D = 5..8) would print their numbers on top of each other.
 # The documentation library holds a copy with pin numbers hidden; the sheet prints them as text.
 DOC_SYMBOLS = {"solar2s:PMOS_SO8": f"{PLIB}:PMOS_SO8"}
 for _src, _dst in DOC_SYMBOLS.items():
@@ -451,7 +455,7 @@ def field_pos(pl, ref_at, val_at):
             r, v = (X + d, Y - 1.27, "left"), (X + d, Y + 1.27, "left")
         else:
             r, v = (X, Y - d - 0.6, "center"), (X, Y + d + 0.6, "center")
-    elif lib in ("Device:D_Schottky", "Device:D_Zener", "Device:LED"):
+    elif lib in ("Device:D_Schottky", "Device:D_Zener", "Device:D_TVS", "Device:LED"):
         if vertical:
             r, v = (X, Y - 3.3, "center"), (X, Y + 3.3, "center")
         else:
@@ -474,7 +478,7 @@ def write_sheet(sh, root_uuid, sheet_uuid, refs, problems, root_items=""):
            f'  (title_block (title {q("Solar 2S - " + sh.name)}) (date "{DATE}") (rev "{REV}")'
            f' (company "Solar2S open hardware")'
            f' (comment 1 "Documentation schematic. Connectivity is checked against scripts/design.py")'
-           f' (comment 2 "As built: JLCPCB order 8147 (board silkscreen v1.0)")'
+           f' (comment 2 "Board v2: schematic only, no layout yet. The built boards are v1.0 (order 8147)")'
            f' (comment 3 "Drawn by scripts/gen_doc_schematic.py"))',
            "  (lib_symbols"]
     for name in sorted(sh.used_libs):
@@ -508,7 +512,8 @@ def write_sheet(sh, root_uuid, sheet_uuid, refs, problems, root_items=""):
                   ("LCSC", p.get("lcsc", "")), ("DigiKey", p.get("digikey", "") or ""),
                   ("Description", p.get("desc", ""))]
         s = [f'  (symbol (lib_id "{pl.lib.name}") (at {f(pl.X)} {f(pl.Y)} {pl.rot}){mir} (unit 1)',
-             f'    (in_bom yes) (on_board yes) (dnp no) (uuid {uid(sh.key, ref)})',
+             f'    (in_bom {"no" if p["symbol"].startswith(NOT_IN_BOM) else "yes"}) (on_board yes) (dnp no)'
+             f' (uuid {uid(sh.key, ref)})',
              f'    (property "Reference" "{ref}" (at {f(rx)} {f(ry)} {fa}) (effects (font (size {FS} {FS})){jr}))',
              f'    (property "Value" {q(value)} (at {f(vx)} {f(vy)} {fa}) (effects (font (size {FS} {FS})){jv}))']
         if extra:
@@ -613,63 +618,82 @@ class Refs:
 # ===========================================================================
 def sheet_input():
     s = Sheet("input", "Solar Input & Power Monitor", 2,
-              "SOLAR INPUT, REVERSE BLOCKING AND POWER MONITOR")
-    s.place("J1", 25.4, 55.88, mirror="y", ref_at=(25.4, 52.07, "center"), val_at=(25.4, 62.23, "center"))
-    s.place("R22", 50.8, 67.31, ref_at=(48.26, 67.31, "right"), val_at=(48.26, 69.85, "right"))
-    s.place("U5", 73.66, 63.5, ref_at=(66.04, 52.07, "left"), val_at=(75.0, 79.5, "left"))
-    s.place("C24", 91.44, 52.07)
-    s.place("D6", 63.5, 96.52, rot=270, ref_at=(66.04, 95.25, "left"), val_at=(66.04, 97.79, "left"))
-    s.place("D1", 88.9, 88.9, rot=180, ref_at=(88.9, 85.09, "center"), val_at=(88.9, 92.71, "center"))
+              "SOLAR INPUT, REVERSE-POLARITY BLOCK AND POWER MONITOR")
+    Yr = 63.5
+    s.place("J1", 25.4, Yr, mirror="y", ref_at=(25.4, 59.69, "center"), val_at=(25.4, 69.85, "center"))
+    s.place("D6", 45.72, 72.39, rot=270, ref_at=(48.26, 71.12, "left"), val_at=(48.26, 73.66, "left"))
+    s.place("Q2", 55.88, 60.96, rot=270, ref_at=(62.23, 57.15, "left"), val_at=(62.23, 59.69, "left"))
+    s.place("D7", 63.5, 45.72, rot=180)
+    s.place("R23", 48.26, 45.72, rot=270)
+    s.place("R22", 91.44, 76.2, ref_at=(88.9, 76.2, "right"), val_at=(88.9, 78.74, "right"))
+    s.place("U5", 119.38, 72.39, ref_at=(111.76, 60.96, "left"), val_at=(120.65, 88.39, "left"))
+    s.place("C24", 137.16, 59.69)
+    s.place("R28", 142.24, 74.93, rot=270, ref_at=(142.24, 77.47, "center"), val_at=(142.24, 80.01, "center"))
+    s.place("TP2", 147.32, 96.52, ref_at=(147.32, 89.6, "center"), val_at=(147.32, 91.6, "center"))
 
     # panel ground with its power flag
-    s.wire(("J1", 2), ("x", 33.02), ("y", 63.5), ("y", 66.04))
-    s.pwr("GND", (33.02, 66.04), show=False)
-    s.flag((33.02, 63.5), rot=270)
-    # panel + through the shunt (Kelvin taps to the INA226)
-    s.wire(("J1", 1), ("x", 50.8), ("y", 58.42), ("R22", 1))
-    s.label("VSOLAR", (38.1, 55.88))
-    s.wire((50.8, 58.42), ("x", 55.88), ("y", 66.04), ("U5", 10))
-    s.wire(("R22", 2), ("y", 76.2), ("y", 88.9))
-    s.wire((50.8, 76.2), ("x", 57.15), ("y", 68.58), ("U5", 9))
-    s.pin_to("U5", 8, "label", net="VSOLAR_S")
-    # supply and decoupling
-    s.wire(("U5", 6), ("y", 48.26), ("y", 45.72))
-    s.pwr("+3V3", (73.66, 45.72))
-    s.wire((73.66, 48.26), ("C24", 1))
+    s.wire(("J1", 2), ("x", 33.02), ("y", 71.12), ("y", 73.66))
+    s.pwr("GND", (33.02, 73.66), show=False)
+    s.flag((33.02, 71.12), rot=270)
+    # panel + : surge clamp at the connector, then the reverse-polarity FET
+    s.wire(("J1", 1), ("x", 45.72), ("Q2", 3))
+    s.label("VSOLAR_IN", (31.75, Yr))
+    s.wire((45.72, Yr), ("D6", 1))
+    s.pwr("GND", s.P("D6", 2), show=False)
+    # Q2 gate: pulled to ground by R23, clamped to the source by D7
+    s.wire(("Q2", 1), ("y", 45.72), ("D7", 2))
+    s.wire(("R23", 1), (55.88, 45.72))
+    s.wire(("R23", 2), ("x", 40.64), ("y", 50.8))
+    s.pwr("GND", (40.64, 50.8), show=False)
+    s.wire(("D7", 1), ("x", 76.2), ("y", Yr))
+    # through the shunt, with Kelvin taps to the INA226
+    s.wire(("Q2", 2), ("x", 76.2), ("x", 91.44), ("y", 67.31), ("R22", 1))
+    s.label("VSOLAR", (78.74, Yr))
+    s.wire((91.44, 67.31), ("x", 96.52), ("y", 74.93), ("U5", 10))
+    s.wire(("R22", 2), ("y", 83.82), ("y", 96.52), ("x", 139.7), ("x", 147.32), ("x", 162.56))
+    s.wire((91.44, 83.82), ("x", 97.79), ("y", 77.47), ("U5", 9))
+    s.pin_to("U5", 8, "pwr")
+    # supply and decoupling (the switched 3.3 V: U5 is off while the 5 V output is off)
+    s.wire(("U5", 6), ("y", 55.88), ("y", 53.34))
+    s.pwr("+3V3", (119.38, 53.34))
+    s.wire((119.38, 55.88), ("C24", 1))
     s.pwr("GND", s.P("C24", 2), show=False)
     s.pwr("GND", s.P("U5", 7), show=False)
     # address straps A1 = A0 = GND -> 0x40
-    s.wire(("U5", 1), ("x", 86.36), ("y", 58.42))
-    s.wire(("U5", 2), (86.36, 58.42))
-    s.pwr("GND", (86.36, 58.42), show=False)
-    s.pin_to("U5", 4, "hlabel", length=12.7, shape="bidirectional")
-    s.pin_to("U5", 5, "hlabel", length=12.7, shape="input")
+    s.wire(("U5", 1), ("x", 132.08), ("y", 67.31))
+    s.wire(("U5", 2), (132.08, 67.31))
+    s.pwr("GND", (132.08, 67.31), show=False)
+    s.pin_to("U5", 4, "hlabel", length=25.4, shape="bidirectional")
+    # SCL through R28: U5's SCL pin may not go above VS + 0.3 V, and VS is off while the 5 V is off
+    s.wire(("U5", 5), ("R28", 2))
+    s.pin_to("R28", 1, "hlabel", length=8.89, shape="input")
     s.nc("U5", 3)
-    # power path: TVS, reverse-blocking diode, out to the charger
-    s.wire((50.8, 88.9), ("x", 63.5), ("D1", 2))
-    s.label("VSOLAR_S", (68.58, 88.9))
-    s.wire((63.5, 88.9), ("D6", 1))
-    s.pwr("GND", s.P("D6", 2), show=False)
-    s.wire(("D1", 1), ("x", 104.14), ("x", 114.3))
-    s.flag((104.14, 88.9), rot=180)
-    s.pwr("VCC_CHG", (114.3, 88.9))
+    # out to the charger
+    s.flag((139.7, 96.52), rot=180)
+    s.pwr("VCC_CHG", (162.56, 96.52))
 
-    s.text("Solar panel\n12 V nominal (Vmp ≈ 17.5 V)\nVoc ≤ 24 V, 28 V abs. max", (17.78, 80.01))
-    s.text("Kelvin sense:\ntake Vin+/Vin- at the R22 pads", (17.78, 86.36), italic=True)
-    s.text("I²C address 0x40\n(A0 = A1 = GND)", (88.9, 78.74), italic=True)
-    s.text("To MPPT charger (sheet 3)", (117.48, 88.9), italic=True)
-    s.note((152.4, 40.64), "POWER MONITOR (U5)",
-           ["Shunt R22 = 10 mΩ high side, between J1 and D1",
+    s.text("Solar panel\n12 V nominal (Vmp ≈ 17.5 V)\nOpen-circuit voltage ≤ 22 V", (17.78, 88.9))
+    s.text("Kelvin sense:\ntake IN+/IN- at\nthe R22 pads", (66.04, 88.9), italic=True)
+    s.text("I²C address 0x40\n(A0 = A1 = GND)", (134.62, 86.36), italic=True)
+    s.text("To MPPT charger (sheet 3)", (139.7, 104.14), italic=True)
+    s.note((170.18, 30.48), "POWER MONITOR (U5)",
+           ["Shunt R22 = 10 mΩ high side, after Q2",
             "Current LSB 2.5 µV / 10 mΩ = 250 µA, range ±8.2 A",
             "Bus voltage LSB 1.25 mV, 0 - 36 V",
-            "Firmware reads shunt and bus registers and",
-            "computes watts (CONFIG: AVG 64, 1.1 ms conv.)"])
-    s.note((152.4, 76.2), "INPUT PROTECTION",
-           ["D6 SMBJ24A: 24 V stand-off TVS for cable surges",
-            "D1 SS54: blocks reverse panel current and",
-            "night-time back-feed from the battery",
-            "A reversed panel forward-biases D6 (see",
-            "docs/NEXT_REVISION.md)"])
+            "Powered from the switched +3V3, so it reads only",
+            "while the 5 V output is on. Its inputs take 0 - 36 V",
+            "with the supply off (INA226 datasheet)",
+            "R28: SCL may not exceed VS + 0.3 V. With U5 off, R28",
+            "keeps the current into the pin's clamp below 5 mA"])
+    s.note((170.18, 63.5), "INPUT PROTECTION",
+           ["D6 SMBJ24CA: bidirectional 24 V stand-off TVS at",
+            "the connector. Clamps cable surges of either",
+            "polarity to 38.9 V, inside Q2's 60 V rating",
+            "Q2 PMV100EPA: blocks a reversed panel. Forward:",
+            "body diode, then R23 pulls the gate low and the",
+            "channel turns on (0.13 Ω). Reversed: Vgs = 0, off",
+            "D7 12 V: keeps Vgs inside ±20 V; 0.1 mA in R23",
+            "A reversed 22 V panel is below D6's stand-off"])
     return s
 
 
@@ -681,67 +705,70 @@ def sheet_charger():
     Yr = 45.72
     for ref, x in (("C1", 25.4), ("C2", 36.83), ("C3", 48.26)):
         s.place(ref, x, 52.07)
-    s.place("Q1", 66.04, 48.26, rot=90, ref_at=(66.04, 41.91, "center"), val_at=(68.58, 57.15, "left"))
-    s.place("D2", 83.82, 53.34, rot=270, ref_at=(86.36, 52.07, "left"), val_at=(86.36, 54.61, "left"))
-    s.place("L1", 96.52, Yr, rot=90)
-    s.place("R1", 124.46, Yr, rot=90)
-    s.place("R2", 139.7, 53.34)
-    s.place("C7", 152.4, 53.34)
-    s.place("R3", 139.7, 66.04)
-    s.place("C5", 165.1, 52.07)
-    s.place("C6", 177.8, 52.07)
-    s.place("U1", 101.6, 86.36, ref_at=(91.44, 72.39, "left"), val_at=(97.79, 72.39, "left"))
-    s.place("C4", 81.28, 74.93, rot=180, ref_at=(78.74, 73.66, "right"), val_at=(78.74, 76.2, "right"))
+    s.place("R25", 59.69, 52.07)
+    s.place("Q1", 76.2, 48.26, rot=90, ref_at=(76.2, 41.91, "center"), val_at=(78.74, 57.15, "left"))
+    s.place("D1", 96.52, Yr, rot=180)
+    s.place("D2", 104.14, 53.34, rot=270, ref_at=(106.68, 52.07, "left"), val_at=(106.68, 54.61, "left"))
+    s.place("L1", 116.84, Yr, rot=90)
+    s.place("R1", 139.7, 48.26, ref_at=(139.7, 40.64, "center"), val_at=(139.7, 55.88, "center"))
+    s.place("R2", 157.48, 53.34)
+    s.place("C7", 170.18, 53.34)
+    s.place("R3", 157.48, 66.04)
+    s.place("C5", 182.88, 52.07)
+    s.place("C6", 195.58, 52.07)
+    s.place("U1", 109.22, 86.36, ref_at=(99.06, 72.39, "left"), val_at=(105.41, 72.39, "left"))
+    s.place("C4", 88.9, 74.93, rot=180, ref_at=(86.36, 73.66, "right"), val_at=(86.36, 76.2, "right"))
     s.place("R4", 50.8, 80.01)
     s.place("R5", 50.8, 92.71)
-    s.place("C10", 116.84, 97.79)
-    s.place("R6", 132.08, 91.44, rot=90, ref_at=(132.08, 94.62, "center"), val_at=(132.08, 97.16, "center"))
-    s.place("C9", 139.7, 95.25)
-    s.place("C8", 149.86, 92.71)
+    s.place("C10", 124.46, 97.79)
+    s.place("R6", 139.7, 91.44, rot=90, ref_at=(139.7, 94.62, "center"), val_at=(139.7, 97.16, "center"))
+    s.place("C9", 147.32, 95.25)
+    s.place("C8", 160.02, 92.71)
 
-    # input rail with bulk decoupling
+    # input rail with bulk decoupling and the bleed resistor
     s.pwr("VCC_CHG", (20.32, Yr))
-    s.wire((20.32, Yr), ("x", 25.4), ("x", 36.83), ("x", 48.26), ("Q1", 1))
-    for ref in ("C1", "C2", "C3"):
+    s.wire((20.32, Yr), ("x", 25.4), ("x", 36.83), ("x", 48.26), ("x", 59.69), ("Q1", 1))
+    for ref in ("C1", "C2", "C3", "R25"):
         s.wire((s.P(ref, 1)[0], Yr), (ref, 1))
         s.pwr("GND", s.P(ref, 2), show=False)
-    # switch node, catch diode, inductor, current-sense resistor
-    s.wire(("Q1", 5), ("x", 83.82), ("L1", 1))
-    s.label("CHG_SW", (75.0, Yr))
+    # switch, blocking diode, catch diode, inductor, current-sense resistor
+    s.wire(("Q1", 5), ("D1", 2))
+    s.label("CHG_QD", (85.0, Yr))
     PINNUM = (169, 0, 0)
     s.text("1,2,3", (s.P("Q1", 1)[0] + 0.5, Yr - 0.5), size=1.0, color=PINNUM)
     s.text("5-8", (s.P("Q1", 5)[0] - 0.5, Yr - 0.5), size=1.0, justify="right bottom", color=PINNUM)
     s.text("4", (s.P("Q1", 4)[0] - 0.5, s.P("Q1", 4)[1] - 0.6), size=1.0, justify="right bottom", color=PINNUM)
-    s.wire((83.82, Yr), ("D2", 1))
+    s.wire(("D1", 1), ("x", 104.14), ("L1", 1))
+    s.label("CHG_SW", (105.0, Yr))
+    s.wire((104.14, Yr), ("D2", 1))
     s.pwr("GND", s.P("D2", 2), show=False)
     s.wire(("L1", 2), ("R1", 1))
-    s.label("CHG_CSP", (103.0, Yr))
+    s.label("CHG_CSP", (121.5, Yr))
     # output rail, feedback divider and output capacitors
-    s.wire(("R1", 2), ("x", 139.7), ("x", 152.4), ("x", 165.1), ("x", 177.8), ("x", 193.04))
-    s.pwr("VBAT", (193.04, Yr))
-    s.wire((139.7, Yr), ("R2", 1))
-    s.wire((152.4, Yr), ("C7", 1))
+    s.wire(("R1", 2), ("x", 157.48), ("x", 170.18), ("x", 182.88), ("x", 195.58), ("x", 208.28))
+    s.pwr("VBAT", (208.28, Yr))
+    s.wire((157.48, Yr), ("R2", 1))
+    s.wire((170.18, Yr), ("C7", 1))
     s.wire(("R2", 2), ("y", 58.42), ("y", 60.96), ("R3", 1))
-    s.wire(("C7", 2), ("y", 58.42), ("x", 139.7))
+    s.wire(("C7", 2), ("y", 58.42), ("x", 157.48))
     s.pwr("GND", s.P("R3", 2), show=False)
     for ref in ("C5", "C6"):
         s.wire((s.P(ref, 1)[0], Yr), (ref, 1))
         s.pwr("GND", s.P(ref, 2), show=False)
-    s.wire((139.7, 60.96), ("x", 134.62), ("y", 83.82), ("U1", 10))
-    s.label("CHG_FB", (114.3 + 3.0, 83.82))
-    # current-sense lines from the two ends of R1 (CSP = inductor side, BAT = battery side)
-    s.wire((116.84, Yr), ("y", 76.2), ("U1", 13))
-    s.wire((132.08, Yr), ("y", 78.74), ("U1", 14))
-    s.text("Sense: CSP - BAT = 200 mV\nat full charge current", (115.57, 64.77), italic=True,
-           justify="right bottom")
+    s.wire((157.48, 60.96), ("x", 152.4), ("y", 83.82), ("U1", 10))
+    s.label("CHG_FB", (125.0, 83.82))
+    # Kelvin sense lines from R1's own lands (pads 3 and 4) to CSP and BAT
+    s.wire(("R1", 3), ("y", 76.2), ("U1", 13))
+    s.wire(("R1", 4), ("y", 78.74), ("U1", 14))
+    s.text("Kelvin sense from\nR1's own lands\n(pads 3 and 4)", (113.03, 67.31), italic=True)
     # gate drive
     s.wire(("Q1", 4), ("y", 81.28), ("U1", 16))
-    s.label("CHG_DRV", (70.0, 81.28))
+    s.label("CHG_DRV", (79.0, 81.28))
     # VCC and the gate-driver supply capacitor
-    s.wire(("U1", 15), ("x", 86.36), ("y", 71.12), ("y", 68.58))
-    s.pwr("VCC_CHG", (86.36, 68.58))
+    s.wire(("U1", 15), ("x", 93.98), ("y", 71.12), ("y", 68.58))
+    s.pwr("VCC_CHG", (93.98, 68.58))
     s.wire(("U1", 1), ("C4", 1))
-    s.wire(("C4", 2), (86.36, 71.12))
+    s.wire(("C4", 2), (93.98, 71.12))
     # MPPT divider
     s.wire(("R4", 1), ("y", 73.66))
     s.pwr("VCC_CHG", (50.8, 73.66))
@@ -778,137 +805,191 @@ def sheet_charger():
         s.wire((d, 1), ("y", 147.32), ("x", x + 7.62))
         s.label(lbl, (x + 7.62, 147.32))
         s.text(what, (x + 7.62, 151.13), italic=True)
-    # TEMP pin: fixed resistor, no battery thermistor on this revision
-    s.rect((68.58, 109.22), (127.0, 144.78))
-    s.text("TEMP INPUT", (71.12, 113.03), size=1.5, bold=True)
+    # TEMP pin: pack thermistor on J7, or the fixed resistor through JP2
+    s.rect((68.58, 109.22), (160.02, 157.48))
+    s.text("BATTERY TEMPERATURE INPUT", (71.12, 113.03), size=1.5, bold=True)
     s.place("R7", 78.74, 127.0)
-    s.wire(("R7", 1), ("y", 119.38), ("x", 88.9))
-    s.label("CHG_TEMP", (88.9, 119.38))
-    s.pwr("GND", s.P("R7", 2), show=False)
-    s.text("Fixed 10 kΩ = a 10 kΩ NTC at 25 °C, so TEMP\nalways reads in range: this revision has\nno battery temperature cut-off",
-           (71.12, 142.24), italic=True)
+    s.place("JP2", 78.74, 135.89, rot=270, ref_at=(81.28, 134.62, "left"), val_at=(81.28, 137.16, "left"))
+    s.place("J7", 119.38, 119.38, ref_at=(119.38, 115.57, "center"), val_at=(119.38, 125.73, "center"))
+    s.wire(("R7", 1), ("y", 119.38), ("J7", 1))
+    s.label("CHG_TEMP", (86.36, 119.38))
+    s.pwr("GND", s.P("JP2", 2), show=False)
+    s.wire(("J7", 2), ("x", 109.22), ("y", 127.0))
+    s.pwr("GND", (109.22, 127.0), show=False)
+    s.text("JP2 bridged (as shipped): fixed 10 kΩ = a 10 kΩ NTC\nat 25 °C, so no temperature cut-off, as on v1.\n"
+           "Pack NTC (10 kΩ at 25 °C) on J7: cut JP2 first.\nCharging pauses above 1.61 V (≈ 0 °C) and below\n"
+           "0.175 V (≈ 50 °C). JP2 cut and J7 empty: no charging.",
+           (96.52, 154.94), italic=True)
+    s.text("JST PH,\nso the XH pack\nplug can't fit", (127.0, 123.19), italic=True)
 
-    s.note((165.1, 76.2), "DESIGN EQUATIONS",
+    s.note((180.34, 68.58), "DESIGN EQUATIONS",
            ["Charge current  I = 200 mV / R1 = 1.54 A",
-            "  (trickle 0.23 A below 5.5 V, ends near 0.15 A)",
+            "  (trickle 0.23 A below 5.4 V, ends near 0.15 A)",
             "CV voltage  V = 2.416 V × (1 + R2/R3) + I_FB × R2",
-            "  = 8.15 V nominal, 8.30 V worst case (R3 1 %)",
-            "MPPT  Vpanel = 1.04 V × (1 + R4/R5) = 17.5 V",
+            "  = 8.15 V nominal, 8.05 - 8.26 V (R2, R3 0.1 %)",
+            "MPPT  V = 1.04 V × (1 + R4/R5) = 17.5 V at VCC_CHG",
             "C7 = 8 × R3/R2 pF (feed-forward)",
-            "Q1 P-FET buck, D2 catch diode, L1 33 µH"])
+            "Q1 P-FET buck, D2 catch diode, L1 33 µH",
+            "D1 between Q1 and L1, as in the CN3722 datasheet:",
+            "  at night the pack can't hold VCC_CHG up.",
+            "  R25 drains D1's leakage"])
     s.text("Status pins are open-drain (low = on)", (20.32, 161.29), italic=True)
     return s
 
 
 # ===========================================================================
-# Sheet 4 - battery, fuel gauge and 3.3 V
+# Sheet 4 - battery input, reverse-polarity block, fuel gauge, gauge supply
 # ===========================================================================
 def sheet_battery():
-    s = Sheet("battery", "Battery, Fuel Gauge & 3.3 V", 4,
-              "BATTERY, FUEL GAUGE (MAX17261, I²C 0x36) AND 3.3 V LDO")
-    Yr = 45.72
-    s.place("J2", 25.4, Yr, mirror="y", ref_at=(25.4, 41.91, "center"), val_at=(25.4, 52.07, "center"))
-    s.place("F1", 45.72, Yr, rot=90)
-    s.place("R11", 55.88, 55.88, ref_at=(53.34, 54.61, "right"), val_at=(53.34, 57.15, "right"))
-    s.place("R12", 55.88, 66.04, ref_at=(53.34, 64.77, "right"), val_at=(53.34, 67.31, "right"))
-    s.place("R13", 55.88, 83.82, ref_at=(53.34, 82.55, "right"), val_at=(53.34, 85.09, "right"))
-    s.place("U2", 88.9, 81.28, ref_at=(91.44, 67.31, "left"), val_at=(96.52, 67.31, "left"))
-    s.place("R10", 68.58, 99.06, rot=270, ref_at=(68.58, 96.52, "center"), val_at=(62.23, 104.14, "right"))
-    s.place("C12", 73.66, 64.77, ref_at=(71.12, 63.5, "right"), val_at=(71.12, 66.04, "right"))
-    s.place("C11", 104.14, 90.17)
-    s.place("R15", 137.16, 64.77, rot=180)     # SCL pull-up (pin 1 on the line)
-    s.place("R14", 149.86, 90.17, rot=180)     # SDA pull-up
-    s.place("R16", 162.56, 113.03, rot=180)    # ALRT_N pull-up
+    s = Sheet("battery", "Battery, Fuel Gauge & Gauge Supply", 4,
+              "BATTERY INPUT, REVERSE-POLARITY BLOCK AND FUEL GAUGE (MAX17261, I²C 0x36)")
+    Yr = 58.42
+    s.place("J2", 25.4, Yr, mirror="y", ref_at=(25.4, 54.61, "center"), val_at=(25.4, 64.77, "center"))
+    s.place("F1", 48.26, Yr, rot=90)
+    s.place("R26", 58.42, 50.8, rot=180, ref_at=(55.88, 50.8, "right"), val_at=(55.88, 53.34, "right"))
+    s.place("Q4", 76.2, 35.56, ref_at=(82.55, 34.29, "left"), val_at=(82.55, 36.83, "left"))
+    s.place("Q3", 96.52, 55.88, rot=270, ref_at=(102.87, 50.8, "left"), val_at=(102.87, 53.34, "left"))
+    s.place("R24", 105.41, 35.56, rot=90)
+    s.place("R27", 96.52, 68.58, rot=270)
+    s.place("TP3", 129.54, Yr, ref_at=(129.54, 51.5, "center"), val_at=(129.54, 53.5, "center"))
 
-    # battery connector, fuse, VBAT rail
+    # battery connector, fuse
     s.wire(("J2", 1), ("F1", 1))
     s.label("VBAT_RAW", (31.75, Yr))
-    s.wire(("F1", 2), ("x", 55.88), ("x", 66.04), ("x", 76.2))
-    s.flag((66.04, Yr))
-    s.pwr("VBAT", (76.2, Yr))
-    s.wire(("J2", 2), ("x", 33.02), ("y", 50.8), ("y", 53.34))
-    s.pwr("BATN", (33.02, 53.34))
-    s.flag((33.02, 50.8), rot=270)
+    s.wire(("J2", 2), ("x", 33.02), ("y", 63.5), ("y", 66.04))
+    s.pwr("BATN", (33.02, 66.04))
+    s.flag((33.02, 63.5), rot=270)
+    # pack side of Q3, with the polarity sense (R26 -> Q4 gate) and the wake-up resistor R27
+    s.wire(("F1", 2), ("x", 58.42), ("x", 81.28), ("Q3", 5))
+    s.label("VBAT_F", (62.23, Yr))
+    s.wire((58.42, Yr), ("R26", 1))
+    s.wire(("R26", 2), ("y", 35.56), ("Q4", 1))
+    s.label("BAT_DET", (59.0, 35.56))
+    s.pwr("GND", s.P("Q4", 2), show=False)
+    # Q3 gate: R24 to the source, Q4 pulls it to ground
+    s.wire(("Q4", 3), ("x", 96.52), ("y", 35.56), ("Q3", 4))
+    s.label("BAT_G", (82.55, 27.94))
+    s.wire((96.52, 35.56), ("R24", 1))
+    s.wire(("R24", 2), ("x", 114.3), ("y", Yr))
+    s.wire(("R27", 2), ("x", 81.28), ("y", Yr))
+    s.wire(("R27", 1), ("x", 109.22), ("y", Yr))
+    PINNUM = (169, 0, 0)
+    s.text("5-8", (s.P("Q3", 5)[0] + 0.5, Yr - 0.5), size=1.0, color=PINNUM)
+    s.text("1,2,3", (s.P("Q3", 1)[0] - 0.5, Yr - 0.5), size=1.0, justify="right bottom", color=PINNUM)
+    s.text("4", (s.P("Q3", 4)[0] - 0.5, s.P("Q3", 4)[1] + 2.0), size=1.0, justify="right bottom", color=PINNUM)
+    # VBAT rail
+    s.wire(("Q3", 1), ("x", 109.22), ("x", 114.3), ("x", 121.92), ("x", 129.54), ("x", 139.7))
+    s.flag((121.92, Yr))
+    s.pwr("VBAT", (139.7, Yr))
+
+    dy = 33.02          # the gauge circuit, drawn below the battery input
+    s.place("R11", 55.88, 55.88 + dy, ref_at=(53.34, 54.61 + dy, "right"), val_at=(53.34, 57.15 + dy, "right"))
+    s.place("R12", 55.88, 66.04 + dy, ref_at=(53.34, 64.77 + dy, "right"), val_at=(53.34, 67.31 + dy, "right"))
+    s.place("R13", 55.88, 83.82 + dy, ref_at=(53.34, 82.55 + dy, "right"), val_at=(53.34, 85.09 + dy, "right"))
+    s.place("U2", 88.9, 81.28 + dy, ref_at=(91.44, 67.31 + dy, "left"), val_at=(96.52, 67.31 + dy, "left"))
+    s.place("R10", 68.58, 99.06 + dy, rot=270, ref_at=(68.58, 96.52 + dy, "center"), val_at=(62.23, 104.14 + dy, "right"))
+    s.place("C12", 73.66, 64.77 + dy, ref_at=(71.12, 63.5 + dy, "right"), val_at=(71.12, 66.04 + dy, "right"))
+    s.place("C11", 104.14, 90.17 + dy)
+    s.place("R15", 137.16, 64.77 + dy, rot=180)     # SCL pull-up (pin 1 on the line)
+    s.place("R14", 149.86, 90.17 + dy, rot=180)     # SDA pull-up
+    s.place("R16", 162.56, 113.03 + dy, rot=180)    # ALRT_N pull-up
     # 2S divider into CELLX
-    s.wire((55.88, Yr), ("R11", 1))
+    s.wire(("R11", 1), ("y", 48.26 + dy))
+    s.pwr("VBAT", (55.88, 48.26 + dy))
     s.wire(("R11", 2), ("R12", 1))
-    s.wire(("R12", 2), ("y", 76.2), ("R13", 1))
-    s.wire((55.88, 76.2), ("U2", 10))
-    s.label("GAUGE_CELLX", (60.0, 76.2))
+    s.wire(("R12", 2), ("y", 76.2 + dy), ("R13", 1))
+    s.wire((55.88, 76.2 + dy), ("U2", 10))
+    s.label("GAUGE_CELLX", (60.0, 76.2 + dy))
     s.pwr("BATN", s.P("R13", 2))
-    # gauge supply and thermistor input
-    s.wire(("U2", 6), ("y", 60.96), ("y", 58.42))
-    s.pwr("+3V3", (88.9, 58.42))
-    s.wire((88.9, 60.96), ("C12", 1))
+    # gauge supply (always on) and thermistor input
+    s.wire(("U2", 6), ("y", 60.96 + dy), ("y", 58.42 + dy))
+    s.pwr("+3V3_GAUGE", (88.9, 58.42 + dy))
+    s.wire((88.9, 60.96 + dy), ("C12", 1))
     s.pwr("BATN", s.P("C12", 2))
-    s.pin_to("U2", 1, "pwr", net="+3V3")
+    s.pin_to("U2", 1, "pwr")
     s.nc("U2", 3)
     # sense resistor with Kelvin lines to CSN / CSPL
-    s.wire(("R10", 1), ("y", 88.9), ("U2", 9))
-    s.wire(("R10", 1), ("y", 101.6))
-    s.pwr("BATN", (72.39, 101.6))
-    s.wire(("R10", 2), ("y", 86.36), ("U2", 7))
-    s.wire(("R10", 2), ("y", 101.6))
-    s.pwr("GND", (64.77, 101.6), show=False)
-    s.text("Kelvin sense at R10 pads", (40.64, 111.76), italic=True)
+    s.wire(("R10", 1), ("y", 88.9 + dy), ("U2", 9))
+    s.wire(("R10", 1), ("y", 101.6 + dy))
+    s.pwr("BATN", (72.39, 101.6 + dy))
+    s.wire(("R10", 2), ("y", 86.36 + dy), ("U2", 7))
+    s.wire(("R10", 2), ("y", 101.6 + dy))
+    s.pwr("GND", (64.77, 101.6 + dy), show=False)
+    s.text("Kelvin sense at R10 pads", (27.94, 142.24), italic=True)
+    s.text("BATN = battery - (cell side of R10)", (27.94, 144.78), italic=True)
     # regulator output and ground
     s.wire(("U2", 11), ("C11", 1))
     s.pwr("BATN", s.P("C11", 2))
     s.pwr("BATN", s.P("U2", 8))
-    # I²C and alert with pull-ups
+    # I²C and alert with pull-ups to the switched 3.3 V
     s.wire(("U2", 14), ("x", 137.16), ("x", 190.5))
-    s.hlabel("SCL", (190.5, 73.66), 0, "input")
-    s.wire(("R15", 1), (137.16, 73.66))
-    s.wire(("R15", 2), ("y", 58.42))
-    s.pwr("+3V3", (137.16, 58.42))
-    s.wire(("U2", 13), ("x", 127.0), ("y", 99.06), ("x", 149.86), ("x", 190.5))
-    s.hlabel("SDA", (190.5, 99.06), 0, "bidirectional")
-    s.wire(("R14", 1), (149.86, 99.06))
-    s.wire(("R14", 2), ("y", 83.82))
-    s.pwr("+3V3", (149.86, 83.82))
-    s.wire(("U2", 12), ("x", 121.92), ("y", 121.92), ("x", 162.56), ("x", 190.5))
-    s.hlabel("ALRT_N", (190.5, 121.92), 0, "output")
-    s.wire(("R16", 1), (162.56, 121.92))
-    s.wire(("R16", 2), ("y", 106.68))
-    s.pwr("+3V3", (162.56, 106.68))
+    s.hlabel("SCL", (190.5, 73.66 + dy), 0, "input")
+    s.wire(("R15", 1), (137.16, 73.66 + dy))
+    s.wire(("R15", 2), ("y", 58.42 + dy))
+    s.pwr("+3V3", (137.16, 58.42 + dy))
+    s.wire(("U2", 13), ("x", 127.0), ("y", 99.06 + dy), ("x", 149.86), ("x", 190.5))
+    s.hlabel("SDA", (190.5, 99.06 + dy), 0, "bidirectional")
+    s.wire(("R14", 1), (149.86, 99.06 + dy))
+    s.wire(("R14", 2), ("y", 83.82 + dy))
+    s.pwr("+3V3", (149.86, 83.82 + dy))
+    s.wire(("U2", 12), ("x", 121.92), ("y", 121.92 + dy), ("x", 162.56), ("x", 190.5))
+    s.hlabel("ALRT_N", (190.5, 121.92 + dy), 0, "output")
+    s.wire(("R16", 1), (162.56, 121.92 + dy))
+    s.wire(("R16", 2), ("y", 106.68 + dy))
+    s.pwr("+3V3", (162.56, 106.68 + dy))
 
-    # 3.3 V LDO
-    s.rect((17.78, 119.38), (106.68, 152.4))
-    s.text("3.3 V LDO (about 50 mA usable: heat-limited, 250 mA rating)", (20.32, 123.19), size=1.5, bold=True)
-    s.place("C13", 43.18, 135.89)
-    s.place("U3", 63.5, 132.08, ref_at=(58.42, 127.0, "left"), val_at=(63.5, 127.0, "left"))
-    s.place("C14", 81.28, 135.89)
-    s.pwr("VBAT", (30.48, 132.08))
-    s.wire((30.48, 132.08), ("x", 43.18), ("U3", 3))
-    s.wire((43.18, 132.08), ("C13", 1))
+    # always-on 3.3 V for the gauge
+    y0 = 157.48
+    s.rect((17.78, y0), (116.84, y0 + 33.02))
+    s.text("ALWAYS-ON 3.3 V FOR THE GAUGE ONLY (U3, about 20 µA load)", (20.32, y0 + 3.81), size=1.5, bold=True)
+    s.place("C13", 43.18, y0 + 16.51)
+    s.place("U3", 63.5, y0 + 12.7, ref_at=(58.42, y0 + 7.62, "left"), val_at=(63.5, y0 + 7.62, "left"))
+    s.place("C14", 81.28, y0 + 16.51)
+    s.place("TP6", 91.44, y0 + 12.7, ref_at=(91.44, y0 + 5.8, "center"), val_at=(91.44, y0 + 7.8, "center"))
+    s.pwr("VBAT", (30.48, y0 + 12.7))
+    s.wire((30.48, y0 + 12.7), ("x", 43.18), ("U3", 3))
+    s.wire((43.18, y0 + 12.7), ("C13", 1))
     s.pwr("GND", s.P("C13", 2), show=False)
     s.pwr("GND", s.P("U3", 1), show=False)
-    s.wire(("U3", 2), ("x", 81.28), ("x", 93.98))
-    s.wire((81.28, 132.08), ("C14", 1))
+    s.wire(("U3", 2), ("x", 81.28), ("x", 91.44), ("x", 104.14))
+    s.wire((81.28, y0 + 12.7), ("C14", 1))
     s.pwr("GND", s.P("C14", 2), show=False)
-    s.pwr("+3V3", (93.98, 132.08))
+    s.pwr("+3V3_GAUGE", (104.14, y0 + 12.7))
 
-    s.note((200.66, 40.64), "FUEL GAUGE (U2)",
+    s.note((149.86, 25.4), "PACK REVERSE-POLARITY BLOCK (Q3, Q4)",
+           ["R24 holds Q3 off. Q4 turns it on only while the pack",
+            "side (VBAT_F) is above about 2 V, so a reversed pack",
+            "is never connected, even when the charger is",
+            "powering VBAT. Q3 then blocks 16.6 V (rated 30 V)",
+            "Correct pack: body diode, then Q4 and Q3 turn on",
+            "R27 lets the charger lift the pack terminal when",
+            "nothing drives it, to wake a locked-out BMS",
+            "Reversed pack: 0.7 - 1.7 mA through R27",
+            "F1 4 A: J2 contacts are rated 3 A"])
+    s.note((200.66, 73.66), "FUEL GAUGE (U2)",
            ["ModelGauge m5 EZ, host sets it up after",
             "power-on (Solar2S library)",
             "CELLX = VBAT × R13 / (R11+R12+R13) = 0.2",
             "R10 10 mΩ low-side: BATN is the pack -",
             "terminal, GND is the system side",
-            "TH tied to 3.3 V: internal temperature"])
-    s.note((200.66, 78.74), "I²C BUS",
-           ["Pull-ups R14 (SDA), R15 (SCL) to 3.3 V, 4.7 kΩ",
-            "R16 10 kΩ pull-up on ALRT_N (open drain)",
+            "TH tied to its supply: internal temperature",
+            "Supply +3V3_GAUGE stays on below the",
+            "5 V cut-off, so the gauge keeps tracking"])
+    s.note((200.66, 109.22), "I²C BUS",
+           ["Pull-ups R14 (SDA), R15 (SCL) 4.7 kΩ and R16",
+            "(ALRT_N) 10 kΩ go to the switched +3V3:",
+            "the bus is unpowered while the 5 V is off",
+            "Keep the gauge's Config.COMMSH bit at 0",
             "MAX17261 0x36, INA226 0x40"])
-    s.text("BATN = battery - (cell side of R10)", (40.64, 114.3), italic=True)
     return s
 
 
 # ===========================================================================
-# Sheet 5 - 5 V output and host interface
+# Sheet 5 - 5 V output, switched 3.3 V and host interface
 # ===========================================================================
 def sheet_output():
-    s = Sheet("output", "5 V Output & Host Interface", 5,
-              "5 V / 2 A BUCK (LMR33620), LOW-BATTERY CUT-OFF AND HOST CONNECTORS")
+    s = Sheet("output", "5 V Output, 3.3 V & Host Interface", 5,
+              "5 V / 2 A BUCK (LMR33620), LOW-BATTERY CUT-OFF, SWITCHED 3.3 V AND HOST CONNECTORS")
     Yr = 45.72
     for ref, x in (("C15", 25.4), ("C16", 38.1), ("C17", 50.8)):
         s.place(ref, x, 52.07)
@@ -916,7 +997,7 @@ def sheet_output():
     s.place("R18", 66.04, 68.58)
     s.place("U4", 91.44, 60.96, ref_at=(83.82, 50.8, "left"), val_at=(104.14, 76.2, "right"))
     s.place("C19", 78.74, 80.01, ref_at=(76.2, 78.74, "right"), val_at=(76.2, 81.28, "right"))
-    s.place("C18", 109.22, 54.61, ref_at=(111.76, 52.07, "left"), val_at=(111.76, 54.61, "left"))
+    s.place("C18", 109.22, 54.61, ref_at=(111.76, 49.53, "left"), val_at=(111.76, 52.07, "left"))
     s.place("L2", 121.92, 58.42, rot=90)
     s.place("R19", 132.08, 68.58)
     s.place("R20", 132.08, 82.55)
@@ -926,7 +1007,8 @@ def sheet_output():
         s.place(ref, x, 64.77)
     s.place("R21", 208.28, 64.77)
     s.place("D5", 208.28, 74.93, rot=90, ref_at=(210.82, 73.66, "left"), val_at=(210.82, 76.2, "left"))
-    s.place("J3", 233.68, Yo, ref_at=(233.68, 54.61, "center"), val_at=(233.68, 64.77, "center"))
+    s.place("TP4", 220.98, Yo, ref_at=(220.98, 51.5, "center"), val_at=(220.98, 53.5, "center"))
+    s.place("J3", 248.92, Yo, ref_at=(248.92, 54.61, "center"), val_at=(248.92, 64.77, "center"))
 
     # input rail and decoupling
     s.pwr("VBAT", (20.32, Yr))
@@ -954,8 +1036,9 @@ def sheet_output():
     s.label("BUCK_FB", (109.22, 78.74))
     s.wire(("R19", 2), ("R20", 1))
     s.pwr("GND", s.P("R20", 2), show=False)
-    # +5V rail, output capacitors, power LED, output terminal
-    s.wire(("L2", 2), ("x", 132.08), ("x", 137.16), *[("x", x) for x in xs], ("x", 208.28), ("x", 220.98), ("J3", 1))
+    # +5V rail, output capacitors, power LED, test point, output terminal
+    s.wire(("L2", 2), ("x", 132.08), ("x", 137.16), *[("x", x) for x in xs], ("x", 208.28), ("x", 220.98),
+           ("x", 233.68), ("J3", 1))
     s.wire((132.08, Yo), ("R19", 1))
     s.flag((137.16, Yo))
     for ref in ("C20", "C21", "C22", "C25", "C23"):
@@ -964,41 +1047,71 @@ def sheet_output():
     s.wire((208.28, Yo), ("R21", 1))
     s.wire(("R21", 2), ("D5", 2))
     s.pwr("GND", s.P("D5", 1), show=False)
-    s.wire((220.98, Yo), ("y", 53.34))
-    s.pwr("+5V", (220.98, 53.34))
-    s.wire(("J3", 2), ("x", 226.06), ("y", 66.04))
-    s.pwr("GND", (226.06, 66.04), show=False)
+    s.wire((233.68, Yo), ("y", 53.34))
+    s.pwr("+5V", (233.68, 53.34))
+    s.wire(("J3", 2), ("x", 241.3), ("y", 66.04))
+    s.pwr("GND", (241.3, 66.04), show=False)
+
+    # switched 3.3 V
+    s.rect((17.78, 101.6), (106.68, 147.32))
+    s.text("SWITCHED 3.3 V (U6): OFF WHEN THE 5 V IS OFF", (20.32, 105.41), size=1.5, bold=True)
+    s.place("C26", 43.18, 123.19)
+    s.place("U6", 63.5, 119.38, ref_at=(58.42, 114.3, "left"), val_at=(63.5, 114.3, "left"))
+    s.place("C27", 81.28, 123.19)
+    s.place("TP5", 91.44, 119.38, ref_at=(91.44, 112.5, "center"), val_at=(91.44, 114.5, "center"))
+    s.pwr("+5V", (30.48, 119.38))
+    s.wire((30.48, 119.38), ("x", 43.18), ("U6", 1))
+    s.wire((43.18, 119.38), ("C26", 1))
+    s.pwr("GND", s.P("C26", 2), show=False)
+    s.pwr("GND", s.P("U6", 2), show=False)
+    s.wire(("U6", 3), ("x", 81.28), ("x", 91.44), ("x", 99.06))
+    s.wire((81.28, 119.38), ("C27", 1))
+    s.pwr("GND", s.P("C27", 2), show=False)
+    s.pwr("+3V3", (99.06, 119.38))
+    s.text("AP2114HA: pin 1 = VIN, 2 (tab) = GND, 3 = VOUT.\nFeeds U5, the I²C and ALERT pull-ups, J4 pin 3\n"
+           "and, through JP1, the Qwiic ports. About 300 mA", (20.32, 144.78), italic=True)
 
     # host connectors
-    s.rect((17.78, 101.6), (190.5, 142.24))
-    s.text("HOST INTERFACE", (20.32, 105.41), size=1.5, bold=True)
-    s.place("J4", 63.5, 121.92, ref_at=(63.5, 111.76, "center"), val_at=(63.5, 133.35, "center"))
-    s.place("J5", 116.84, 119.38, ref_at=(116.84, 114.3, "center"), val_at=(116.84, 128.27, "center"))
-    s.place("J6", 167.64, 119.38, ref_at=(167.64, 114.3, "center"), val_at=(167.64, 128.27, "center"))
+    s.rect((111.76, 101.6), (281.94, 147.32))
+    s.text("HOST INTERFACE", (114.3, 105.41), size=1.5, bold=True)
+    s.place("J4", 152.4, 121.92, ref_at=(152.4, 111.76, "center"), val_at=(152.4, 133.35, "center"))
+    s.place("J5", 205.74, 119.38, ref_at=(205.74, 114.3, "center"), val_at=(205.74, 128.27, "center"))
+    s.place("J6", 261.62, 119.38, ref_at=(261.62, 114.3, "center"), val_at=(261.62, 128.27, "center"))
     for j, pins in (("J4", (1, 2, 3, 4, 5, 6)), ("J5", (1, 2, 3, 4)), ("J6", (1, 2, 3, 4))):
         for n in pins:
             net = PARTS[j]["pins"][str(n)]
             if net in ("+5V", "+3V3", "GND"):
                 s.pin_to(j, n, "pwr", length=5.08)
+            elif net == "QWIIC_3V3":
+                s.pin_to(j, n, "label", length=12.7)
             else:
                 shape = {"SDA": "bidirectional", "SCL": "output", "ALRT_N": "input"}[net]
                 s.pin_to(j, n, "hlabel", length=5.08, shape=shape)
-    s.text("2.54 mm header", (55.88, 137.16), italic=True)
-    s.text("Qwiic / STEMMA QT (JST SH)\nJ5 and J6 in parallel", (104.14, 133.35), italic=True)
-    s.text("Qwiic / STEMMA QT (JST SH)", (154.94, 133.35), italic=True)
+    s.place("JP1", 228.6, 139.7, ref_at=(228.6, 136.2, "center"), val_at=(228.6, 143.2, "center"))
+    s.pin_to("JP1", 1, "label", length=5.08)
+    s.pin_to("JP1", 2, "pwr", length=5.08)
+    s.text("2.54 mm header", (144.78, 137.16), italic=True)
+    s.text("Qwiic / STEMMA QT (JST SH)\nJ5 and J6 in parallel", (190.5, 133.35), italic=True)
+    s.text("JP1 open (as shipped): the Qwiic ports pass power\nbetween each other but not from this board.",
+           (156.21, 145.4), italic=True)
 
-    # mechanical
-    s.rect((200.66, 101.6), (281.94, 129.54))
-    s.text("MECHANICAL", (203.2, 105.41), size=1.5, bold=True)
+    # mechanical and ground test point
+    s.rect((17.78, 152.4), (124.46, 182.88))
+    s.text("MECHANICAL, GROUND TEST POINT", (20.32, 156.21), size=1.5, bold=True)
     for i, h in enumerate(("H1", "H2", "H3", "H4")):
-        x = 213.36 + i * 17.78
-        s.place(h, x, 116.84, ref_at=(x, 111.76, "center"), val_at=(x, 123.19, "center"))
-    s.text("M3 mounting holes, copper keep-out", (203.2, 127.0), italic=True)
+        x = 30.48 + i * 17.78
+        s.place(h, x, 167.64, ref_at=(x, 162.56, "center"), val_at=(x, 173.99, "center"))
+    s.text("M3 mounting holes, copper keep-out", (20.32, 180.34), italic=True)
+    s.place("TP1", 109.22, 170.18, ref_at=(109.22, 163.3, "center"), val_at=(109.22, 165.3, "center"))
+    s.wire(("TP1", 1), ("y", 172.72))
+    s.pwr("GND", (109.22, 172.72), show=False)
 
-    s.note((200.66, 132.08), "DESIGN EQUATIONS",
+    s.note((129.54, 152.4), "DESIGN EQUATIONS",
            ["Vout = 1.0 V × (1 + R19/R20) = 5.02 V",
-            "EN: off < 6.02 V, on > 6.55 V (R17/R18)",
-            "400 kHz, L2 10 µH; 1.8 A cont., 2 A peak"], width=78)
+            "EN: off < 6.02 V, on > 6.55 V",
+            "400 kHz, L2 10 µH",
+            "+5V: 1.8 A cont., 2 A peak, shared",
+            "with the +3V3 load (U6)"], width=45)
     return s
 
 
@@ -1019,10 +1132,10 @@ def root_sheet(subs):
                         ("ALRT_N", "output", "right", 22.86)],
             "output": [("SCL", "output", "top", 10.16), ("SDA", "bidirectional", "bottom", 10.16),
                        ("ALRT_N", "input", "left", 22.86)]}
-    blurbs = {"input": ["J1 panel input", "R22 + U5 INA226 monitor", "D6 TVS, D1 blocking diode"],
-              "charger": ["U1 CN3722 MPPT buck", "Q1, L1, D2, R1 0.13 Ω", "R7 fixed TEMP, status LEDs"],
-              "battery": ["J2 2S pack, F1 7 A fuse", "U2 MAX17261 fuel gauge", "U3 MCP1703 3.3 V LDO"],
-              "output": ["U4 LMR33620 5 V / 2 A", "EN cut-off 6.02 / 6.55 V", "J3 out, J4 header, J5/J6 Qwiic"]}
+    blurbs = {"input": ["J1 panel input, D6 TVS", "Q2 reverse-polarity FET", "R22 + U5 INA226 monitor"],
+              "charger": ["U1 CN3722 MPPT buck", "Q1, D1, L1, D2, R1 0.13 Ω", "J7 pack NTC, status LEDs"],
+              "battery": ["J2 2S pack, F1 4 A, Q3/Q4", "U2 MAX17261 fuel gauge", "U3 gauge supply"],
+              "output": ["U4 LMR33620 5 V / 2 A", "U6 switched 3.3 V", "J3 out, J4 header, J5/J6 Qwiic"]}
     items = []
     sheet_uuids = {}
     for sub in subs:
@@ -1064,7 +1177,7 @@ def root_sheet(subs):
     s.label("SDA", (66.04, yd))
     s.wire((149.86 + W, 48.26 + 22.86), (213.36, 48.26 + 22.86))
     s.label("ALRT_N", (201.93, 48.26 + 22.86))
-    s.text("I²C bus, 100 kHz, 3.3 V", (106.68, 39.37), italic=True)
+    s.text("I²C bus, 100 kHz, 3.3 V (pull-ups on the switched +3V3)", (106.68, 39.37), italic=True)
     # power flow arrows (drawing only, not wires)
     for (x0, x1, lbl) in ((73.66, 86.36, "VCC_CHG"), (137.16, 149.86, "VBAT"), (200.66, 213.36, "VBAT")):
         yy = 57.15
@@ -1075,11 +1188,12 @@ def root_sheet(subs):
     # power tree
     x0, y0 = 22.86, 101.6
     s.text("POWER TREE", (x0, y0), size=1.5, bold=True)
-    tree = ["Solar panel 12 V (J1) -> R22 shunt -> D1 -> VCC_CHG",
+    tree = ["Solar panel 12 V (J1) -> Q2 -> R22 shunt -> VCC_CHG",
             "VCC_CHG -> U1 CN3722 MPPT buck (1.54 A) -> VBAT, 8.15 V CV",
-            "2S Li-ion pack with BMS (J2) -> F1 7 A -> VBAT",
+            "2S Li-ion pack with BMS (J2) -> F1 4 A -> Q3 -> VBAT",
             "VBAT -> U4 LMR33620 -> +5V, 2 A (off below 6.02 V) -> J3, J4",
-            "VBAT -> U3 MCP1703 -> +3V3 (~50 mA) -> U2, U5, pull-ups, J4-J6"]
+            "+5V -> U6 AP2114HA -> +3V3 (~300 mA) -> U5, pull-ups, J4, JP1 -> Qwiic",
+            "VBAT -> U3 MCP1703 -> +3V3_GAUGE (always on) -> U2 only"]
     for i, t in enumerate(tree):
         s.text(t, (x0 + 2.54, y0 + 4.5 + i * 3.0))
     # notes
@@ -1087,15 +1201,16 @@ def root_sheet(subs):
     notes = ["1. Resistors 0603 1 % unless noted; capacitors X7R/X5R (C7 C0G), voltage as marked.",
              "2. The battery must be a 2S Li-ion pack with its own protection BMS.",
              "3. GND is the system ground. BATN is the pack negative terminal, on the cell side of R10.",
-             "4. Same connectivity as scripts/design.py; part numbers are in each symbol's fields and fab/.",
-             "5. Bring-up and acceptance tests: docs/TEST_PLAN.md. Open items: docs/NEXT_REVISION.md."]
+             "4. Same connectivity as scripts/design.py; part numbers are in each symbol's fields.",
+             "5. Board v2 is a schematic only: no layout, not built, nothing measured. Changes from v1.0: docs/BOARD_V2.md.",
+             "6. Solder jumpers as shipped: JP1 open (no 3.3 V to the Qwiic ports), JP2 bridged (no pack thermistor)."]
     for i, t in enumerate(notes):
         s.text(t, (x0 + 2.54, 131.5 + i * 3.0))
     # sheet index and I²C map
     xi, yi = 177.8, 101.6
     s.text("SHEET INDEX", (xi, yi), size=1.5, bold=True)
     idx = [("1", "Overview"), ("2", "Solar Input & Power Monitor"), ("3", "MPPT Charger"),
-           ("4", "Battery, Fuel Gauge & 3.3 V"), ("5", "5 V Output & Host Interface")]
+           ("4", "Battery, Fuel Gauge & Gauge Supply"), ("5", "5 V Output, 3.3 V & Host Interface")]
     for i, (n, t) in enumerate(idx):
         s.text(f"{n}   {t}", (xi + 2.54, yi + 4.5 + i * 3.0))
     s.text("I²C ADDRESSES", (xi, 125.73), size=1.5, bold=True)
@@ -1154,6 +1269,10 @@ def main():
         fo.write("(sym_lib_table\n  (version 7)\n"
                  '  (lib (name "solar2s")(type "KiCad")(uri "${KIPRJMOD}/../../solar_2s_pcb/solar2s.kicad_sym")(options "")(descr ""))\n'
                  f'  (lib (name "{PLIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{PLIB}.kicad_sym")(options "")(descr "Power ports"))\n)\n')
+    with open(os.path.join(OUT, "fp-lib-table"), "w", encoding="utf-8") as fo:
+        fo.write("(fp_lib_table\n  (version 7)\n"
+                 '  (lib (name "solar2s")(type "KiCad")(uri "${KIPRJMOD}/../../solar_2s_pcb/solar2s.pretty")'
+                 '(options "")(descr "Solar2S footprints"))\n)\n')
     pro = os.path.join(OUT, f"{PROJECT}.kicad_pro")
     if not os.path.exists(pro):
         with open(pro, "w", encoding="utf-8") as fo:

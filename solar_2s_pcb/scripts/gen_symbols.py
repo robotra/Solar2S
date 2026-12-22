@@ -4,6 +4,10 @@ containing the parts KiCad's stock libraries don't have:
 
   * CN3722   - Consonance MPPT solar charge controller (TSSOP-16)
   * PMOS_SO8 - generic SO-8 P-channel MOSFET, pins 1-3 = S, 4 = G, 5-8 = D (AO4459 etc.)
+  * Shunt_Kelvin - 2512 resistor with separate sense takeoffs at its two lands
+  * PMOS_SOT23 - SOT-23 P-channel MOSFET, 1 = G, 2 = S, 3 = D (PMV100EPA)
+  * LDO_SOT223_IGO - SOT-223 LDO with pin 1 = VIN, 2 = GND, 3 = VOUT (AP2114HA)
+  * NMOS_SOT23 - SOT-23 N-channel MOSFET, 1 = G, 2 = S, 3 = D (2N7002)
 
 Pin numbers/names come straight from the CN3722 datasheet pin table.
 """
@@ -67,10 +71,45 @@ pmos = symbol("PMOS_SO8", "Q", "PMOS_SO8", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
               (-5.08, 5.08, 5.08, -5.08), pm,
               "P-channel MOSFET in SO-8, S=1,2,3 G=4 D=5..8")
 
+shunt = symbol("Shunt_Kelvin", "R", "Shunt_Kelvin", "solar2s:R_2512_Kelvin", "",
+               (-5.08, 5.08, 5.08, -5.08),
+               [pin(1, "IN", -7.62, 2.54, 0), pin(2, "OUT", 7.62, 2.54, 180),
+                pin(3, "S+", -7.62, -2.54, 0), pin(4, "S-", 7.62, -2.54, 180)],
+               "Two-terminal shunt with isolated PCB sense routes")
+
+# ---------------- PMOS SOT-23 ----------------
+# Nexperia/JEDEC SOT-23 FET pinout: 1 = G, 2 = S, 3 = D (PMV100EPA datasheet, table 2).
+pmos23 = symbol("PMOS_SOT23", "Q", "PMOS_SOT23", "Package_TO_SOT_SMD:SOT-23",
+                "https://assets.nexperia.com/documents/data-sheet/PMV100EPA.pdf",
+                (-5.08, 5.08, 5.08, -5.08),
+                [pin(1, "G", -7.62, 0, 0), pin(2, "S", 2.54, 7.62, 270), pin(3, "D", 2.54, -7.62, 90)],
+                "P-channel MOSFET in SOT-23, G=1 S=2 D=3")
+
+# ---------------- NMOS SOT-23 ----------------
+# 2N7002 (JSCJ datasheet): 1 = G, 2 = S, 3 = D.  Drain drawn at the top.
+nmos23 = symbol("NMOS_SOT23", "Q", "NMOS_SOT23", "Package_TO_SOT_SMD:SOT-23", "",
+                (-5.08, 5.08, 5.08, -5.08),
+                [pin(1, "G", -7.62, 0, 0), pin(3, "D", 2.54, 7.62, 270), pin(2, "S", 2.54, -7.62, 90)],
+                "N-channel MOSFET in SOT-23, G=1 S=2 D=3")
+
+# ---------------- 3-pin LDO, SOT-223 "HA" pinout ----------------
+# AP2114HA: pin 1 = VIN, pin 2 (and tab) = GND, pin 3 = VOUT (datasheet pin table, SOT-223 (HA)).
+# Not the AMS1117 order (1 = GND, 2 = VOUT, 3 = VIN), hence its own symbol.
+ldo = symbol("LDO_SOT223_IGO", "U", "LDO_SOT223_IGO", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+             "https://www.diodes.com/assets/Datasheets/AP2114.pdf",
+             (-5.08, 2.54, 5.08, -5.08),
+             [pin(1, "VI", -7.62, 0, 0, "power_in"), pin(3, "VO", 7.62, 0, 180, "power_out"),
+              pin(2, "GND", 0, -7.62, 90, "power_in")],
+             "Fixed LDO in SOT-223, pin 1 = VIN, 2/tab = GND, 3 = VOUT (AP2114HA)")
+
 out = os.path.join(os.path.dirname(__file__), "..", "solar2s.kicad_sym")
 with open(out, "w") as f:
     f.write('(kicad_symbol_lib (version 20220914) (generator solar2s_gen)\n')
     f.write(cn3722)
     f.write(pmos)
+    f.write(shunt)
+    f.write(pmos23)
+    f.write(nmos23)
+    f.write(ldo)
     f.write(')\n')
 print("wrote", os.path.abspath(out))

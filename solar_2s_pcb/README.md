@@ -11,7 +11,9 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 
 ![top](renders/board_top.png)
 
-**Release status:** this revision (silkscreen "v1.0") has been released to production as JLCPCB order 8147. The KiCad files, `scripts/design.py` and the schematics in this folder describe the boards as built: Gerbers exported from `solar_2s.kicad_pcb` match the ordered `fab/solar_2s_gerbers.zip` on every layer and drill file. Changes go to the next revision; [NEXT_REVISION.md](../docs/NEXT_REVISION.md) lists the known items.
+> **Branch `board-v2`:** on this branch `scripts/design.py`, `solar_2s.kicad_sch`, `build/schematic.pdf` and the documentation schematic are **board v2**, which is a schematic only: no layout, not built, nothing measured. The layout (`solar_2s.kicad_pcb`), `fab/`, `renders/` and the rest of this README still describe the v1.0 boards. [BOARD_V2.md](../docs/BOARD_V2.md) lists the changes.
+
+**Release status:** this revision (silkscreen "v1.0") has been released to production as JLCPCB order 8147. The layout and fab files in this folder describe the boards as built (on `main`, so do `scripts/design.py` and the schematics): Gerbers exported from `solar_2s.kicad_pcb` match the ordered `fab/solar_2s_gerbers.zip` on every layer and drill file. Changes go to the next revision; [NEXT_REVISION.md](../docs/NEXT_REVISION.md) lists the known items.
 
 ## Specs at a glance
 
@@ -27,7 +29,7 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | Fuel gauge | MAX17261 ModelGauge m5 EZ, 10 mΩ low-side sense | R10, R11–R13 |
 | Solar monitor | INA226, 10 mΩ high-side shunt between J1 and D1: 250 µA / 1.25 mV resolution, 0–36 V | R22, U5 |
 | Battery fuse | 7 A very-fast | F1 |
-| Battery drain with 5 V off | ~60 µA (gauge, LDO, charger BAT pin, dividers) + INA226 ~2 µA asleep | ≈ 1.5 % of a 3000 mAh pack per month. The INA226 draws 0.33 mA while measuring; the library puts it to sleep before the cut-off and before deep sleep |
+| Battery drain with 5 V off | ≈ 0.3 mA, estimated from datasheet figures and not yet measured: charge-voltage divider R2/R3 ≈ 170 µA, MPPT divider R4/R5 ≈ 35 µA (fed through Q1's body diode), buck in standby ≈ 25 µA, D1/D2 leakage ≈ 20 µA, gauge ≈ 15 µA, and the other dividers, LDO and charger BAT pin ≈ 30 µA. The CN3722 supply pin's sleep current is not specified and adds to this | ≈ 7 % of a 3000 mAh pack per month, so unplug the pack for storage. The INA226 draws 0.33 mA while measuring; the library puts it to sleep before the cut-off and before deep sleep |
 
 ## Important: battery requirements
 * Use a **2S pack that has its own protection BMS** (over-charge, over-discharge, short-circuit). This board does **not balance cells** or protect individual cells.
@@ -40,7 +42,8 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 |---|---|
 | `solar_2s.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad project, regenerated and checked with KiCad 10 |
 | `solar2s.kicad_sym` | Project symbols. All footprints come from KiCad's standard libraries |
-| [`../docs/Solar2S_schematic.pdf`](../docs/Solar2S_schematic.pdf), `../docs/schematic/` | Five-sheet documentation schematic of the as-built board, drawn by `scripts/gen_doc_schematic.py` and checked against `design.py` |
+| [`../docs/Solar2S_datasheet.pdf`](../docs/Solar2S_datasheet.pdf) | Datasheet for the whole v1.0 board: ratings, electrical characteristics, pinouts, mechanical drawing and known limitations. Built by `scripts/gen_datasheet.py` (needs `reportlab` and `pillow`) |
+| [`../docs/Solar2S_schematic.pdf`](../docs/Solar2S_schematic.pdf), `../docs/schematic/` | Five-sheet documentation schematic, drawn by `scripts/gen_doc_schematic.py` and checked against `design.py`. On this branch it shows board v2; the as-built v1.0 version is on `main` |
 | `fab/solar_2s_gerbers.zip` | **Upload this to the PCB fab** (Gerbers + drill files) |
 | `fab/solar-2s-8147-BOM.csv`, `fab/solar-2s-8147-CPL.csv` | **The released assembly files**: BOM and pick-and-place for the 64 SMT parts (JLCPCB format). The through-hole connectors aren't included |
 | `fab/BOM.csv` (generated) | Full BOM including connectors, with DigiKey and Seeed Fusion columns. Run `python3 scripts/export_fab.py --bom-only` to create it |
@@ -49,7 +52,7 @@ Use a 7.4 V nominal 2S Li-ion pack with its own protection BMS. The charger is s
 | `build/drc.rpt` | KiCad design-rule-check report |
 | `firmware/Solar2S/` | ESP32 Arduino/PlatformIO library + examples (see its own README) |
 | `renders/` | Top / bottom board previews |
-| `scripts/` | The Python that generated everything (see "Changing the design"), plus `check_release.py`, which checks the board file against the order files |
+| `scripts/` | The Python that generated everything (see "Changing the design"), plus `check_release.py`, which checks the board file against the order files, and `sim_reverse_pack.py`, the ngspice check of board v2's pack reverse-polarity circuit |
 
 ## Ordering (JLCPCB example; other fabs are similar)
 1. Upload `fab/solar_2s_gerbers.zip`. Use 2 layers, 1.6 mm board. 1 oz copper is fine at the 2 A limits (2 oz adds headroom).

@@ -104,18 +104,21 @@ def snap(v, g=2.54):
 # ---------------------------------------------------------------------------
 BLOCKS = [
     ("1. SOLAR CHARGER (CN3722) + INA226 SOLAR MONITOR",
-     (12.7, 25.4), ["U1", "Q1", "U5", "R1", "R22", "C24", "D6", "D1", "D2", "L1", "C1", "C2", "C3", "C4", "C5", "C6",
+     (12.7, 25.4), ["U1", "Q1", "U5", "R1", "Q2", "JP2", "R22", "C24", "D6", "D1", "D2", "L1", "C1", "C2", "C3", "C4", "C5", "C6",
                     "R2", "R3", "C7", "R4", "R5", "C8", "R6", "C9", "C10", "R7",
-                    "R8", "D3", "R9", "D4"]),
-    ("2. FUEL GAUGE  (MAX17261, I2C 0x36)  +  3.3 V LDO",
-     (215.9, 25.4), ["U2", "U3", "R10", "F1", "R11", "R12", "R13", "C11", "C12",
-                     "R14", "R15", "R16", "C13", "C14"]),
-    ("3. 5 V / 2 A BUCK  (LMR33620A, cutoff 6.0 V / restart 6.55 V)",
-     (12.7, 160.02), ["U4", "L2", "C15", "C16", "C17", "R17", "R18", "C18", "C19",
-                      "R19", "R20", "C20", "C21", "C22", "C25", "C23", "R21", "D5"]),
+                    "R8", "D3", "R9", "D4", "D7", "R23", "R25", "R28"]),
+    ("2. FUEL GAUGE (MAX17261, I2C 0x36) + ALWAYS-ON 3.3 V + PACK REVERSE BLOCK",
+     (215.9, 25.4), ["U2", "U3", "Q3", "R10", "F1", "R11", "R12", "R13", "C11", "C12",
+                     "R14", "R15", "R16", "C13", "C14", "R24", "Q4", "R26", "R27"]),
+    ("3. 5 V / 2 A BUCK (cutoff 6.0 V / restart 6.55 V) + SWITCHED 3.3 V",
+     (12.7, 160.02), ["U4", "U6", "L2", "C15", "C16", "C17", "R17", "R18", "C18", "C19",
+                      "R19", "R20", "C20", "C21", "C22", "C25", "C23", "R21", "D5", "C26", "C27"]),
     ("4. CONNECTORS & MOUNTING",
-     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "H1", "H2", "H3", "H4"]),
+     (215.9, 160.02), ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "JP1", "H1", "H2", "H3", "H4",
+                       "TP1", "TP2", "TP3", "TP4", "TP5", "TP6"]),
 ]
+FIXED = {"Q3": (317.5, 116.84), "Q4": (373.38, 116.84)}   # big parts placed clear of the auto column and grid
+NOT_IN_BOM = ("Mechanical:MountingHole", "Connector:TestPoint")   # nothing to buy or place
 TWO_TERMINAL_ROT = {"Device:R": 90, "Device:C": 90, "Device:L": 90, "Device:Fuse": 90}
 
 def build():
@@ -153,13 +156,17 @@ def build():
         ys = [to_sheet(x, y, rot, px, py)[1] for _, _, _, px, py, _ in pins] or [y]
         # leave room for net labels that stick out of top/bottom pins
         pin_angles = [(pang + rot) % 360 for *_, pang in pins]
-        top = min(ys + [y]) - (8.89 if 270 in pin_angles else 3.81)
-        bot = max(ys + [y]) + (8.89 if 90 in pin_angles else 3.81)
+        # (a label on a vertical pin runs along the pin's axis: allow for the length of its net name)
+        def reach(angle):
+            names = [p["pins"].get(no) or "" for no, *_rest, pang in pins if (pang + rot) % 360 == angle]
+            return max(8.89, 2.5 + 1.15 * max(map(len, names))) if names else 3.81
+        top = min(ys + [y]) - reach(270)
+        bot = max(ys + [y]) + reach(90)
         if lid in TWO_TERMINAL_ROT or lid.startswith("Device:D") or lid.startswith("Device:LED"):
             top, bot = y - 2.54, y + 2.54
         items.append(
             f'  (symbol (lib_id "{lid}") (at {x} {y} {rot}) (unit 1)\n'
-            f'    (in_bom {"no" if p["symbol"] == "Mechanical:MountingHole" else "yes"}) (on_board yes) '
+            f'    (in_bom {"no" if p["symbol"] in NOT_IN_BOM or p["symbol"].startswith("Jumper:SolderJumper") else "yes"}) (on_board yes) '
             f'(dnp {"yes" if p["dnp"] else "no"}) (uuid {uid()})\n'
             f'    (property "Reference" "{p["ref"]}" (at {x} {top} {rot}) (effects (font (size 1.27 1.27))))\n'
             f'    (property "Value" "{p["value"]}" (at {x} {bot} {rot}) (effects (font (size 1.27 1.27))))\n'
@@ -193,21 +200,30 @@ def build():
                and not by_ref[r]["symbol"].startswith(("Device:D", "Device:LED"))]
         small = [r for r in refs if r not in big]
         if "U1" in refs:
-            for ref, x, y in (("U1", 38.1, 48.26), ("Q1", 76.2, 119.38),
-                              ("U5", 38.1, 106.68), ("R1", 132.08, 127.0)):
+            for ref, x, y in (("U1", 38.1, 48.26), ("Q1", 66.04, 124.46), ("Q2", 114.3, 121.92),
+                              ("U5", 38.1, 101.6), ("R1", 160.02, 134.62), ("JP2", 38.1, 137.16)):
                 place(by_ref[ref], x, y, 0)
             for i, ref in enumerate(small):
                 lid = by_ref[ref]["symbol"]
-                place(by_ref[ref], 93.98 + 45.72 * (i % 3), by + 5.08 + 10.16 * (i // 3),
+                place(by_ref[ref], 93.98 + 45.72 * (i % 3), by + 5.08 + 9.65 * (i // 3),
                       TWO_TERMINAL_ROT.get(lid, 0))
             continue
         if "J1" in refs:
             for x, positions in ((241.3, (("J1", 175.26), ("J2", 193.04), ("J3", 210.82), ("J4", 228.6))),
-                                 (302.26, (("J5", 175.26), ("J6", 195.58))),
-                                 (365.76, (("H1", 175.26), ("H2", 185.42), ("H3", 195.58), ("H4", 205.74)))):
+                                 (302.26, (("J5", 175.26), ("J6", 195.58), ("J7", 213.36))),
+                                 (335.28, (("JP1", 177.8),)),
+                                 (365.76, (("H1", 175.26), ("H2", 185.42), ("H3", 195.58), ("H4", 205.74))),
+                                 # test points: the net label hangs down from each pad, so leave 20 mm below
+                                 (386.08, (("TP1", 175.26), ("TP2", 195.58), ("TP3", 215.9))),
+                                 (401.32, (("TP4", 175.26), ("TP5", 195.58), ("TP6", 215.9)))):
                 for ref, y in positions:
                     place(by_ref[ref], x, y, 0)
             continue
+        # parts with a fixed spot (kept clear of the auto-placed column and grid)
+        for r, (fx, fy) in FIXED.items():
+            if r in big:
+                place(by_ref[r], fx, fy, 0)
+                big.remove(r)
         # big parts: column on the left of the block, labels need ~22 mm each side
         cx, cy = bx + 25.4, by + 5.08
         col_bottom = by + 110
@@ -259,10 +275,14 @@ def build():
     notes = [
         "DESIGN NOTES",
         "- Battery must be a 2S Li-ion pack WITH its own protection BMS (over-charge / over-discharge / short).",
-        "- Charge CV is 8.15 V nominal, 8.30 V calculated maximum.  Charge current 1.54 A = 0.2 V / R1.",
-        "- R7 (fixed 10k) holds TEMP at the 25 C point: this revision has no battery temperature cut-off.",
+        "- Charge CV is 8.15 V nominal, 8.26 V calculated maximum.  Charge current 1.54 A = 0.2 V / R1 (Kelvin pads 3, 4).",
+        "- Pack NTC (10k at 25 C) on J7: cut JP2 first.  JP2 bridged = fixed 10k R7, no temperature cut-off.",
+        "- Q2 / Q3 block a reversed panel / pack.  Q4 turns Q3 on only while the pack side is positive; R27 lets the charger wake a locked-out BMS.",
+        "- D6 (bidirectional TVS) is at J1, ahead of Q2.  D1 between Q1 and L1 (CN3722 Fig. 1) stops night back-feed.  F1 is 4 A.",
+        "- +3V3 (U6, from +5V) turns off with the 5 V; +3V3_GAUGE (U3) feeds only U2.  Qwiic power needs JP1 closed.",
+        "- R28 limits the current into U5's SCL pin (maximum VS + 0.3 V) while U5 is unpowered.",
         "- 5 V buck turns OFF below 6.02 V and back ON above 6.55 V (R17/R18 on EN).",
-        "- MAX17261 needs a one-time init from the host after power-up (see firmware/). I2C pull-ups go to 3.3 V.",
+        "- MAX17261 needs a one-time init from the host after power-up (see firmware/). Keep Config.COMMSH = 0.",
         "- R10 Kelvin sense: U2 pin 9 (CSPL) to BATN side, U2 pin 7 (CSN) to GND side of R10.",
     ]
     for i, n in enumerate(notes):
@@ -274,7 +294,7 @@ def build():
            f'  (uuid {ROOT_UUID})',
            '  (paper "A3")',
            '  (title_block (title "Solar 2S Li-ion Charger + Fuel Gauge + 5V/2A")'
-           f' (date "{today}") (rev "1.0") (comment 1 "Generated from scripts/design.py"))',
+           f' (date "{today}") (rev "2.0") (comment 1 "Generated from scripts/design.py"))',
            '  (lib_symbols']
     for lid in lib_ids:
         out.append("    " + sym_txt[lid].expandtabs(2).replace("\n", "\n    "))
