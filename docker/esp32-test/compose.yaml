@@ -1,0 +1,23 @@
+# The Solar2S test container as a long-running service.  run.ps1 drives it; see README.md.
+#
+#   docker compose up -d --build     start it (builds the image the first time)
+#   docker compose exec esp32-test solar2s test
+#   docker compose down              stop and remove it (the image stays)
+#
+# The container idles until a command is sent to it.  "unless-stopped" brings it back
+# whenever Docker starts, until it is stopped or removed on purpose.
+name: solar2s
+
+services:
+  esp32-test:
+    build:
+      context: .
+      provenance: false     # without this every build gets a new image id, even with no change
+    image: solar2s-esp32-test
+    container_name: solar2s-esp32-test
+    init: true
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+    volumes:
+      - ../..:/work:ro      # the repository, read-only: edits on the host show up at once
+      - ./out:/out          # flashable images come back here

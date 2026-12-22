@@ -26,6 +26,7 @@ The board is 100 × 70 mm with 2 layers, and is designed for **JLCPCB assembly**
 | [`docs/`](docs/TEST_PLAN.md) | Documentation schematic (PDF and KiCad source), bench test plan, next-revision notes and a datasheet for every part |
 | [`Solar2S/`](Solar2S/README.md) | **The ESP32 Arduino / PlatformIO library**, with examples: basic readings, alert interrupts, deep-sleep sensor node, solar statistics, and a Wi-Fi web dashboard |
 | `solar_2s_pcb/firmware/Solar2S/` | A second, identical copy of the library that ships with the board files |
+| [`docker/esp32-test/`](docker/esp32-test/README.md) | Docker set-up that runs the library's host tests, compiles every example for ESP32, S3 and C3, and builds a bench-test firmware for stage 3 of the test plan |
 | [`WEBDASHBOARD_SPLIT.md`](WEBDASHBOARD_SPLIT.md) | Notes on moving the WebDashboard example into its own project |
 
 ## Getting started
