@@ -27,8 +27,7 @@ void setup() {
       while (true) delay(1000);
     }
     // Found, but its set-up didn't finish (e.g. an I2C glitch): update() retries it.
-    Serial.printf("Fuel gauge set-up incomplete (error 0x%X) - retrying in update()
-", battery.lastError());
+    Serial.printf("Fuel gauge set-up incomplete (error 0x%X) - retrying in update()\n", battery.lastError());
   }
   Serial.println("Solar 2S board found.");
 }

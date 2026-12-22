@@ -2,12 +2,12 @@
 
 Read your battery from an ESP32 in three lines: state of charge, voltage, current, remaining mAh, time-to-empty / time-to-full, temperature, cycle count and battery health. The library also handles the board's alert pin (including waking the ESP32 from deep sleep), and backs up what the fuel gauge learns about your battery to ESP32 flash.
 
-On the board revision with the **INA226 solar monitor** it also reports the solar panel's voltage, current and watts, the **energy harvested per day**, peak power, minutes of sun, and an estimate of how much power your load is using.
+From the board's **INA226 solar monitor** it also reports the solar panel's voltage, current and watts, the **energy harvested per day**, peak power, minutes of sun, and an estimate of how much power your load is using.
 
-The board reports through a **MAX17261** fuel gauge on I²C address **0x36**, and (newer revision) an **INA226** solar monitor at **0x40**. Both share the same two wires. The library is pre-set for this board (10 mΩ sense resistor, 2 cells, 1.54 A charger, 6.0 V cut-off). The only setting you must give it is **your cell capacity**.
+The board reports through a **MAX17261** fuel gauge on I²C address **0x36**, and an **INA226** solar monitor at **0x40**. Both share the same two wires. The library is pre-set for this board (10 mΩ sense resistor, 2 cells, 1.54 A charger, 6.0 V cut-off). The only setting you must give it is **your cell capacity**.
 
 ## Install
-* **Arduino IDE:** *Sketch → Include Library → Add .ZIP Library…* and pick `Solar2S.zip`.
+* **Arduino IDE:** copy the `Solar2S` folder into the `libraries` folder of your sketchbook and restart the IDE. Or zip the folder and use *Sketch → Include Library → Add .ZIP Library…*.
 * **PlatformIO:** copy the `Solar2S` folder into your project's `lib/` folder, or add `lib_deps = symlink://path/to/Solar2S`.
 
 It runs on any ESP32 (classic, S2, S3, C3, C6) with the Arduino core 2.x or 3.x. It also compiles on other Arduino boards, minus the flash backup.
@@ -23,7 +23,7 @@ It runs on any ESP32 (classic, S2, S3, C3, C6) with the Arduino core 2.x or 3.x.
 
 Or plug a **Qwiic / STEMMA QT** cable into J5 or J6 (3.3 V, GND, SDA, SCL). The two sockets are wired in parallel, so one can go to your ESP32 and the other on to a Qwiic sensor. The board already has the I²C pull-ups, so you don't need to add any.
 
-The Qwiic sockets' 3.3 V comes from the board's small regulator, which can supply about **50 mA** in total. That's plenty for sensors. If your ESP32 board has its own Qwiic socket, the cable also ties its 3.3 V regulator to this board's. That's common in Qwiic setups but isn't covered by the regulator's datasheet, so if you're wiring by hand, connect only GND, SDA and SCL from the J4 header.
+The Qwiic sockets' 3.3 V comes from the board's small regulator, which can supply about **45 mA** in total to whatever is plugged in. That's plenty for sensors. Most ESP32 boards put their own 3.3 V on their Qwiic socket, so a standard cable would tie the two regulators' outputs together. For such a board, **remove the cable's red wire** (or tape it off). If you're wiring by hand from the J4 header, connect only GND, SDA and SCL, plus 5 V if the board should power the ESP32. Never connect the ESP32's 3.3 V pin to J4 pin 3.
 
 ## Quick start
 ```cpp
@@ -70,10 +70,10 @@ void loop() {
 | `cycles()` / `health_pct()` | full-cycle count / learned capacity vs. rated |
 | `reading()` | everything above in one struct |
 
-## Solar statistics (INA226 boards)
+## Solar statistics
 | Call | Meaning |
 |---|---|
-| `solarPresent()` | INA226 found at 0x40 (older boards: false, everything else still works) |
+| `solarPresent()` | INA226 found at 0x40. If it doesn't answer, this is false and the battery readings still work |
 | `solar().valid` | The latest update captured a live panel reading. If false, the instantaneous fields are zero and the energy totals are retained |
 | `panelVoltage()` / `panelCurrent_mA()` / `panelPower_W()` | what the panel is delivering into the charger right now |
 | `solar().producing` | power above 0.1 W |
@@ -108,7 +108,7 @@ ALRT is active-low and stays low while a condition is true. Arm only the transit
 * **Units:** register LSBs come from the datasheet. Capacity is 5 µVh/R_sense (0.5 mAh on this board), current is 1.5625 µV/R_sense (0.156 mA), cell voltage is 78.125 µV, times are 5.625 s, and SoC/temperature are 1/256.
 
 ## Testing
-`extras/test` holds a host-side test suite. A simulated MAX17261 checks every configuration value, unit conversion, alert encoding and the save/restore sequence, plus a simulated INA226 for the solar maths: 121 checks in all, with no hardware needed:
+`extras/test` holds a host-side test suite. A simulated MAX17261 checks every configuration value, unit conversion, alert encoding and the save/restore sequence, plus a simulated INA226 for the solar maths: 147 checks in all, with no hardware needed:
 ```
 cd extras/test
 g++ -std=c++17 -Imocks -I../../src test_solar2s.cpp ../../src/Solar2S.cpp -o t && ./t

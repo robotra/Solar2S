@@ -1,7 +1,7 @@
 /*
   SolarStats - what is the solar panel actually doing?
 
-  Needs the board revision with the INA226 solar monitor (U5, I2C address 0x40).
+  Uses the board's INA226 solar monitor (U5, I2C address 0x40).
   Prints every 5 s:
     * panel voltage, current and power
     * whether the charger is holding the panel at its maximum power point

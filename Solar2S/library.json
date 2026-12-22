@@ -1,7 +1,7 @@
 {
   "name": "Solar2S",
   "version": "1.1.0",
-  "description": "ESP32 library for the Solar 2S charger board (MAX17261 fuel gauge): state of charge, voltage, current, time-to-empty, alerts, NVS backup of learned data.",
+  "description": "ESP32 library for the Solar 2S charger board: state of charge, voltage, current, time-to-empty and alerts from the MAX17261 fuel gauge, solar panel watts and daily energy from the INA226, and NVS backup of learned battery data.",
   "keywords": "battery, fuel gauge, MAX17261, INA226, solar, lithium, 2S, esp32",
   "license": "MIT",
   "frameworks": "arduino",
